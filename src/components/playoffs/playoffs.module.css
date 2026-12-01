@@ -1,0 +1,165 @@
+/* NFL Playoffs section. Standalone look: no Just4Ag header or ag menu. */
+
+.shell {
+  --pf-navy: #13294b;
+  --pf-navy-dark: #0c1c35;
+  --pf-red: #c8102e;
+  --pf-bg: #f3f5f8;
+  --pf-card: #ffffff;
+  --pf-border: #d9dee6;
+  --pf-text: #1b2330;
+  --pf-muted: #5b6676;
+
+  min-height: 100vh;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ── Header ── */
+.header {
+  background: var(--pf-navy);
+  border-bottom: 4px solid var(--pf-red);
+}
+.headerInner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.85rem 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.brand {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+.signedInAs {
+  color: #dbe4f0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.headerBtn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.headerBtn:hover { background: rgba(255, 255, 255, 0.12); }
+.headerLink {
+  color: #b9c7da;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.headerLink:hover { color: #fff; text-decoration: underline; }
+
+/* ── Layout ── */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 16px 3rem;
+}
+.page { display: grid; gap: 1.25rem; }
+.pageTitle {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--pf-navy);
+  margin: 0;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.cardTitle {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pf-navy);
+  margin: 0 0 0.5rem;
+}
+.muted {
+  color: var(--pf-muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ── Auth card ── */
+.authWrap {
+  max-width: 420px;
+  margin: 1rem auto 0;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 1.25rem 0 1rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tab,
+.tabActive {
+  padding: 0.55rem 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+.tab { background: #fff; color: var(--pf-muted); }
+.tab:hover { background: #eef1f5; }
+.tabActive { background: var(--pf-navy); color: #fff; }
+
+.form { display: grid; gap: 0.9rem; }
+.field { display: grid; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; }
+.field input {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--pf-text);
+}
+.field input:focus {
+  outline: 2px solid var(--pf-navy);
+  outline-offset: 1px;
+  border-color: var(--pf-navy);
+}
+.hint { color: var(--pf-muted); font-weight: 400; font-size: 0.8rem; }
+.error {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  background: #fdecee;
+  color: #9b0c22;
+  font-size: 0.9rem;
+}
+
+.btnPrimary {
+  background: var(--pf-navy);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.7rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btnPrimary:hover { background: var(--pf-navy-dark); }
+.btnPrimary:disabled { opacity: 0.6; cursor: default; }
