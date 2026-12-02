@@ -4,6 +4,7 @@ import "./../globals.css";
 import PlayoffsShell from "@/src/components/playoffs/PlayoffsShell";
 import { Analytics } from "@vercel/analytics/next";
 import ServiceWorkerRegister from "@/src/components/pwa/ServiceWorkerRegister";
+import InstallBanner from "@/src/components/playoffs/InstallBanner";
 
 /**
  * Root layout for Gridiron Exchange, the NFL and College Football Playoff trading game. A separate root layout from
@@ -40,6 +41,8 @@ export default function PlayoffsRootLayout({ children }: Readonly<{ children: Re
         {/* The offline helper; Android only offers "Install app" for pages it covers. */}
         <ServiceWorkerRegister />
         <PlayoffsShell>{children}</PlayoffsShell>
+        {/* Phones don't offer to install on their own; this banner does it. */}
+        <InstallBanner />
         <Analytics />
       </body>
     </html>
