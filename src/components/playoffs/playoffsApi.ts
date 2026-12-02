@@ -1,0 +1,293 @@
+/**
+ * API client for the NFL Playoffs section. Kept separate from src/lib/api.ts
+ * on purpose: this section has its own players and its own session cookie
+ * (nfl_session, scoped to /playoffs on the backend), and it should be easy to
+ * lift into its own site later.
+ */
+const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8081';
+
+export interface Player {
+  id: number;
+  displayName: string;
+  email: string;
+  /** Commissioner: can change settings, sync ESPN and set results. */
+  admin: boolean;
+}
+
+export interface SignUpBody {
+  email: string;
+  displayName: string;
+  password: string;
+}
+
+export interface Rules {
+  startingPoints: number;
+  payoutPlayoffs: number;
+  payoutWildCard: number;
+  payoutDivisional: number;
+  payoutConference: number;
+  payoutSuperBowl: number;
+  /** The most one share can pay: a champion's total. */
+  maxValue: number;
+  byeCountsAsWin: boolean;
+  tradingOpen: boolean;
+  season: number;
+  fieldSet: boolean;
+  lastSyncAt: string | null;
+  lastSyncMessage: string | null;
+}
+
+export interface Account {
+  /** Balance, including proceeds from short sales. */
+  points: number;
+  reservedForShorts: number;
+  heldForOrders: number;
+  /** What's left to place new orders with. */
+  available: number;
+  /** Points plus every position at its current price. */
+  estimatedValue: number;
+}
+
+export type TeamStatus = 'REGULAR_SEASON' | 'IN_PLAYOFFS' | 'ELIMINATED' | 'MISSED_PLAYOFFS' | 'CHAMPION';
+
+export interface TeamRow {
+  id: number;
+  abbreviation: string;
+  name: string;
+  shortName: string;
+  conference: string;
+  record: string;
+  seed: number | null;
+  status: TeamStatus;
+  madePlayoffs: boolean;
+  wonWildCard: boolean;
+  wonDivisional: boolean;
+  wonConference: boolean;
+  wonSuperBowl: boolean;
+  /** Points per share locked in so far. */
+  earned: number;
+  /** The most one share can still pay. */
+  maxPossible: number;
+  bestBid: number | null;
+  bestBidQuantity: number | null;
+  bestAsk: number | null;
+  bestAskQuantity: number | null;
+  lastPrice: number | null;
+  /** Price used for estimated values. */
+  mark: number;
+  /** Your shares: negative means short. */
+  myPosition: number;
+  settledValue: number | null;
+  /** What a share is worth on average going by the betting odds. Null when no odds are loaded. */
+  expectedValue: number | null;
+  /** Chance (0 to 1) of earning each level's payout, from the same odds. */
+  chancePlayoffs: number | null;
+  chanceWildCard: number | null;
+  chanceDivisional: number | null;
+  chanceConference: number | null;
+  chanceSuperBowl: number | null;
+  /** Shares of your own orders at the best bid / best offer. */
+  myBestBidQuantity: number;
+  myBestAskQuantity: number;
+}
+
+/** Where expected values come from. Both null until odds have loaded. */
+export interface OddsInfo {
+  source: string | null;
+  updatedAt: string | null;
+}
+
+export interface MarketView {
+  rules: Rules;
+  account: Account;
+  odds: OddsInfo;
+  teams: TeamRow[];
+}
+
+export interface BookLevel {
+  price: number;
+  quantity: number;
+  orders: number;
+}
+
+export interface TradeView {
+  price: number;
+  quantity: number;
+  time: string;
+}
+
+export type Side = 'BUY' | 'SELL';
+
+export interface OrderView {
+  id: number;
+  teamId: number;
+  teamAbbreviation: string;
+  teamName: string;
+  side: Side;
+  price: number;
+  quantity: number;
+  remaining: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface TeamView {
+  team: TeamRow;
+  rules: Rules;
+  account: Account;
+  odds: OddsInfo;
+  bids: BookLevel[];
+  asks: BookLevel[];
+  recentTrades: TradeView[];
+  myOrders: OrderView[];
+}
+
+export interface PositionView {
+  team: TeamRow;
+  quantity: number;
+  mark: number;
+  value: number;
+}
+
+export interface SettlementView {
+  teamAbbreviation: string;
+  teamName: string;
+  quantity: number;
+  valuePerShare: number;
+  amount: number;
+  time: string;
+}
+
+export interface PortfolioView {
+  account: Account;
+  positions: PositionView[];
+  openOrders: OrderView[];
+  settlements: SettlementView[];
+}
+
+export interface LeaderRow {
+  rank: number;
+  displayName: string;
+  estimatedValue: number;
+  points: number;
+  you: boolean;
+}
+
+export interface PlaceResult {
+  orderId: number;
+  status: string;
+  remaining: number;
+  fills: { price: number; quantity: number }[];
+}
+
+/** Result of posting a quote. A side that wasn't part of it is null. */
+export interface QuoteResult {
+  bid: PlaceResult | null;
+  offer: PlaceResult | null;
+}
+
+/** A bid, an offer, or both. Leave a side's fields undefined to skip it. */
+export interface QuoteRequest {
+  teamId: number;
+  bidPrice?: number;
+  bidQuantity?: number;
+  offerPrice?: number;
+  offerQuantity?: number;
+}
+
+export interface TeamScore {
+  abbreviation: string;
+  name: string;
+  score: string;
+  winner: boolean;
+}
+
+export interface GameView {
+  id: string;
+  date: string;
+  /** "pre", "in" or "post". */
+  state: string;
+  detail: string;
+  away: TeamScore;
+  home: TeamScore;
+}
+
+export interface ScoresView {
+  label: string;
+  games: GameView[];
+}
+
+export interface AdminView {
+  rules: Rules;
+  teams: TeamRow[];
+}
+
+export interface SettingsUpdate {
+  startingPoints?: number;
+  payoutPlayoffs?: number;
+  payoutWildCard?: number;
+  payoutDivisional?: number;
+  payoutConference?: number;
+  payoutSuperBowl?: number;
+  byeCountsAsWin?: boolean;
+  tradingOpen?: boolean;
+  season?: number;
+  fieldSet?: boolean;
+}
+
+export interface ResultsUpdate {
+  madePlayoffs: boolean;
+  wonWildCard: boolean;
+  wonDivisional: boolean;
+  wonConference: boolean;
+  wonSuperBowl: boolean;
+  eliminated: boolean;
+}
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${BASE}/playoffs${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: init.body ? { 'Content-Type': 'application/json' } : undefined,
+  });
+  if (!res.ok) {
+    let msg = `${res.status} ${res.statusText}`;
+    try {
+      const j = await res.json();
+      if (j?.message) msg = j.message;
+    } catch { /* no JSON body */ }
+    throw new Error(msg);
+  }
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
+const put = (body: unknown): RequestInit => ({ method: 'PUT', body: JSON.stringify(body) });
+
+export const playoffsApi = {
+  me: () => call<Player>('/auth/me'),
+  login: (email: string, password: string) => call<Player>('/auth/login', post({ email, password })),
+  register: (body: SignUpBody) => call<Player>('/auth/register', post(body)),
+  logout: () => call<void>('/auth/logout', { method: 'POST' }),
+
+  market: () => call<MarketView>('/market'),
+  team: (teamId: number) => call<TeamView>(`/teams/${teamId}`),
+  placeOrder: (teamId: number, side: Side, price: number, quantity: number) =>
+    call<PlaceResult>('/orders', post({ teamId, side, price, quantity })),
+  /** Trade against the book right now at this price; anything that can't fill is cancelled, never left resting. */
+  takeNow: (teamId: number, side: Side, price: number, quantity: number) =>
+    call<PlaceResult>('/orders', post({ teamId, side, price, quantity, immediateOnly: true })),
+  /** Post a bid, an offer, or both in one go. Either both sides are placed or neither is. */
+  placeQuote: (q: QuoteRequest) => call<QuoteResult>('/quotes', post(q)),
+  cancelOrder: (orderId: number) => call<void>(`/orders/${orderId}`, { method: 'DELETE' }),
+  portfolio: () => call<PortfolioView>('/portfolio'),
+  leaderboard: () => call<LeaderRow[]>('/leaderboard'),
+  scores: () => call<ScoresView>('/scores'),
+  rules: () => call<Rules>('/rules'),
+
+  admin: () => call<AdminView>('/admin'),
+  updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
+  sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
+  setResults: (teamId: number, r: ResultsUpdate) => call<AdminView>(`/admin/teams/${teamId}/results`, put(r)),
+};

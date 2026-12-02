@@ -308,6 +308,10 @@ export const NavigationBar = () => {
             </li>
           )}
           <li>
+            {/* Separate section with its own login and root layout (app/(playoffs)). */}
+            <Link href="/playoffs">NFL Playoffs</Link>
+          </li>
+          <li>
             <Link href="/contact">Contact Us</Link>
           </li>
           {isAdmin && (
