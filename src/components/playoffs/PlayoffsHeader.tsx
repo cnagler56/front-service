@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import { useLeague } from './LeagueContext';
-import { LEAGUE_NAMES } from './format';
 import type { League } from './playoffsApi';
 import styles from './playoffs.module.css';
 
@@ -30,7 +29,7 @@ export default function PlayoffsHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <Link href="/playoffs" className={styles.brand}>{player ? LEAGUE_NAMES[league] : 'Playoffs'}</Link>
+        <Link href="/playoffs" className={styles.brand}>Gridiron Exchange</Link>
         <div className={styles.headerRight}>
           {player && (
             <>
