@@ -8,7 +8,7 @@ import { usePlayoffsData } from './usePlayoffsData';
 import QuoteForm, { QuotePrefill } from './QuoteForm';
 import OrderBook from './OrderBook';
 import MyOrdersTable from './MyOrdersTable';
-import { isClosed, oddsNote, pct, positionLabel, pts, shortTime, teamStatus } from './format';
+import { isClosed, LEAGUE_NAMES, LEVEL_LABELS, oddsNote, pct, positionLabel, pts, shortTime, teamStatus } from './format';
 import styles from './playoffs.module.css';
 
 /** One team: how far it has got, its order book, your orders, and recent trades. */
@@ -26,7 +26,7 @@ export default function TeamPage() {
 
   return (
     <div className={styles.page}>
-      <p className={styles.breadcrumb}><Link href="/playoffs">Market</Link> / {team.abbreviation}</p>
+      <p className={styles.breadcrumb}><Link href="/playoffs">Market</Link> / {LEAGUE_NAMES[team.league]} / {team.abbreviation}</p>
       {error && <p className={styles.error}>{error}</p>}
 
       <section className={styles.card}>
@@ -122,11 +122,11 @@ export default function TeamPage() {
 /** The five levels a team can earn, marked as reached or not, with the odds-based chance of each. */
 function Progress({ team, rules }: { team: TeamView['team']; rules: TeamView['rules'] }) {
   const steps = [
-    { label: 'Make playoffs', done: team.madePlayoffs, pts: rules.payoutPlayoffs, chance: team.chancePlayoffs },
-    { label: 'Win Wild Card', done: team.wonWildCard, pts: rules.payoutWildCard, chance: team.chanceWildCard },
-    { label: 'Win Divisional', done: team.wonDivisional, pts: rules.payoutDivisional, chance: team.chanceDivisional },
-    { label: 'Win Conference', done: team.wonConference, pts: rules.payoutConference, chance: team.chanceConference },
-    { label: 'Win Super Bowl', done: team.wonSuperBowl, pts: rules.payoutSuperBowl, chance: team.chanceSuperBowl },
+    { label: LEVEL_LABELS[team.league][0], done: team.madePlayoffs, pts: rules.payoutPlayoffs, chance: team.chancePlayoffs },
+    { label: LEVEL_LABELS[team.league][1], done: team.wonWildCard, pts: rules.payoutWildCard, chance: team.chanceWildCard },
+    { label: LEVEL_LABELS[team.league][2], done: team.wonDivisional, pts: rules.payoutDivisional, chance: team.chanceDivisional },
+    { label: LEVEL_LABELS[team.league][3], done: team.wonConference, pts: rules.payoutConference, chance: team.chanceConference },
+    { label: LEVEL_LABELS[team.league][4], done: team.wonSuperBowl, pts: rules.payoutSuperBowl, chance: team.chanceSuperBowl },
   ];
   const closed = isClosed(team);
   return (

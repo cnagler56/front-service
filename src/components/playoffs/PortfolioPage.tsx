@@ -48,6 +48,7 @@ export default function PortfolioPage() {
                       <td className={styles.left}>
                         <Link href={`/playoffs/team?id=${p.team.id}`} className={styles.teamLink}>
                           <span className={styles.abbr}>{p.team.abbreviation}</span> {p.team.shortName}
+                          {p.team.league === 'CFB' && <span className={styles.leagueTag}>College</span>}
                         </Link>
                       </td>
                       <td className={`${styles.left} ${p.quantity < 0 ? styles.neg : styles.pos}`}>{positionLabel(p.quantity)}</td>

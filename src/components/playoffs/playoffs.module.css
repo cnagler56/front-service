@@ -535,3 +535,35 @@
 }
 .modal .cardTitle { margin: 0; }
 .modalButtons { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+/* ── NFL / College switch (in the section nav) ── */
+.leagueSwitch {
+  margin-left: auto;
+  align-self: center;
+  display: flex;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.leagueOn,
+.leagueOff {
+  border: none;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.leagueOn { background: #fff; color: var(--pf-navy); }
+.leagueOff { background: transparent; color: #b9c7da; }
+.leagueOff:hover { color: #fff; }
+.leagueTag {
+  margin-left: 0.3rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: #e4e9f1;
+  color: var(--pf-navy);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.boardSingle { max-width: 760px; }

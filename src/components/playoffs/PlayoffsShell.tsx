@@ -2,6 +2,7 @@
 
 import { ReactNode } from 'react';
 import { PlayoffsAuthProvider, usePlayoffsAuth } from './PlayoffsAuthContext';
+import { LeagueProvider } from './LeagueContext';
 import PlayoffsHeader from './PlayoffsHeader';
 import PlayoffsAuthCard from './PlayoffsAuthCard';
 import styles from './playoffs.module.css';
@@ -14,12 +15,14 @@ import styles from './playoffs.module.css';
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
   return (
     <PlayoffsAuthProvider>
-      <div className={styles.shell}>
-        <PlayoffsHeader />
-        <main className={styles.main}>
-          <AuthGate>{children}</AuthGate>
-        </main>
-      </div>
+      <LeagueProvider>
+        <div className={styles.shell}>
+          <PlayoffsHeader />
+          <main className={styles.main}>
+            <AuthGate>{children}</AuthGate>
+          </main>
+        </div>
+      </LeagueProvider>
     </PlayoffsAuthProvider>
   );
 }

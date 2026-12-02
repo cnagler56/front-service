@@ -12,11 +12,11 @@ export default function RulesPage() {
   if (!r) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading...</p>;
 
   const levels = [
-    ['Make the playoffs', r.payoutPlayoffs],
-    ['Win the Wild Card round', r.payoutWildCard],
-    ['Win the Divisional round', r.payoutDivisional],
-    ['Win the Conference championship', r.payoutConference],
-    ['Win the Super Bowl', r.payoutSuperBowl],
+    ['Make the playoffs', 'Make the playoff', r.payoutPlayoffs],
+    ['Win the Wild Card round', 'Win the First Round (or a bye)', r.payoutWildCard],
+    ['Win the Divisional round', 'Win the Quarterfinal', r.payoutDivisional],
+    ['Win the Conference championship', 'Win the Semifinal', r.payoutConference],
+    ['Win the Super Bowl', 'Win the National Championship', r.payoutSuperBowl],
   ] as const;
 
   return (
@@ -26,18 +26,28 @@ export default function RulesPage() {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>What a share pays</h2>
         <p className={styles.muted}>
-          Every NFL team trades as shares. A share pays the points its team earns in the {r.season} playoffs. Points
-          add up as the team advances, so a champion&apos;s share pays {pts(r.maxValue)}.
+          There are two markets, the NFL playoffs and the College Football Playoff, and one points balance for both:
+          use the NFL / College switch at the top to move between them. A share pays the points its team earns in the
+          {' '}{r.season} playoffs. Points add up as the team advances, so a champion&apos;s share pays {pts(r.maxValue)}
+          {' '}in either.
         </p>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <thead><tr><th className={styles.left}>Level</th><th>Points per share</th><th>Running total</th></tr></thead>
+            <thead>
+              <tr>
+                <th className={styles.left}>NFL</th>
+                <th className={styles.left}>College</th>
+                <th>Points per share</th>
+                <th>Running total</th>
+              </tr>
+            </thead>
             <tbody>
-              {levels.map(([label, p], i) => (
-                <tr key={label}>
-                  <td className={styles.left}>{label}</td>
+              {levels.map(([nfl, cfb, p], i) => (
+                <tr key={nfl}>
+                  <td className={styles.left}>{nfl}</td>
+                  <td className={styles.left}>{cfb}</td>
                   <td>{pts(p)}</td>
-                  <td>{pts(levels.slice(0, i + 1).reduce((n, [, v]) => n + v, 0))}</td>
+                  <td>{pts(levels.slice(0, i + 1).reduce((n, [, , v]) => n + v, 0))}</td>
                 </tr>
               ))}
             </tbody>
@@ -45,9 +55,10 @@ export default function RulesPage() {
         </div>
         <p className={styles.hint}>
           {r.byeCountsAsWin
-            ? 'The top seed in each conference gets a first-round bye, which counts as winning the Wild Card round.'
-            : 'A first-round bye does not earn the Wild Card points.'}
-          {' '}A team that misses the playoffs pays 0.
+            ? 'Byes count as wins: the top NFL seed in each conference gets the Wild Card points, and the top 4 CFP seeds get the First Round points.'
+            : 'Byes do not earn the first-round points in either league.'}
+          {' '}All 32 NFL teams trade, and those that miss the playoffs pay 0. The 12 CFP teams join their market once
+          the field is announced.
         </p>
       </section>
 

@@ -1,12 +1,21 @@
 'use client';
 
-import { GameView, playoffsApi, TeamScore } from './playoffsApi';
+import { useCallback } from 'react';
+import { GameView, League, playoffsApi, TeamScore } from './playoffsApi';
+import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import styles from './playoffs.module.css';
 
-/** This week's NFL games from ESPN, refreshed every 30 seconds. */
+/** This week's games for the league picked in the header, from ESPN, refreshed every 30 seconds. */
 export default function ScoresPage() {
-  const { data, error } = usePlayoffsData(playoffsApi.scores, 30_000);
+  const { league } = useLeague();
+  // Remount on a league switch so the new league loads right away.
+  return <LeagueScores key={league} league={league} />;
+}
+
+function LeagueScores({ league }: { league: League }) {
+  const load = useCallback(() => playoffsApi.scores(league), [league]);
+  const { data, error } = usePlayoffsData(load, 30_000);
 
   if (!data) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading scores...</p>;
 
