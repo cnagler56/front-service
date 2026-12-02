@@ -569,6 +569,8 @@
 .boardSingle { max-width: 760px; }
 
 /* ── Install banner (phones) ── */
+/* The banner sits outside .shell (where the --pf-* colors are defined), so it
+   uses literal colors; with the variables it rendered transparent. */
 .installBanner {
   position: fixed;
   left: 50%;
@@ -579,8 +581,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: var(--pf-navy);
-  border-top: 3px solid var(--pf-red);
+  background: #13294b;
+  border-top: 3px solid #c8102e;
   border-radius: 10px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
   padding: 0.7rem 0.85rem;
@@ -592,7 +594,7 @@
 .installBtn {
   flex: 0 0 auto;
   background: #fff;
-  color: var(--pf-navy);
+  color: #13294b;
   border: none;
   border-radius: 6px;
   padding: 0.45rem 0.9rem;
