@@ -37,10 +37,17 @@ export default function PlayoffsHeader() {
               <button type="button" className={styles.headerBtn} onClick={() => void signOut()}>
                 Sign out
               </button>
+              {/* One points balance across both; this only switches what's shown. */}
+              <div className={styles.leagueSwitch} role="group" aria-label="Which playoffs">
+                {(['NFL', 'CFB'] as League[]).map(l => (
+                  <button key={l} type="button" aria-pressed={league === l}
+                    className={league === l ? styles.leagueOn : styles.leagueOff} onClick={() => setLeague(l)}>
+                    {l === 'NFL' ? 'NFL' : 'College'}
+                  </button>
+                ))}
+              </div>
             </>
           )}
-          {/* /home is under a different root layout, so Next does a full page load here. */}
-          <Link href="/home" className={styles.headerLink}>Back to Just4Ag</Link>
         </div>
       </div>
       {player && (
@@ -51,15 +58,6 @@ export default function PlayoffsHeader() {
                 {l.label}
               </Link>
             ))}
-            {/* One points balance across both; this only switches what's shown. */}
-            <div className={styles.leagueSwitch} role="group" aria-label="Which playoffs">
-              {(['NFL', 'CFB'] as League[]).map(l => (
-                <button key={l} type="button" aria-pressed={league === l}
-                  className={league === l ? styles.leagueOn : styles.leagueOff} onClick={() => setLeague(l)}>
-                  {l === 'NFL' ? 'NFL' : 'College'}
-                </button>
-              ))}
-            </div>
           </div>
         </nav>
       )}

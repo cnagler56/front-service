@@ -171,6 +171,7 @@ export interface PortfolioView {
 
 export interface LeaderRow {
   rank: number;
+  playerId: number;
   displayName: string;
   estimatedValue: number;
   points: number;
@@ -182,6 +183,35 @@ export interface PlaceResult {
   status: string;
   remaining: number;
   fills: { price: number; quantity: number }[];
+}
+
+/** A group of friends with its own leaderboard. joinCode lets anyone join. */
+export interface GroupSummary {
+  id: number;
+  name: string;
+  joinCode: string;
+  /** Whether you own it (you can add and remove players, or delete it). */
+  owner: boolean;
+  ownerName: string;
+  memberCount: number;
+}
+
+export interface GroupMember {
+  playerId: number;
+  displayName: string;
+  owner: boolean;
+  you: boolean;
+}
+
+export interface GroupDetail {
+  group: GroupSummary;
+  members: GroupMember[];
+  leaderboard: LeaderRow[];
+}
+
+export interface PlayerResult {
+  playerId: number;
+  displayName: string;
 }
 
 /** Result of posting a quote. A side that wasn't part of it is null. */
@@ -295,6 +325,15 @@ export const playoffsApi = {
   cancelOrder: (orderId: number) => call<void>(`/orders/${orderId}`, { method: 'DELETE' }),
   portfolio: () => call<PortfolioView>('/portfolio'),
   leaderboard: () => call<LeaderRow[]>('/leaderboard'),
+  myGroups: () => call<GroupSummary[]>('/groups'),
+  createGroup: (name: string) => call<GroupSummary>('/groups', post({ name })),
+  joinGroup: (code: string) => call<GroupSummary>('/groups/join', post({ code })),
+  group: (id: number) => call<GroupDetail>(`/groups/${id}`),
+  addToGroup: (id: number, playerId: number) => call<GroupDetail>(`/groups/${id}/members`, post({ playerId })),
+  /** Remove someone (owner), or pass your own id to leave. */
+  removeFromGroup: (id: number, playerId: number) => call<void>(`/groups/${id}/members/${playerId}`, { method: 'DELETE' }),
+  deleteGroup: (id: number) => call<void>(`/groups/${id}`, { method: 'DELETE' }),
+  searchPlayers: (q: string) => call<PlayerResult[]>(`/players/search?q=${encodeURIComponent(q)}`),
   scores: (league: League) => call<ScoresView>(`/scores?league=${league}`),
   rules: () => call<Rules>('/rules'),
 
