@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import Link from 'next/link';
 import { PlayoffsAuthProvider, usePlayoffsAuth } from './PlayoffsAuthContext';
 import { LeagueProvider } from './LeagueContext';
 import PlayoffsHeader from './PlayoffsHeader';
@@ -21,6 +22,10 @@ export default function PlayoffsShell({ children }: { children: ReactNode }) {
           <main className={styles.main}>
             <AuthGate>{children}</AuthGate>
           </main>
+          <footer className={styles.footer}>
+            {/* /home is under a different root layout, so Next does a full page load here. */}
+            <Link href="/home" className={styles.footerLink}>Back to Just4Ag</Link>
+          </footer>
         </div>
       </LeagueProvider>
     </PlayoffsAuthProvider>
