@@ -1,15 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminView, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
+import { AdminView, FbsTeam, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
+import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import { usePlayer } from './PlayoffsAuthContext';
-import { pts, shortTime, teamStatus } from './format';
+import { LEAGUE_NAMES, LEVEL_LABELS, pts, shortTime, teamStatus } from './format';
 import styles from './playoffs.module.css';
 
 /** Commissioner tools: game settings, ESPN sync, the playoff field, and manual results. */
 export default function AdminPage() {
   const player = usePlayer();
+  const { league } = useLeague();
   const { data, error, reload } = usePlayoffsData<AdminView>(playoffsApi.admin, 0);
 
   if (!player.admin) return <p className={styles.error}>This page is for the commissioner only.</p>;
@@ -21,12 +23,15 @@ export default function AdminPage() {
       {error && <p className={styles.error}>{error}</p>}
       <SyncCard rules={data.rules} onDone={() => void reload()} />
       <SettingsCard key={JSON.stringify(data.rules)} rules={data.rules} onSaved={() => void reload()} />
-      <FieldCard rules={data.rules} teams={data.teams} onDone={() => void reload()} />
+      {league === 'NFL'
+        ? <FieldCard rules={data.rules} teams={data.teams.filter(t => t.league === 'NFL')} onDone={() => void reload()} />
+        : <CfbFieldCard teams={data.teams.filter(t => t.league === 'CFB')} onDone={() => void reload()} />}
       <section className={styles.card}>
-        <h2 className={styles.cardTitle}>Team results</h2>
+        <h2 className={styles.cardTitle}>{LEAGUE_NAMES[league]} results</h2>
         <p className={styles.hint}>
           The ESPN sync sets these automatically. Change them only if ESPN gets something wrong. When a team is
-          knocked out or wins the Super Bowl it pays out right away, and that can&apos;t be undone.
+          knocked out or wins it all it pays out right away, and that can&apos;t be undone. Use the NFL / College
+          switch at the top to manage the other league.
         </p>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -34,17 +39,13 @@ export default function AdminPage() {
               <tr>
                 <th className={styles.left}>Team</th>
                 <th className={styles.left}>Status</th>
-                <th>Playoffs</th>
-                <th>Wild Card</th>
-                <th>Divisional</th>
-                <th>Conference</th>
-                <th>Super Bowl</th>
+                {LEVEL_LABELS[league].map(l => <th key={l}>{l.replace(/^(Make|Win) /, '')}</th>)}
                 <th>Knocked out</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {data.teams.map(t => (
+              {data.teams.filter(t => t.league === league).map(t => (
                 <ResultRow key={`${t.id}-${t.status}-${t.earned}`} team={t} onSaved={() => void reload()} />
               ))}
             </tbody>
@@ -287,5 +288,92 @@ function ResultRow({ team, onSaved }: { team: TeamRow; onSaved: () => void }) {
         )}
       </td>
     </tr>
+  );
+}
+
+/** College Football Playoff field: the 12 teams and their seeds, with tools to add or remove teams by hand. */
+function CfbFieldCard({ teams, onDone }: { teams: TeamRow[]; onDone: () => void }) {
+  const [fbs, setFbs] = useState<FbsTeam[] | null>(null);
+  const [espnId, setEspnId] = useState('');
+  const [seed, setSeed] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const used = new Set(teams.map(t => t.seed));
+  const freeSeeds = Array.from({ length: 12 }, (_, i) => i + 1).filter(n => !used.has(n));
+  const sorted = [...teams].sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99));
+
+  async function loadFbs() {
+    setErr('');
+    try { setFbs(await playoffsApi.fbsTeams()); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not load teams.'); }
+  }
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    try {
+      await playoffsApi.addCfbTeam(Number(espnId), Number(seed));
+      setEspnId('');
+      setSeed('');
+      onDone();
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Could not add the team.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(id: number) {
+    setErr('');
+    try { await playoffsApi.removeCfbTeam(id); onDone(); } catch (e) { setErr(e instanceof Error ? e.message : 'Could not remove the team.'); }
+  }
+
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>College Football Playoff field ({teams.length} of 12)</h2>
+      <p className={styles.muted}>
+        The ESPN sync adds all 12 teams with their seeds as soon as the bracket is published (all four First Round
+        games and the four byes). You can also add teams by hand, for example right after Selection Sunday. Seeds 1 to 4
+        get a first-round bye.
+      </p>
+      {sorted.length > 0 && (
+        <ul className={styles.list}>
+          {sorted.map(t => (
+            <li key={t.id}>
+              Seed {t.seed ?? '-'}: {t.name}{' '}
+              {t.settledValue === null && (
+                <button type="button" className={styles.btnSmall} onClick={() => void remove(t.id)}>Remove</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {err && <p className={styles.error}>{err}</p>}
+      {teams.length < 12 && (fbs === null ? (
+        <button type="button" className={styles.btnSecondary} onClick={() => void loadFbs()}>Add a team by hand</button>
+      ) : (
+        <form className={styles.form} onSubmit={add}>
+          <div className={styles.formRow2}>
+            <label className={styles.field}>
+              <span>Team</span>
+              <select value={espnId} onChange={e => setEspnId(e.target.value)} required>
+                <option value="">Choose a team</option>
+                {fbs.map(t => <option key={t.espnId} value={t.espnId}>{t.displayName}</option>)}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span>Seed</span>
+              <select value={seed} onChange={e => setSeed(e.target.value)} required>
+                <option value="">Seed</option>
+                {freeSeeds.map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          </div>
+          <button type="submit" className={styles.btnPrimary} disabled={busy || !espnId || !seed}>
+            {busy ? 'Adding...' : 'Add to the field'}
+          </button>
+        </form>
+      ))}
+    </section>
   );
 }

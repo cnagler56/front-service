@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
+import { useLeague } from './LeagueContext';
+import { LEAGUE_NAMES } from './format';
+import type { League } from './playoffsApi';
 import styles from './playoffs.module.css';
 
 const NAV = [
@@ -16,6 +19,7 @@ const NAV = [
 /** Standalone header for the playoffs section, in place of the Just4Ag header and menu. */
 export default function PlayoffsHeader() {
   const { player, signOut } = usePlayoffsAuth();
+  const { league, setLeague } = useLeague();
   const path = usePathname();
   const links = player?.admin ? [...NAV, { href: '/playoffs/admin', label: 'Commissioner' }] : NAV;
   // The team page is part of the market.
@@ -26,7 +30,7 @@ export default function PlayoffsHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <Link href="/playoffs" className={styles.brand}>NFL Playoffs</Link>
+        <Link href="/playoffs" className={styles.brand}>{player ? LEAGUE_NAMES[league] : 'Playoffs'}</Link>
         <div className={styles.headerRight}>
           {player && (
             <>
@@ -48,6 +52,15 @@ export default function PlayoffsHeader() {
                 {l.label}
               </Link>
             ))}
+            {/* One points balance across both; this only switches what's shown. */}
+            <div className={styles.leagueSwitch} role="group" aria-label="Which playoffs">
+              {(['NFL', 'CFB'] as League[]).map(l => (
+                <button key={l} type="button" aria-pressed={league === l}
+                  className={league === l ? styles.leagueOn : styles.leagueOff} onClick={() => setLeague(l)}>
+                  {l === 'NFL' ? 'NFL' : 'College'}
+                </button>
+              ))}
+            </div>
           </div>
         </nav>
       )}

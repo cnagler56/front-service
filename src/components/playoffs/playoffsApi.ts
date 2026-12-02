@@ -48,6 +48,9 @@ export interface Account {
   estimatedValue: number;
 }
 
+/** Which playoffs: the NFL or the College Football Playoff. Both share one points balance. */
+export type League = 'NFL' | 'CFB';
+
 export type TeamStatus = 'REGULAR_SEASON' | 'IN_PLAYOFFS' | 'ELIMINATED' | 'MISSED_PLAYOFFS' | 'CHAMPION';
 
 export interface TeamRow {
@@ -89,6 +92,7 @@ export interface TeamRow {
   /** Shares of your own orders at the best bid / best offer. */
   myBestBidQuantity: number;
   myBestAskQuantity: number;
+  league: League;
 }
 
 /** Where expected values come from. Both null until odds have loaded. */
@@ -235,6 +239,14 @@ export interface SettingsUpdate {
   fieldSet?: boolean;
 }
 
+/** An FBS team the commissioner can add to the CFP field. */
+export interface FbsTeam {
+  espnId: number;
+  abbreviation: string;
+  displayName: string;
+  shortName: string;
+}
+
 export interface ResultsUpdate {
   madePlayoffs: boolean;
   wonWildCard: boolean;
@@ -283,11 +295,14 @@ export const playoffsApi = {
   cancelOrder: (orderId: number) => call<void>(`/orders/${orderId}`, { method: 'DELETE' }),
   portfolio: () => call<PortfolioView>('/portfolio'),
   leaderboard: () => call<LeaderRow[]>('/leaderboard'),
-  scores: () => call<ScoresView>('/scores'),
+  scores: (league: League) => call<ScoresView>(`/scores?league=${league}`),
   rules: () => call<Rules>('/rules'),
 
   admin: () => call<AdminView>('/admin'),
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
   sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
   setResults: (teamId: number, r: ResultsUpdate) => call<AdminView>(`/admin/teams/${teamId}/results`, put(r)),
+  fbsTeams: () => call<FbsTeam[]>('/admin/cfb/fbs-teams'),
+  addCfbTeam: (espnId: number, seed: number) => call<AdminView>('/admin/cfb/teams', post({ espnId, seed })),
+  removeCfbTeam: (teamId: number) => call<AdminView>(`/admin/cfb/teams/${teamId}`, { method: 'DELETE' }),
 };

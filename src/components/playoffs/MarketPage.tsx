@@ -6,7 +6,8 @@ import { Account, playoffsApi, TeamRow } from './playoffsApi';
 import { usePlayoffsData } from './usePlayoffsData';
 import QuoteForm, { QuotePrefill } from './QuoteForm';
 import TakePopup, { TakeTarget } from './TakePopup';
-import { isClosed, oddsNote, pts } from './format';
+import { useLeague } from './LeagueContext';
+import { isClosed, LEAGUE_NAMES, oddsNote, pts } from './format';
 import styles from './playoffs.module.css';
 
 type Load = Omit<QuotePrefill, 'teamId'>;
@@ -25,6 +26,7 @@ export default function MarketPage() {
   const [prefill, setPrefill] = useState<(QuotePrefill & { n: number }) | null>(null);
   const [take, setTake] = useState<TakeTarget | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
+  const { league } = useLeague();
 
   if (!data) {
     return error
@@ -32,7 +34,12 @@ export default function MarketPage() {
       : <p className={styles.muted}>Loading the market. The first visit loads all 32 teams from ESPN...</p>;
   }
 
-  const open = data.teams.filter(t => !isClosed(t));
+  // The switch in the header picks which playoffs to show; points are shared across both.
+  const teams = data.teams.filter(t => t.league === league);
+  const open = teams.filter(t => !isClosed(t));
+  const boards = league === 'NFL'
+    ? ['AFC', 'NFC'].map(c => ({ name: c, teams: teams.filter(t => t.conference === c) }))
+    : [{ name: LEAGUE_NAMES.CFB, teams: [...teams].sort((a, b) => (a.seed ?? 99) - (b.seed ?? 99)) }];
   const trading = data.rules.tradingOpen;
   const pick: Pick | undefined = trading ? (team, load) => {
     setPrefill(p => ({ teamId: team.id, ...load, n: (p?.n ?? 0) + 1 }));
@@ -43,19 +50,26 @@ export default function MarketPage() {
   return (
     <div className={styles.page}>
       <div className={styles.marketHead}>
-        <h1 className={styles.pageTitle}>Market</h1>
+        <h1 className={styles.pageTitle}>{league === 'NFL' ? 'NFL Market' : 'College Market'}</h1>
         {!trading && <span className={styles.badgeWarn}>Trading is closed</span>}
         <AccountStrip account={data.account} />
       </div>
       {error && <p className={styles.error}>{error}</p>}
-      {data.teams.length === 0 && <p className={styles.muted}>No teams yet. {data.rules.lastSyncMessage}</p>}
+      {teams.length === 0 && (league === 'NFL'
+        ? <p className={styles.muted}>No teams yet. {data.rules.lastSyncMessage}</p>
+        : <p className={styles.hintBox}>
+            The College Football Playoff field isn&apos;t set yet. The 12 teams are announced on Selection Sunday;
+            they&apos;ll appear here with their seeds as soon as ESPN publishes the bracket (the commissioner can also add
+            them by hand). Your points work in both markets.
+          </p>)}
 
-      <div className={styles.boardGrid}>
-        {['AFC', 'NFC'].map(conf => (
-          <ConferenceBoard key={conf} name={conf} teams={data.teams.filter(t => t.conference === conf)}
-            onPick={pick} onTake={onTake} />
-        ))}
-      </div>
+      {teams.length > 0 && (
+        <div className={league === 'NFL' ? styles.boardGrid : styles.boardSingle}>
+          {boards.map(b => (
+            <ConferenceBoard key={b.name} name={b.name} teams={b.teams} onPick={pick} onTake={onTake} />
+          ))}
+        </div>
+      )}
 
       <p className={styles.hintTight}>
         Bid and offer are the best prices from all players, with the shares at that price (x). Click one to trade

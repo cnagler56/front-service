@@ -1,4 +1,21 @@
-import type { TeamRow } from './playoffsApi';
+import type { League, TeamRow } from './playoffsApi';
+
+/** What each payout level is called in each league. Index 0 = make the playoffs, 4 = win it all. */
+export const LEVEL_LABELS: Record<League, string[]> = {
+  NFL: ['Make playoffs', 'Win Wild Card', 'Win Divisional', 'Win Conference', 'Win Super Bowl'],
+  CFB: ['Make playoff', 'Win First Round', 'Win Quarterfinal', 'Win Semifinal', 'Win Championship'],
+};
+
+/** The rounds a team plays in, in order (it's in round i after reaching level i). */
+const ROUNDS: Record<League, string[]> = {
+  NFL: ['Wild Card round', 'Divisional round', 'Conference final', 'Super Bowl'],
+  CFB: ['First Round', 'Quarterfinal', 'Semifinal', 'Championship'],
+};
+
+export const LEAGUE_NAMES: Record<League, string> = {
+  NFL: 'NFL Playoffs',
+  CFB: 'College Football Playoff',
+};
 
 /** 12345 -> "12,345". */
 export function pts(n: number | null | undefined): string {
@@ -28,11 +45,13 @@ export function teamStatus(t: TeamRow): string {
       return 'Missed playoffs, paid 0';
     case 'ELIMINATED':
       return `Out, paid ${pts(t.settledValue ?? t.earned)}`;
-    case 'IN_PLAYOFFS':
-      if (t.wonConference) return 'In Super Bowl';
-      if (t.wonDivisional) return 'In Conference final';
-      if (t.wonWildCard) return 'In Divisional round';
-      return 'In Wild Card round';
+    case 'IN_PLAYOFFS': {
+      const rounds = ROUNDS[t.league] ?? ROUNDS.NFL;
+      if (t.wonConference) return `In ${rounds[3]}`;
+      if (t.wonDivisional) return `In ${rounds[2]}`;
+      if (t.wonWildCard) return `In ${rounds[1]}`;
+      return `In ${rounds[0]}`;
+    }
     default:
       return 'Regular season';
   }
