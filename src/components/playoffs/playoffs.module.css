@@ -24,7 +24,7 @@
   border-bottom: 4px solid var(--pf-red);
 }
 .headerInner {
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0.85rem 16px;
   display: flex;
@@ -72,7 +72,7 @@
 /* ── Section nav ── */
 .nav { background: var(--pf-navy-dark); }
 .navInner {
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 16px;
   display: flex;
@@ -94,7 +94,7 @@
 
 /* ── Layout ── */
 .main {
-  max-width: 1100px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 1.5rem 16px 3rem;
 }
@@ -446,3 +446,92 @@
 @media (max-width: 520px) {
   .card { padding: 1rem; }
 }
+
+/* ── Market board (compact, conferences side by side) ── */
+.marketHead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+}
+.accountStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.accountStrip div { display: flex; align-items: baseline; gap: 0.35rem; }
+.accountStrip dt { color: var(--pf-muted); font-size: 0.78rem; font-weight: 600; }
+.accountStrip dd { margin: 0; font-weight: 800; color: var(--pf-navy); }
+.boardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(470px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.boardCard {
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem 0.4rem;
+  min-width: 0;
+}
+.boardTitle { font-size: 1rem; font-weight: 800; color: var(--pf-navy); margin: 0 0 0.25rem; }
+.board { font-size: 0.85rem; }
+.board th, .board td { padding: 0.28rem 0.45rem; }
+.board th { font-size: 0.72rem; }
+.board .boardBtn { padding: 0 0.3rem; }
+.boardDash {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0 0.5rem;
+  font: inherit;
+  color: var(--pf-muted);
+  cursor: pointer;
+}
+.boardDash:hover { border-color: var(--pf-navy); color: var(--pf-navy); }
+.tagIn {
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--pf-navy);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.paidCell { text-align: center !important; color: var(--pf-muted); font-size: 0.8rem; }
+
+@media (max-width: 600px) {
+  .boardGrid { grid-template-columns: 1fr; }
+  .accountStrip { margin-left: 0; }
+}
+
+/* Your own order at the best price: underlined so it reads as yours. */
+.boardMine { text-decoration: underline dotted; }
+
+/* ── Take popup ── */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 28, 53, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.modal {
+  background: var(--pf-card);
+  border-radius: 10px;
+  border-top: 4px solid var(--pf-navy);
+  padding: 1.25rem;
+  width: 100%;
+  max-width: 380px;
+  display: grid;
+  gap: 0.75rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.modal .cardTitle { margin: 0; }
+.modalButtons { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }

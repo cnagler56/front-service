@@ -86,6 +86,9 @@ export interface TeamRow {
   chanceDivisional: number | null;
   chanceConference: number | null;
   chanceSuperBowl: number | null;
+  /** Shares of your own orders at the best bid / best offer. */
+  myBestBidQuantity: number;
+  myBestAskQuantity: number;
 }
 
 /** Where expected values come from. Both null until odds have loaded. */
@@ -272,6 +275,9 @@ export const playoffsApi = {
   team: (teamId: number) => call<TeamView>(`/teams/${teamId}`),
   placeOrder: (teamId: number, side: Side, price: number, quantity: number) =>
     call<PlaceResult>('/orders', post({ teamId, side, price, quantity })),
+  /** Trade against the book right now at this price; anything that can't fill is cancelled, never left resting. */
+  takeNow: (teamId: number, side: Side, price: number, quantity: number) =>
+    call<PlaceResult>('/orders', post({ teamId, side, price, quantity, immediateOnly: true })),
   /** Post a bid, an offer, or both in one go. Either both sides are placed or neither is. */
   placeQuote: (q: QuoteRequest) => call<QuoteResult>('/quotes', post(q)),
   cancelOrder: (orderId: number) => call<void>(`/orders/${orderId}`, { method: 'DELETE' }),
