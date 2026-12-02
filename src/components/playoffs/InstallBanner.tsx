@@ -7,7 +7,8 @@ import styles from './playoffs.module.css';
  * "Install Gridiron Exchange" banner for the /playoffs pages. Phones don't offer
  * to install on their own: Chrome on Android fires `beforeinstallprompt` and then
  * waits for the site to show its own button, and iPhone Safari never offers at
- * all, so iPhones get the manual "Share, then Add to Home Screen" steps instead.
+ * all, so iPhones get the manual "Share, then Add to Home Screen" steps instead,
+ * and Safari on a Mac gets "File, then Add to Dock".
  * Hidden once installed (running full-screen) or after "Not now".
  *
  * Separate from the Just4Ag banner (src/components/pwa/InstallPrompt), which only
@@ -22,7 +23,7 @@ const DISMISS_KEY = 'gx-install-dismissed';
 
 export default function InstallBanner() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [iosHint, setIosHint] = useState(false);
+  const [hint, setHint] = useState<'ios' | 'mac' | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -46,11 +47,13 @@ export default function InstallBanner() {
     window.addEventListener('appinstalled', onInstalled);
 
     const ua = window.navigator.userAgent;
-    const isIOS = /iphone|ipad|ipod/i.test(ua);
-    const isSafari = /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
-    // Showing the iPhone steps is a response to the browser, not a render-time
+    const isIOS = /iphone|ipad|ipod/i.test(ua)
+      || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1); // iPads report as Macs
+    const isSafari = /safari/i.test(ua) && !/chrome|crios|chromium|fxios|firefox|edgios|edg\//i.test(ua);
+    const which = isSafari ? (isIOS ? 'ios' : /macintosh/i.test(ua) ? 'mac' : null) : null;
+    // Showing the manual steps is a response to the browser, not a render-time
     // decision, so defer it a tick rather than setting state during the effect.
-    const t = isIOS && isSafari ? window.setTimeout(() => { setIosHint(true); setVisible(true); }, 0) : undefined;
+    const t = which ? window.setTimeout(() => { setHint(which); setVisible(true); }, 0) : undefined;
 
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
@@ -82,12 +85,14 @@ export default function InstallBanner() {
       <div className={styles.installText}>
         <strong>Install Gridiron Exchange</strong>
         <span>
-          {iosHint
+          {hint === 'ios'
             ? 'In Safari, tap Share, then Add to Home Screen.'
-            : 'Add it to your home screen. It opens straight into the game.'}
+            : hint === 'mac'
+              ? 'In Safari’s menu bar, choose File, then Add to Dock.'
+              : 'Add it to your home screen. It opens straight into the game.'}
         </span>
       </div>
-      {!iosHint && (
+      {!hint && (
         <button type="button" className={styles.installBtn} onClick={() => void install()}>Install</button>
       )}
       <button type="button" className={styles.installLater} onClick={dismiss}>Not now</button>

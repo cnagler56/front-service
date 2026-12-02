@@ -19,13 +19,20 @@ export default function ServiceWorkerRegister() {
       return;
     }
 
-    const onLoad = () => {
+    const register = () => {
       navigator.serviceWorker
         .register("/sw.js")
         .catch((err) => console.error("SW registration failed:", err));
     };
-    window.addEventListener("load", onLoad);
-    return () => window.removeEventListener("load", onLoad);
+    // The page has often finished loading before this effect runs, in which case
+    // the "load" event has already fired and waiting for it would mean never
+    // registering (and phones would never offer to install the app).
+    if (document.readyState === "complete") {
+      register();
+      return;
+    }
+    window.addEventListener("load", register);
+    return () => window.removeEventListener("load", register);
   }, []);
 
   return null;
