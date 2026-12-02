@@ -1,12 +1,27 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import styles from './playoffs.module.css';
+
+const NAV = [
+  { href: '/playoffs', label: 'Market' },
+  { href: '/playoffs/portfolio', label: 'Portfolio' },
+  { href: '/playoffs/leaderboard', label: 'Leaderboard' },
+  { href: '/playoffs/scores', label: 'Scores' },
+  { href: '/playoffs/rules', label: 'Rules' },
+];
 
 /** Standalone header for the playoffs section, in place of the Just4Ag header and menu. */
 export default function PlayoffsHeader() {
   const { player, signOut } = usePlayoffsAuth();
+  const path = usePathname();
+  const links = player?.admin ? [...NAV, { href: '/playoffs/admin', label: 'Commissioner' }] : NAV;
+  // The team page is part of the market.
+  const active = (href: string) => href === '/playoffs'
+    ? path === '/playoffs' || path.startsWith('/playoffs/team')
+    : path.startsWith(href);
 
   return (
     <header className={styles.header}>
@@ -25,6 +40,17 @@ export default function PlayoffsHeader() {
           <Link href="/home" className={styles.headerLink}>Back to Just4Ag</Link>
         </div>
       </div>
+      {player && (
+        <nav className={styles.nav}>
+          <div className={styles.navInner}>
+            {links.map(l => (
+              <Link key={l.href} href={l.href} className={active(l.href) ? styles.navLinkActive : styles.navLink}>
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

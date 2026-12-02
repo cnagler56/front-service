@@ -1,0 +1,200 @@
+'use client';
+
+import { useState } from 'react';
+import { PlaceResult, playoffsApi, TeamRow } from './playoffsApi';
+import { positionLabel, pts } from './format';
+import styles from './playoffs.module.css';
+
+/** Values to load into the form, e.g. after clicking a price on the board. */
+export interface QuotePrefill {
+  teamId: number;
+  bidPrice?: number;
+  bidQuantity?: number;
+  offerPrice?: number;
+  offerQuantity?: number;
+}
+
+interface Props {
+  /** Teams the player can quote. With one team and fixedTeam, there's no team picker. */
+  teams: TeamRow[];
+  fixedTeam?: boolean;
+  maxValue: number;
+  available: number;
+  prefill?: QuotePrefill | null;
+  onPlaced: () => void;
+}
+
+/**
+ * Post a bid (the price you'd buy at), an offer (the price you'd sell at), or
+ * both at once to make a market, each with its own number of shares. Selling
+ * more than you hold goes short. Both sides are placed together or not at all.
+ */
+export default function QuoteForm({ teams, fixedTeam = false, maxValue, available, prefill, onPlaced }: Props) {
+  const [teamId, setTeamId] = useState<number | ''>(prefill?.teamId ?? (fixedTeam ? teams[0]?.id ?? '' : ''));
+  const [bidPrice, setBidPrice] = useState(prefill?.bidPrice ? String(prefill.bidPrice) : '');
+  const [bidQty, setBidQty] = useState(prefill?.bidQuantity ? String(prefill.bidQuantity) : '');
+  const [offerPrice, setOfferPrice] = useState(prefill?.offerPrice ? String(prefill.offerPrice) : '');
+  const [offerQty, setOfferQty] = useState(prefill?.offerQuantity ? String(prefill.offerQuantity) : '');
+  const [busy, setBusy] = useState(false);
+  /** Problems with half-filled sides are only pointed out once the player presses Post. */
+  const [tried, setTried] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState('');
+
+  const team = teams.find(t => t.id === teamId);
+  const bid = side(bidPrice, bidQty, maxValue);
+  const offer = side(offerPrice, offerQty, maxValue);
+  const crossed = bid.ok && offer.ok && bid.price >= offer.price;
+  const valid = !!team && (bid.ok || offer.ok) && !bid.partial && !offer.partial && !crossed;
+  const entered = bid.ok || offer.ok || bid.partial || offer.partial;
+  const label = bid.ok && offer.ok ? 'Post bid and offer' : bid.ok ? 'Post bid' : offer.ok ? 'Post offer' : 'Post';
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setTried(true);
+    if (!team || !valid) return;
+    setTried(false);
+    setError('');
+    setResult('');
+    setBusy(true);
+    try {
+      const r = await playoffsApi.placeQuote({
+        teamId: team.id,
+        ...(bid.ok ? { bidPrice: bid.price, bidQuantity: bid.qty } : {}),
+        ...(offer.ok ? { offerPrice: offer.price, offerQuantity: offer.qty } : {}),
+      });
+      setResult([describe(r.bid, 'bid', bid.price), describe(r.offer, 'offer', offer.price)].filter(Boolean).join(' '));
+      setBidPrice(''); setBidQty(''); setOfferPrice(''); setOfferQty('');
+      onPlaced();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That did not go through.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const held = Math.max(team?.myPosition ?? 0, 0);
+  const shortShares = offer.ok ? Math.max(0, offer.qty - held) : 0;
+
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>Post a bid or offer</h2>
+      <p className={styles.formIntro}>
+        Fill in a bid, an offer, or both to make a market. Leave a side blank to skip it.
+      </p>
+      <form className={styles.form} onSubmit={submit}>
+        {!fixedTeam && (
+          <label className={styles.field}>
+            <span>Team</span>
+            <select value={teamId} onChange={e => setTeamId(e.target.value ? Number(e.target.value) : '')}>
+              <option value="">Choose a team</option>
+              {teams.map(t => (
+                <option key={t.id} value={t.id}>{t.conference} {t.abbreviation} {t.shortName}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {team && (
+          <p className={styles.hintTight}>
+            {team.name}: best bid {level(team.bestBid, team.bestBidQuantity)}, best offer{' '}
+            {level(team.bestAsk, team.bestAskQuantity)}. You hold: {positionLabel(team.myPosition)}.
+          </p>
+        )}
+
+        <div className={styles.quoteSides}>
+          <fieldset className={styles.quoteSide}>
+            <legend>Bid (buy)</legend>
+            <div className={styles.formRow2}>
+              <label className={styles.field}>
+                <span>Price</span>
+                <input type="number" inputMode="numeric" min={1} max={maxValue} step={1}
+                  value={bidPrice} onChange={e => setBidPrice(e.target.value)} />
+              </label>
+              <label className={styles.field}>
+                <span>Shares</span>
+                <input type="number" inputMode="numeric" min={1} step={1}
+                  value={bidQty} onChange={e => setBidQty(e.target.value)} />
+              </label>
+            </div>
+            {bid.ok && team && (
+              <p className={styles.sideNote}>
+                Costs {pts(bid.price * bid.qty)} points if it all trades. Pays back {pts(bid.qty * team.earned)} to{' '}
+                {pts(bid.qty * team.maxPossible)} depending on how far the {team.shortName} go.
+              </p>
+            )}
+          </fieldset>
+
+          <fieldset className={styles.quoteSide}>
+            <legend>Offer (sell)</legend>
+            <div className={styles.formRow2}>
+              <label className={styles.field}>
+                <span>Price</span>
+                <input type="number" inputMode="numeric" min={1} max={maxValue} step={1}
+                  value={offerPrice} onChange={e => setOfferPrice(e.target.value)} />
+              </label>
+              <label className={styles.field}>
+                <span>Shares</span>
+                <input type="number" inputMode="numeric" min={1} step={1}
+                  value={offerQty} onChange={e => setOfferQty(e.target.value)} />
+              </label>
+            </div>
+            {offer.ok && team && (
+              <p className={styles.sideNote}>
+                Brings in {pts(offer.price * offer.qty)} points if it all trades.
+                {shortShares > 0
+                  ? ` ${pts(shortShares)} of these shares would be a short sale: until the ${team.shortName} pay out, ${pts(shortShares * maxValue)} points are held back to cover the most they could cost, so your available points drop by ${pts(shortShares * (maxValue - offer.price))}.`
+                  : ' These are shares you already hold.'}
+              </p>
+            )}
+          </fieldset>
+        </div>
+
+        {tried && !team && <p className={styles.errorInline}>Choose a team.</p>}
+        {tried && bid.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(maxValue)} and a number of shares for your bid, or clear it.</p>}
+        {tried && offer.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(maxValue)} and a number of shares for your offer, or clear it.</p>}
+        {crossed && <p className={styles.errorInline}>Your bid has to be lower than your offer.</p>}
+        <p className={styles.hintTight}>
+          Available to trade: {pts(available)} points. Prices run from 1 to {pts(maxValue)}.
+        </p>
+
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {result && <p className={styles.success} role="status">{result}</p>}
+
+        <button className={styles.btnPrimary} type="submit" disabled={busy || !entered}>
+          {busy ? 'Posting...' : label}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+/** "2,600 for 3 shares", or "none". */
+function level(price: number | null, qty: number | null): string {
+  if (price === null) return 'none';
+  return `${pts(price)} for ${pts(qty ?? 0)} ${qty === 1 ? 'share' : 'shares'}`;
+}
+
+/** Parse one side of the form. ok: complete and valid. partial: something entered but not usable. */
+function side(price: string, qty: string, maxValue: number) {
+  const p = Number(price);
+  const q = Number(qty);
+  const anything = price.trim() !== '' || qty.trim() !== '';
+  const ok = Number.isInteger(p) && Number.isInteger(q) && p >= 1 && p <= maxValue && q >= 1;
+  return { ok, partial: anything && !ok, price: p, qty: q };
+}
+
+/** e.g. "Bought 4 at 3,000. Your bid for the other 6 shares at 3,100 is in the book." */
+function describe(r: PlaceResult | null, which: 'bid' | 'offer', price: number): string {
+  if (!r) return '';
+  const traded = r.fills.reduce((n, f) => n + f.quantity, 0);
+  const parts: string[] = [];
+  if (traded > 0) {
+    const prices = [...new Set(r.fills.map(f => f.price))].map(pts).join(', ');
+    parts.push(`${which === 'bid' ? 'Bought' : 'Sold'} ${pts(traded)} at ${prices}.`);
+  }
+  if (r.remaining > 0) {
+    const shares = `${pts(r.remaining)} ${r.remaining === 1 ? 'share' : 'shares'}`;
+    parts.push(`Your ${which} for ${traded > 0 ? `the other ${shares}` : shares} at ${pts(price)} is in the book.`);
+  }
+  return parts.join(' ');
+}

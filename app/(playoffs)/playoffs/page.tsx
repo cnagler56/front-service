@@ -1,3 +1,3 @@
-import PlayoffsHomePage from '@/src/components/playoffs/PlayoffsHomePage';
+import MarketPage from '@/src/components/playoffs/MarketPage';
 
-export default function Page() { return <PlayoffsHomePage />; }
+export default function Page() { return <MarketPage />; }

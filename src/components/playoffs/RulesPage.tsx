@@ -1,0 +1,104 @@
+'use client';
+
+import { playoffsApi } from './playoffsApi';
+import { usePlayoffsData } from './usePlayoffsData';
+import { pts } from './format';
+import styles from './playoffs.module.css';
+
+/** How the game works, with the current payout numbers. */
+export default function RulesPage() {
+  const { data: r, error } = usePlayoffsData(playoffsApi.rules, 0);
+
+  if (!r) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading...</p>;
+
+  const levels = [
+    ['Make the playoffs', r.payoutPlayoffs],
+    ['Win the Wild Card round', r.payoutWildCard],
+    ['Win the Divisional round', r.payoutDivisional],
+    ['Win the Conference championship', r.payoutConference],
+    ['Win the Super Bowl', r.payoutSuperBowl],
+  ] as const;
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.pageTitle}>How it works</h1>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>What a share pays</h2>
+        <p className={styles.muted}>
+          Every NFL team trades as shares. A share pays the points its team earns in the {r.season} playoffs. Points
+          add up as the team advances, so a champion&apos;s share pays {pts(r.maxValue)}.
+        </p>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead><tr><th className={styles.left}>Level</th><th>Points per share</th><th>Running total</th></tr></thead>
+            <tbody>
+              {levels.map(([label, p], i) => (
+                <tr key={label}>
+                  <td className={styles.left}>{label}</td>
+                  <td>{pts(p)}</td>
+                  <td>{pts(levels.slice(0, i + 1).reduce((n, [, v]) => n + v, 0))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.hint}>
+          {r.byeCountsAsWin
+            ? 'The top seed in each conference gets a first-round bye, which counts as winning the Wild Card round.'
+            : 'A first-round bye does not earn the Wild Card points.'}
+          {' '}A team that misses the playoffs pays 0.
+        </p>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Trading</h2>
+        <ul className={styles.list}>
+          <li>Everyone starts with {pts(r.startingPoints)} points.</li>
+          <li>A <strong>bid</strong> is the price you&apos;ll pay to buy shares. An <strong>offer</strong> is the price you&apos;ll sell at. Each has its own number of shares.</li>
+          <li>You can post a bid and an offer together to make a market in a team. Your bid has to be lower than your offer.</li>
+          <li>The market board shows every team&apos;s best bid and best offer from all players, and how many shares are at that price.</li>
+          <li>When a bid and an offer meet, they trade at the price of the order that was there first. Earlier orders at the same price go first.</li>
+          <li>Anything that doesn&apos;t trade right away waits in the book until it trades or you cancel it.</li>
+          <li>You can sell shares you don&apos;t own. That&apos;s a <strong>short sale</strong>: you get the price now and pay what the team earns at the end. You profit if the team earns less than you sold for.</li>
+          <li>Trading stays open during games.</li>
+        </ul>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Points held back</h2>
+        <p className={styles.muted}>Nobody can end up owing points, so some of your balance is held while you have risk:</p>
+        <ul className={styles.list}>
+          <li>Each open bid holds its full cost until it trades or you cancel it.</li>
+          <li>Each share you&apos;re short holds {pts(r.maxValue)} points, the most it could cost you. Offers that would go short hold the difference between that and their price.</li>
+          <li>Offers on shares you already own hold nothing.</li>
+        </ul>
+      </section>
+
+      <section className={styles.card} id="expected-value">
+        <h2 className={styles.cardTitle}>Expected value</h2>
+        <p className={styles.muted}>
+          The market shows an expected value for each team: what a share is worth on average if the betting odds are
+          right. It&apos;s each level&apos;s points times the team&apos;s chance of reaching that level, added up. It&apos;s a
+          guide, not a price: buying below it or selling above it is a bet that the odds are right.
+        </p>
+        <ul className={styles.list}>
+          <li>The chances come from the futures odds ESPN shows on espn.com/nfl/futures (DraftKings): to make the playoffs, to win the conference, and to win the Super Bowl.</li>
+          <li>Sportsbook odds add up to more than 100%, so each level is adjusted to add up to the right number of teams: 7 playoff teams per conference, 1 conference winner per conference, 1 champion. Long shots are trimmed more than favorites, the way sportsbooks build in their margin.</li>
+          <li>There are no odds for the Wild Card and Divisional rounds, so those chances are estimated in between: a team&apos;s chance drops evenly from making the playoffs to winning the conference. They&apos;re then adjusted so 4 teams per conference reach the Divisional round and 2 reach the conference final.</li>
+          <li>Levels a team has already reached count as certain, and a team that&apos;s out is worth exactly what it paid.</li>
+          <li>Odds refresh every 30 minutes while people are playing.</li>
+        </ul>
+      </section>
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Payouts</h2>
+        <p className={styles.muted}>
+          A team pays out as soon as its final value is known: when it&apos;s knocked out, when it wins the Super Bowl,
+          or (for the 18 teams that miss) when the playoff field is set. Owners get the points per share, short sellers
+          pay them, open orders in that team are cancelled, and its market closes. Results come from ESPN.
+        </p>
+      </section>
+    </div>
+  );
+}

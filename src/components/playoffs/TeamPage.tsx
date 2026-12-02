@@ -1,0 +1,145 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { playoffsApi, TeamView } from './playoffsApi';
+import { usePlayoffsData } from './usePlayoffsData';
+import QuoteForm, { QuotePrefill } from './QuoteForm';
+import OrderBook from './OrderBook';
+import MyOrdersTable from './MyOrdersTable';
+import { isClosed, oddsNote, pct, positionLabel, pts, shortTime, teamStatus } from './format';
+import styles from './playoffs.module.css';
+
+/** One team: how far it has got, its order book, your orders, and recent trades. */
+export default function TeamPage() {
+  const id = Number(useSearchParams().get('id'));
+  const load = useCallback(() => playoffsApi.team(id), [id]);
+  const { data, error, reload } = usePlayoffsData<TeamView>(load, 10_000);
+  const [prefill, setPrefill] = useState<(QuotePrefill & { n: number }) | null>(null);
+
+  if (!id) return <p className={styles.error}>No team picked. <Link href="/playoffs">Back to the market</Link></p>;
+  if (!data) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading...</p>;
+
+  const { team, rules, account } = data;
+  const closed = isClosed(team);
+
+  return (
+    <div className={styles.page}>
+      <p className={styles.breadcrumb}><Link href="/playoffs">Market</Link> / {team.abbreviation}</p>
+      {error && <p className={styles.error}>{error}</p>}
+
+      <section className={styles.card}>
+        <div className={styles.pageHead}>
+          <h1 className={styles.pageTitle}>{team.name}</h1>
+          <span className={styles.badge}>{team.conference}{team.seed ? ` seed ${team.seed}` : ''}</span>
+          <span className={styles.badge}>{team.record}</span>
+        </div>
+        <p className={styles.teamStatusLine}>{teamStatus(team)}</p>
+        <Progress team={team} rules={rules} />
+        <div className={styles.stats}>
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Earned per share</span>
+            <span className={styles.statValue}>{pts(team.earned)}</span>
+          </div>
+          <div className={`${styles.stat} ${styles.statEv}`}>
+            <span className={styles.statLabel}>Expected value</span>
+            <span className={styles.statValue}>{pts(team.expectedValue)}</span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Most it can pay</span>
+            <span className={styles.statValue}>{pts(team.maxPossible)}</span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Last trade</span>
+            <span className={styles.statValue}>{pts(team.lastPrice)}</span>
+          </div>
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Your shares</span>
+            <span className={styles.statValue}>{positionLabel(team.myPosition)}</span>
+          </div>
+        </div>
+        {!closed && (
+          <p className={styles.hint}>
+            Expected value: each level&apos;s points times the chance shown, added up. {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
+            <Link href="/playoffs/rules#expected-value">How it&apos;s worked out</Link>
+          </p>
+        )}
+      </section>
+
+      {closed ? (
+        <p className={styles.hintBox}>
+          Trading in the {team.shortName} has ended. Every share paid {pts(team.settledValue)} points: owners were
+          paid and short sellers paid that amount per share.
+        </p>
+      ) : (
+        <div className={styles.twoCol}>
+          <QuoteForm
+            key={prefill?.n ?? 0}
+            teams={[team]}
+            fixedTeam
+            maxValue={rules.maxValue}
+            available={account.available}
+            prefill={prefill}
+            onPlaced={() => void reload()}
+          />
+          {/* Clicking an offer loads it as your bid (buy from them); clicking a bid loads it as your offer. */}
+          <OrderBook bids={data.bids} asks={data.asks}
+            onPick={(side, price, qty) => setPrefill(p => ({
+              teamId: team.id,
+              ...(side === 'BUY' ? { bidPrice: price, bidQuantity: qty } : { offerPrice: price, offerQuantity: qty }),
+              n: (p?.n ?? 0) + 1,
+            }))} />
+        </div>
+      )}
+
+      {!closed && (
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Your open orders</h2>
+          <MyOrdersTable orders={data.myOrders} onChanged={() => void reload()} />
+        </section>
+      )}
+
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>Recent trades</h2>
+        {data.recentTrades.length === 0 ? <p className={styles.muted}>No trades yet.</p> : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead><tr><th>Price</th><th>Shares</th><th>Time</th></tr></thead>
+              <tbody>
+                {data.recentTrades.map((t, i) => (
+                  <tr key={i}><td>{pts(t.price)}</td><td>{pts(t.quantity)}</td><td>{shortTime(t.time)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The five levels a team can earn, marked as reached or not, with the odds-based chance of each. */
+function Progress({ team, rules }: { team: TeamView['team']; rules: TeamView['rules'] }) {
+  const steps = [
+    { label: 'Make playoffs', done: team.madePlayoffs, pts: rules.payoutPlayoffs, chance: team.chancePlayoffs },
+    { label: 'Win Wild Card', done: team.wonWildCard, pts: rules.payoutWildCard, chance: team.chanceWildCard },
+    { label: 'Win Divisional', done: team.wonDivisional, pts: rules.payoutDivisional, chance: team.chanceDivisional },
+    { label: 'Win Conference', done: team.wonConference, pts: rules.payoutConference, chance: team.chanceConference },
+    { label: 'Win Super Bowl', done: team.wonSuperBowl, pts: rules.payoutSuperBowl, chance: team.chanceSuperBowl },
+  ];
+  const closed = isClosed(team);
+  return (
+    <ol className={styles.progress}>
+      {steps.map(s => (
+        <li key={s.label} className={s.done ? styles.stepDone : styles.step}>
+          <span>{s.label}</span>
+          <span className={styles.stepPts}>{s.done ? `+${pts(s.pts)} earned` : `${pts(s.pts)} points`}</span>
+          {!s.done && !closed && s.chance !== null && (
+            <span className={styles.stepPts}>Chance {pct(s.chance)}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
