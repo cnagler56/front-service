@@ -31,7 +31,7 @@ export default function MarketPage() {
   if (!data) {
     return error
       ? <p className={styles.error}>{error}</p>
-      : <p className={styles.muted}>Loading the market. The first visit loads all 32 teams from ESPN...</p>;
+      : <p className={styles.muted}>Loading the market. The first visit loads all 32 teams...</p>;
   }
 
   // The switch in the header picks which playoffs to show; points are shared across both.
@@ -59,7 +59,7 @@ export default function MarketPage() {
         ? <p className={styles.muted}>No teams yet. {data.rules.lastSyncMessage}</p>
         : <p className={styles.hintBox}>
             The College Football Playoff field isn&apos;t set yet. The 12 teams are announced on Selection Sunday;
-            they&apos;ll appear here with their seeds as soon as ESPN publishes the bracket (the commissioner can also add
+            they&apos;ll appear here with their seeds soon after the bracket is published (the commissioner can also add
             them by hand). Your points work in both markets.
           </p>)}
 

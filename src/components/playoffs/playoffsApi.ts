@@ -10,7 +10,7 @@ export interface Player {
   id: number;
   displayName: string;
   email: string;
-  /** Commissioner: can change settings, sync ESPN and set results. */
+  /** Commissioner: can change settings, sync data and set results. */
   admin: boolean;
 }
 

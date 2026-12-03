@@ -6,7 +6,7 @@ import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import styles from './playoffs.module.css';
 
-/** This week's games for the league picked in the header, from ESPN, refreshed every 30 seconds. */
+/** This week's games for the league picked in the header. Final scores only; there are no live in-game scores. */
 export default function ScoresPage() {
   const { league } = useLeague();
   // Remount on a league switch so the new league loads right away.
@@ -27,7 +27,7 @@ function LeagueScores({ league }: { league: League }) {
       <div className={styles.scoreGrid}>
         {data.games.map(g => <GameCard key={g.id} game={g} />)}
       </div>
-      <p className={styles.hint}>Scores come from ESPN.</p>
+      <p className={styles.hint}>Final scores appear shortly after each game ends. NFL data from nflverse, college data from CollegeFootballData.com.</p>
     </div>
   );
 }
