@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminView, FbsTeam, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
+import { AdminView, FbsTeam, HouseView, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
 import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import { usePlayer } from './PlayoffsAuthContext';
@@ -23,6 +23,7 @@ export default function AdminPage() {
       {error && <p className={styles.error}>{error}</p>}
       <SyncCard rules={data.rules} onDone={() => void reload()} />
       <SettingsCard key={JSON.stringify(data.rules)} rules={data.rules} onSaved={() => void reload()} />
+      <HouseCard key={JSON.stringify(data.house)} house={data.house} onDone={() => void reload()} />
       {league === 'NFL'
         ? <FieldCard rules={data.rules} teams={data.teams.filter(t => t.league === 'NFL')} onDone={() => void reload()} />
         : <CfbFieldCard teams={data.teams.filter(t => t.league === 'CFB')} onDone={() => void reload()} />}
@@ -374,6 +375,101 @@ function CfbFieldCard({ teams, onDone }: { teams: TeamRow[]; onDone: () => void 
           </button>
         </form>
       ))}
+    </section>
+  );
+}
+
+/**
+ * The House: an automatic market maker that keeps a bid and an offer around each
+ * team's expected value, so players always have someone to trade with.
+ */
+function HouseCard({ house, onDone }: { house: HouseView; onDone: () => void }) {
+  const [form, setForm] = useState({
+    enabled: house.enabled,
+    spread: String(house.spreadPercent),
+    min: String(house.minShares),
+    max: String(house.maxShares),
+    limit: String(house.maxPosition),
+  });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const num = (k: 'spread' | 'min' | 'max' | 'limit') => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm(f => ({ ...f, [k]: e.target.value }));
+
+  async function run(fn: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    setMsg('');
+    setErr('');
+    try {
+      await fn();
+      setMsg(done);
+      onDone();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'That didn\u2019t work.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    void run(() => playoffsApi.updateSettings({
+      houseEnabled: form.enabled,
+      houseSpreadPercent: Number(form.spread),
+      houseMinShares: Number(form.min),
+      houseMaxShares: Number(form.max),
+      houseMaxPosition: Number(form.limit),
+    }), 'House settings saved and quotes updated.');
+  };
+
+  const profit = house.points === null || house.estimatedValue === null ? null : house.estimatedValue - house.bankroll;
+
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>The House (automatic market maker)</h2>
+      <p className={styles.muted}>
+        The House keeps a bid below and an offer above each team&apos;s expected value, each for a random number of
+        shares, so players always have someone to trade with. It leans its prices against what it already holds and
+        stops adding to a team at the position limit. Players don&apos;t see who they trade with, and the House never
+        appears on leaderboards or in player search. It updates when people use the game, at most every 30 seconds.
+      </p>
+      <div className={styles.stats}>
+        <div className={styles.stat}><span className={styles.statLabel}>Open quotes</span><span className={styles.statValue}>{house.openQuotes}</span></div>
+        <div className={styles.stat}><span className={styles.statLabel}>Teams held</span><span className={styles.statValue}>{house.teamsHeld}</span></div>
+        <div className={styles.stat}><span className={styles.statLabel}>Points</span><span className={styles.statValue}>{pts(house.points)}</span></div>
+        <div className={styles.stat}><span className={styles.statLabel}>Up or down</span><span className={styles.statValue}>{profit === null ? '-' : (profit > 0 ? '+' : '') + pts(profit)}</span></div>
+      </div>
+      <form className={styles.form} onSubmit={save}>
+        <label className={styles.checkRow}>
+          <input type="checkbox" checked={form.enabled} onChange={e => setForm(f => ({ ...f, enabled: e.target.checked }))} />
+          <span>House is trading</span>
+        </label>
+        <div className={styles.formGrid}>
+          <label className={styles.field}><span>Spread (%)</span>
+            <input type="number" min={1} value={form.spread} onChange={num('spread')} /></label>
+          <label className={styles.field}><span>Smallest quote (shares)</span>
+            <input type="number" min={1} value={form.min} onChange={num('min')} /></label>
+          <label className={styles.field}><span>Largest quote (shares)</span>
+            <input type="number" min={1} value={form.max} onChange={num('max')} /></label>
+          <label className={styles.field}><span>Most shares held per team</span>
+            <input type="number" min={1} value={form.limit} onChange={num('limit')} /></label>
+        </div>
+        <p className={styles.hint}>
+          Spread is the full gap around expected value: 8% means a bid 4% under and an offer 4% over. A wider spread
+          protects the House; a tighter one makes trading cheaper for players. The House started with
+          {' '}{pts(house.bankroll)} points.
+        </p>
+        {msg && <p className={styles.success}>{msg}</p>}
+        {err && <p className={styles.error}>{err}</p>}
+        <div className={styles.modalButtons}>
+          <button className={styles.btnPrimary} type="submit" disabled={busy}>Save House settings</button>
+          <button type="button" className={styles.btnSecondary} disabled={busy}
+            onClick={() => void run(() => playoffsApi.refreshHouse(), 'House quotes updated.')}>
+            Update quotes now
+          </button>
+        </div>
+      </form>
     </section>
   );
 }

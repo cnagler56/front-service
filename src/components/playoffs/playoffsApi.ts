@@ -254,6 +254,21 @@ export interface ScoresView {
 export interface AdminView {
   rules: Rules;
   teams: TeamRow[];
+  house: HouseView;
+}
+
+/** The House: the automatic market maker. points/estimatedValue are null until it has run. */
+export interface HouseView {
+  enabled: boolean;
+  spreadPercent: number;
+  minShares: number;
+  maxShares: number;
+  maxPosition: number;
+  bankroll: number;
+  points: number | null;
+  estimatedValue: number | null;
+  openQuotes: number;
+  teamsHeld: number;
 }
 
 export interface SettingsUpdate {
@@ -267,6 +282,11 @@ export interface SettingsUpdate {
   tradingOpen?: boolean;
   season?: number;
   fieldSet?: boolean;
+  houseEnabled?: boolean;
+  houseSpreadPercent?: number;
+  houseMinShares?: number;
+  houseMaxShares?: number;
+  houseMaxPosition?: number;
 }
 
 /** An FBS team the commissioner can add to the CFP field. */
@@ -340,6 +360,7 @@ export const playoffsApi = {
   admin: () => call<AdminView>('/admin'),
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
   sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
+  refreshHouse: () => call<AdminView>('/admin/house/refresh', { method: 'POST' }),
   setResults: (teamId: number, r: ResultsUpdate) => call<AdminView>(`/admin/teams/${teamId}/results`, put(r)),
   fbsTeams: () => call<FbsTeam[]>('/admin/cfb/fbs-teams'),
   addCfbTeam: (espnId: number, seed: number) => call<AdminView>('/admin/cfb/teams', post({ espnId, seed })),
