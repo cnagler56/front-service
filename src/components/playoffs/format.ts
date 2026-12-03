@@ -64,10 +64,10 @@ export function pct(p: number | null | undefined): string {
   return `${(p * 100).toFixed(1)}%`;
 }
 
-/** Footnote naming where expected values come from, e.g. "Gridiron power ratings, updated Dec 1, 8:12 PM". */
+/** Footnote naming where expected values come from, e.g. "Our power ratings, updated Dec 1, 8:12 PM". */
 export function oddsNote(source: string | null, updatedAt: string | null): string {
   if (!updatedAt) return 'Expected values haven’t loaded yet';
-  return `${source || 'Gridiron power ratings'}, updated ${shortTime(updatedAt)}`;
+  return `${source || 'Our power ratings'}, updated ${shortTime(updatedAt)}`;
 }
 
 export function isClosed(t: TeamRow): boolean {

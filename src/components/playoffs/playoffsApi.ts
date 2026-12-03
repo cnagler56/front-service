@@ -1,5 +1,5 @@
 /**
- * API client for Gridiron Exchange (the /gridironexchange pages). Kept separate from src/lib/api.ts
+ * API client for Team Exchange (the /teamexchange pages). Kept separate from src/lib/api.ts
  * on purpose: this section has its own players and its own session cookie
  * (nfl_session, scoped to /playoffs on the backend), and it should be easy to
  * lift into its own site later.

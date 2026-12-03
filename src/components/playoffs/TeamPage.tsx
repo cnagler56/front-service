@@ -18,7 +18,7 @@ export default function TeamPage() {
   const { data, error, reload } = usePlayoffsData<TeamView>(load, 10_000);
   const [prefill, setPrefill] = useState<(QuotePrefill & { n: number }) | null>(null);
 
-  if (!id) return <p className={styles.error}>No team picked. <Link href="/gridironexchange">Back to the market</Link></p>;
+  if (!id) return <p className={styles.error}>No team picked. <Link href="/teamexchange">Back to the market</Link></p>;
   if (!data) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading...</p>;
 
   const { team, rules, account } = data;
@@ -26,7 +26,7 @@ export default function TeamPage() {
 
   return (
     <div className={styles.page}>
-      <p className={styles.breadcrumb}><Link href="/gridironexchange">Market</Link> / {LEAGUE_NAMES[team.league]} / {team.abbreviation}</p>
+      <p className={styles.breadcrumb}><Link href="/teamexchange">Market</Link> / {LEAGUE_NAMES[team.league]} / {team.abbreviation}</p>
       {error && <p className={styles.error}>{error}</p>}
 
       <section className={styles.card}>
@@ -62,7 +62,7 @@ export default function TeamPage() {
         {!closed && (
           <p className={styles.hint}>
             Expected value: each level&apos;s points times the chance shown, added up. {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
-            <Link href="/gridironexchange/rules#expected-value">How it&apos;s worked out</Link>
+            <Link href="/teamexchange/rules#expected-value">How it&apos;s worked out</Link>
           </p>
         )}
       </section>

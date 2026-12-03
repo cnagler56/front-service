@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, ReactNode 
 import { playoffsApi, Player, SignUpBody } from './playoffsApi';
 
 /**
- * "Who's signed in" for Gridiron Exchange (the /gridironexchange pages) only. Independent of the
+ * "Who's signed in" for Team Exchange (the /teamexchange pages) only. Independent of the
  * main site's UserContext: being signed in to Just4Ag does not sign you in
  * here, and the reverse.
  */
