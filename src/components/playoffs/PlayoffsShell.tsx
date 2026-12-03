@@ -6,6 +6,7 @@ import { PlayoffsAuthProvider, usePlayoffsAuth } from './PlayoffsAuthContext';
 import { LeagueProvider } from './LeagueContext';
 import PlayoffsHeader from './PlayoffsHeader';
 import PlayoffsAuthCard from './PlayoffsAuthCard';
+import { InvitePopup } from './GroupInvites';
 import styles from './playoffs.module.css';
 
 /**
@@ -36,5 +37,6 @@ function AuthGate({ children }: { children: ReactNode }) {
   const { player, loading } = usePlayoffsAuth();
   if (loading) return <p className={styles.muted}>Loading...</p>;
   if (!player) return <PlayoffsAuthCard />;
-  return <>{children}</>;
+  // Keyed by player so signing in as someone else checks their invitations.
+  return <>{children}<InvitePopup key={player.id} /></>;
 }

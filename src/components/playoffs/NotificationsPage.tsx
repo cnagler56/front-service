@@ -8,7 +8,7 @@ import { NOTIFICATIONS_CHANGED } from './useUnreadCount';
 import { pts, shortTime } from './format';
 import styles from './playoffs.module.css';
 
-type PrefKey = 'trade' | 'payout' | 'result' | 'price' | 'direct';
+type PrefKey = 'trade' | 'payout' | 'result' | 'price' | 'direct' | 'group';
 
 const EVENTS: { key: PrefKey; label: string; detail: string; soon?: boolean }[] = [
   { key: 'trade', label: 'My orders trade', detail: 'One of your bids or offers is filled, all or part of it.' },
@@ -16,6 +16,7 @@ const EVENTS: { key: PrefKey; label: string; detail: string; soon?: boolean }[] 
   { key: 'result', label: 'Game results', detail: 'A team you hold wins a playoff game or is knocked out.' },
   { key: 'price', label: 'Price moves on my teams', detail: 'The last trade in a team you hold moves by the amount below or more.' },
   { key: 'direct', label: 'Direct bids and offers', detail: 'Someone in one of your groups sends you a bid or offer, or answers one you sent.' },
+  { key: 'group', label: 'Group invitations', detail: 'A group owner invites you to their group, or someone accepts your invitation.' },
 ];
 
 /** The player's notifications, what they want to be told about, and push alerts on this device. */

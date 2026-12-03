@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { GroupSummary, playoffsApi } from './playoffsApi';
 import LeaderTable from './LeaderTable';
 import { usePlayoffsData } from './usePlayoffsData';
 import GroupPanel from './GroupPanel';
+import { GROUPS_CHANGED, InvitesCard } from './GroupInvites';
 import styles from './playoffs.module.css';
 
 /**
@@ -13,12 +14,34 @@ import styles from './playoffs.module.css';
  * the "Groups" panel.
  */
 export default function LeaderboardPage() {
-  const [selected, setSelected] = useState<number | 'all'>('all');
+  /** null until the player picks a board: then the default one shows. */
+  const [selected, setSelected] = useState<number | 'all' | null>(null);
   const groupsLoad = useCallback(() => playoffsApi.myGroups(), []);
   const groups = usePlayoffsData<GroupSummary[]>(groupsLoad, 60_000);
   const myGroups = groups.data ?? [];
+  const defaultGroup = myGroups.find(g => g.defaultBoard);
+  const wanted = selected ?? defaultGroup?.id ?? 'all';
   // If the selected group is gone (left or deleted), fall back to everyone.
-  const current = selected === 'all' ? 'all' : (myGroups.some(g => g.id === selected) ? selected : 'all');
+  const current = wanted === 'all' ? 'all' : (myGroups.some(g => g.id === wanted) ? wanted : 'all');
+  const isDefault = current === 'all' ? !defaultGroup : defaultGroup?.id === current;
+  const [defaultErr, setDefaultErr] = useState('');
+
+  const reloadGroups = groups.reload;
+  useEffect(() => {
+    const on = () => void reloadGroups();
+    window.addEventListener(GROUPS_CHANGED, on);
+    return () => window.removeEventListener(GROUPS_CHANGED, on);
+  }, [reloadGroups]);
+
+  async function makeDefault() {
+    setDefaultErr('');
+    try {
+      await playoffsApi.setDefaultGroup(current === 'all' ? null : current);
+      await groups.reload();
+    } catch (e) {
+      setDefaultErr(e instanceof Error ? e.message : 'Could not save that.');
+    }
+  }
 
   const pick = (id: number | 'all') => setSelected(id);
   const changed = (goTo?: number | 'all') => {
@@ -42,6 +65,16 @@ export default function LeaderboardPage() {
           </button>
         ))}
       </div>
+      {myGroups.length > 0 && (
+        <div className={styles.defaultRow}>
+          {isDefault
+            ? <span className={styles.hintTight}>This is your default leaderboard. It opens first.</span>
+            : <button type="button" className={styles.btnSmall} onClick={() => void makeDefault()}>Make this my default leaderboard</button>}
+          {defaultErr && <span className={styles.errorInline}>{defaultErr}</span>}
+        </div>
+      )}
+
+      <InvitesCard />
 
       {current === 'all'
         ? <EveryoneBoard />
