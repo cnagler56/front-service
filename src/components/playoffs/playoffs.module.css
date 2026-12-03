@@ -690,3 +690,42 @@
 .playerOrders { margin-top: 1rem; }
 .fillCell { display: flex; gap: 0.4rem; align-items: center; }
 .fillCell input { width: 5.5rem; font: inherit; padding: 0.3rem 0.4rem; border: 1px solid #c5d0e2; border-radius: 4px; }
+
+/* Flash on price changes, like a trading screen */
+.flash { display: inline-block; border-radius: 3px; padding: 0 0.2rem; margin: 0 -0.2rem; }
+.flashUp { animation: flashUp 1.6s ease-out; }
+.flashDown { animation: flashDown 1.6s ease-out; }
+.flashChange { animation: flashChange 1.6s ease-out; }
+@keyframes flashUp { 0%, 25% { background: #2e9e4f; color: #fff; } 100% { background: transparent; } }
+@keyframes flashDown { 0%, 25% { background: #c8102e; color: #fff; } 100% { background: transparent; } }
+@keyframes flashChange { 0%, 25% { background: #f2c94c; } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .flashUp { animation: none; outline: 2px solid #2e9e4f; }
+  .flashDown { animation: none; outline: 2px solid #c8102e; }
+  .flashChange { animation: none; }
+}
+
+/* Notifications */
+.navCount {
+  display: inline-block; margin-left: 0.35rem; min-width: 1.2rem; padding: 0 0.35rem;
+  border-radius: 999px; background: #c8102e; color: #fff; font-size: 0.72rem; font-weight: 700;
+  line-height: 1.2rem; text-align: center;
+}
+.noteList { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.noteItem { border: 1px solid #dde3ec; border-left: 4px solid #dde3ec; border-radius: 6px; padding: 0.55rem 0.75rem; }
+.noteNew { border-left-color: #c8102e; background: #fffaf0; }
+.noteHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.noteTag { background: #c8102e; color: #fff; font-size: 0.7rem; font-weight: 700; border-radius: 3px; padding: 0 0.35rem; }
+.noteTime { color: var(--pf-muted); font-size: 0.8rem; margin-left: auto; }
+.noteBody { margin: 0.25rem 0; font-size: 0.9rem; }
+.inlineForm { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }
+.inlineForm input { width: 6rem; font: inherit; padding: 0.3rem 0.4rem; border: 1px solid #c5d0e2; border-radius: 4px; }
+.buttonRow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.prefList { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.prefRow {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.4rem 1.5rem;
+  padding: 0.65rem 0; border-top: 1px solid #e5e9f0;
+}
+.prefText { flex: 1 1 18rem; min-width: 0; }
+.prefChecks { display: flex; gap: 1.25rem; font-size: 0.88rem; white-space: nowrap; }
+.prefChecks label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }

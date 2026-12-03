@@ -108,6 +108,21 @@ export default function RulesPage() {
         </ul>
       </section>
 
+      <section className={styles.card} id="direct">
+        <h2 className={styles.cardTitle}>Direct bids and offers</h2>
+        <p className={styles.muted}>
+          You can send a bid or offer straight to another player, as long as you&apos;re both in at least one group
+          together. Use the Direct Offers page, or Send bid or offer next to a player in a group on the Leaderboard page.
+        </p>
+        <ul className={styles.list}>
+          <li>Only the player you send it to can take it, and they take all of it at your price. They can also decline it or send a counter.</li>
+          <li>It stays open for the time you choose (1 hour to 3 days), until they answer, or until you cancel it.</li>
+          <li>Your points are held for it the same way as an open order. They&apos;re freed when it&apos;s declined, cancelled or expires.</li>
+          <li>It never goes in the order book, and the trade doesn&apos;t change the last price on the market board.</li>
+          <li>If the team pays out while it&apos;s still open, it closes without trading.</li>
+        </ul>
+      </section>
+
       <section className={styles.card} id="expected-value">
         <h2 className={styles.cardTitle}>Expected value</h2>
         <p className={styles.muted}>

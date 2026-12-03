@@ -396,6 +396,39 @@ export interface ResultsUpdate {
   eliminated: boolean;
 }
 
+export type NotificationEvent = 'TRADE' | 'PAYOUT' | 'RESULT' | 'PRICE' | 'DIRECT' | 'TEST';
+
+export interface NotificationItem {
+  id: number;
+  event: NotificationEvent;
+  title: string;
+  body: string;
+  /** Page to open, e.g. a team page. */
+  link: string | null;
+  time: string | null;
+  read: boolean;
+}
+
+export interface NotificationList {
+  unread: number;
+  items: NotificationItem[];
+}
+
+/** Per event: show it in the list (App) and send it as a push alert (Push). */
+export interface NotificationPrefs {
+  tradeApp: boolean; tradePush: boolean;
+  payoutApp: boolean; payoutPush: boolean;
+  resultApp: boolean; resultPush: boolean;
+  priceApp: boolean; pricePush: boolean;
+  directApp: boolean; directPush: boolean;
+  /** Points a team's price has to move before a price alert. */
+  priceMove: number;
+  /** Devices with push alerts on. */
+  pushDevices: number;
+}
+
+export type NotificationPrefsUpdate = Partial<Omit<NotificationPrefs, 'pushDevices'>>;
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}/playoffs${path}`, {
     ...init,
@@ -416,6 +449,58 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
 const put = (body: unknown): RequestInit => ({ method: 'PUT', body: JSON.stringify(body) });
+
+export interface DirectPerson { playerId: number; displayName: string; groups: string }
+
+export interface DirectTeam { teamId: number; abbreviation: string; displayName: string; league: League }
+
+export type DirectStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'CLOSED' | 'EXPIRED';
+
+/** A direct bid or offer as you see it. sent: you sent it. youBuy: if it trades, you buy (otherwise you sell). */
+export interface DirectOffer {
+  id: number;
+  sent: boolean;
+  otherId: number;
+  otherName: string;
+  teamId: number;
+  abbreviation: string;
+  teamName: string;
+  instrument: string;
+  instrumentLabel: string;
+  youBuy: boolean;
+  price: number;
+  quantity: number;
+  status: DirectStatus;
+  note: string | null;
+  createdAt: string | null;
+  expiresAt: string | null;
+  respondedAt: string | null;
+  fairValue: number | null;
+}
+
+export interface DirectView {
+  people: DirectPerson[];
+  teams: DirectTeam[];
+  strikes: number[];
+  maxValue: number;
+  expiryHours: number[];
+  tradingOpen: boolean;
+  incoming: DirectOffer[];
+  sent: DirectOffer[];
+  history: DirectOffer[];
+}
+
+/** side is yours: BUY sends a bid, SELL an offer. */
+export interface DirectSendBody {
+  toPlayerId: number;
+  teamId: number;
+  instrument: string;
+  side: Side;
+  price: number;
+  quantity: number;
+  hours: number;
+  note?: string;
+}
 
 export const playoffsApi = {
   me: () => call<Player>('/auth/me'),
@@ -448,6 +533,22 @@ export const playoffsApi = {
   searchPlayers: (q: string) => call<PlayerResult[]>(`/players/search?q=${encodeURIComponent(q)}`),
   scores: (league: League) => call<ScoresView>(`/scores?league=${league}`),
   rules: () => call<Rules>('/rules'),
+
+  notifications: () => call<NotificationList>('/notifications'),
+  unreadNotifications: () => call<{ unread: number }>('/notifications/unread'),
+  readAllNotifications: () => call<void>('/notifications/read-all', { method: 'POST' }),
+  readNotification: (id: number) => call<void>(`/notifications/${id}/read`, { method: 'POST' }),
+  notificationPrefs: () => call<NotificationPrefs>('/notifications/prefs'),
+  saveNotificationPrefs: (u: NotificationPrefsUpdate) => call<NotificationPrefs>('/notifications/prefs', put(u)),
+  pushKey: () => call<{ publicKey: string }>('/notifications/push/key'),
+  pushSubscribe: (sub: PushSubscriptionJSON) => call<NotificationPrefs>('/notifications/push/subscribe', post(sub)),
+  pushUnsubscribe: (endpoint: string) => call<NotificationPrefs>('/notifications/push/unsubscribe', post({ endpoint })),
+  pushTest: () => call<{ sent: number }>('/notifications/push/test', { method: 'POST' }),
+  direct: () => call<DirectView>('/direct'),
+  directSend: (body: DirectSendBody) => call<DirectOffer>('/direct', post(body)),
+  directAccept: (id: number) => call<{ message: string }>(`/direct/${id}/accept`, { method: 'POST' }),
+  directDecline: (id: number) => call<void>(`/direct/${id}/decline`, { method: 'POST' }),
+  directCancel: (id: number) => call<void>(`/direct/${id}/cancel`, { method: 'POST' }),
 
   admin: () => call<AdminView>('/admin'),
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),

@@ -10,6 +10,7 @@ import OrderBook from './OrderBook';
 import OptionsChain from './OptionsChain';
 import MyOrdersTable from './MyOrdersTable';
 import { isClosed, LEAGUE_NAMES, LEVEL_LABELS, oddsNote, pct, positionLabel, pts, shortTime, teamStatus } from './format';
+import Flash from './Flash';
 import styles from './playoffs.module.css';
 
 /** One team: how far it has got, its order book and options, your orders, and recent trades. */
@@ -76,7 +77,7 @@ export default function TeamPage() {
           </div>
           <div className={styles.stat}>
             <span className={styles.statLabel}>Last trade</span>
-            <span className={styles.statValue}>{pts(team.lastPrice)}</span>
+            <span className={styles.statValue}><Flash value={team.lastPrice}>{pts(team.lastPrice)}</Flash></span>
           </div>
           <div className={styles.stat}>
             <span className={styles.statLabel}>Your shares</span>

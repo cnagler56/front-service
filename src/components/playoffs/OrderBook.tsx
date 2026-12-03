@@ -1,5 +1,6 @@
 import type { BookLevel, Side } from './playoffsApi';
 import { pts } from './format';
+import Flash from './Flash';
 import styles from './playoffs.module.css';
 
 interface Props {
@@ -51,7 +52,7 @@ function BookSide({ title, unitTitle, levels, empty, onPick }: {
                     ? <button type="button" className={styles.priceBtn} onClick={() => onPick(l.price, l.quantity)}>{pts(l.price)}</button>
                     : pts(l.price)}
                 </td>
-                <td>{pts(l.quantity)}</td>
+                <td><Flash value={l.quantity}>{pts(l.quantity)}</Flash></td>
                 <td>{l.orders}</td>
               </tr>
             ))}
