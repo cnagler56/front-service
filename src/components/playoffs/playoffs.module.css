@@ -679,3 +679,14 @@
 .chainHead { text-align: center !important; }
 .chainStrike { text-align: center !important; font-weight: 700; background: #f1f4fa; border-left: 1px solid #c5d0e2; border-right: 1px solid #c5d0e2; }
 .chainSel { background: #fff6d9; }
+.noticeBox {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.7rem 0.85rem; border-radius: 6px;
+  background: #fff6d9; border: 1px solid #e8d08a; font-size: 0.88rem;
+}
+.noticeBox p { margin: 0; flex: 1; }
+.noticeBox button { flex: none; }
+.mutedInline { color: var(--pf-muted); font-weight: 400; font-size: 0.85rem; margin-left: 0.4rem; }
+.playerOrders { margin-top: 1rem; }
+.fillCell { display: flex; gap: 0.4rem; align-items: center; }
+.fillCell input { width: 5.5rem; font: inherit; padding: 0.3rem 0.4rem; border: 1px solid #c5d0e2; border-radius: 4px; }

@@ -21,10 +21,21 @@ type Take = (target: TakeTarget) => void;
  * that includes your own order loads it into the quote form below, and clicking
  * an empty side picks the team. Clicking a team opens its full order book.
  */
+/** Remembers that the player closed the "options are here" notice. */
+const OPTIONS_NOTE_KEY = 'teamexchange-options-note-seen';
+
 export default function MarketPage() {
   const { data, error, reload } = usePlayoffsData(playoffsApi.market, 15_000);
   const [prefill, setPrefill] = useState<(QuotePrefill & { n: number }) | null>(null);
   const [take, setTake] = useState<TakeTarget | null>(null);
+  // The options notice stays until the player closes it; only shown once the market has loaded, so no hydration mismatch.
+  const [showOptionsNote, setShowOptionsNote] = useState(() => {
+    try { return typeof window === 'undefined' || window.localStorage.getItem(OPTIONS_NOTE_KEY) !== '1'; } catch { return true; }
+  });
+  function hideOptionsNote() {
+    setShowOptionsNote(false);
+    try { window.localStorage.setItem(OPTIONS_NOTE_KEY, '1'); } catch { /* not remembered, that's fine */ }
+  }
   const formRef = useRef<HTMLDivElement>(null);
   const { league } = useLeague();
 
@@ -55,6 +66,18 @@ export default function MarketPage() {
         <AccountStrip account={data.account} />
       </div>
       {error && <p className={styles.error}>{error}</p>}
+      {showOptionsNote && open.length > 0 && (
+        <div className={styles.noticeBox}>
+          <p>
+            <strong>New: options.</strong> Every team now has calls and puts at strikes from 1,000 to 9,000. A call pays
+            what a share pays above its strike; a put pays what a share pays below it. To trade them, click a team&apos;s
+            abbreviation below (like BUF) to open its page, then pick a contract in the Trade menu above the form, or click a price in the
+            Options table further down.{' '}
+            <Link href="/teamexchange/rules#options">How options work</Link>
+          </p>
+          <button type="button" className={styles.btnSmall} onClick={hideOptionsNote}>Got it</button>
+        </div>
+      )}
       {teams.length === 0 && (league === 'NFL'
         ? <p className={styles.muted}>No teams yet. {data.rules.lastSyncMessage}</p>
         : <p className={styles.hintBox}>
@@ -73,7 +96,8 @@ export default function MarketPage() {
 
       <p className={styles.hintTight}>
         Bid and offer are the best prices from all players, with the shares at that price (x). Click one to trade
-        against it right away, or click a dash to quote that team. EV is a share&apos;s expected value.{' '}
+        against it right away, or click a dash to quote that team. Click a team&apos;s abbreviation for its order book and
+        its options. EV is a share&apos;s expected value.{' '}
         {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
         <Link href="/teamexchange/rules#expected-value">How it&apos;s worked out</Link>
       </p>

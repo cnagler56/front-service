@@ -93,6 +93,12 @@ export default function RulesPage() {
           Every team also has calls and puts, at strikes from 1,000 to 9,000 in steps of 1,000. They trade on the team&apos;s
           page, each in its own order book, and pay out when the team&apos;s shares do.
         </p>
+        <p className={styles.muted}>
+          To trade one: on the Market, click a team&apos;s abbreviation (like BUF) to open its page. Pick the contract you want in the Trade
+          menu above the bid and offer form (it starts on Shares), or scroll down to the Options table and click a bid or
+          offer price to load it into the form. Then post your bid or offer as you would for shares. Your option orders
+          and holdings show on that page and on your Portfolio.
+        </p>
         <ul className={styles.list}>
           <li>A call pays whatever a share pays above its strike. If a share pays 10,000, the 6,000 call pays 4,000; if a share pays 5,000, it pays nothing.</li>
           <li>A put pays whatever a share pays below its strike. If a share pays 2,000, the 5,000 put pays 3,000; if a share pays 5,000 or more, it pays nothing.</li>

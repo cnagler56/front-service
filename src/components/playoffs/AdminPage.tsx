@@ -5,10 +5,11 @@ import { AdminView, FbsTeam, FeedbackItem, HouseView, playoffsApi, ResultsUpdate
 import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import { usePlayer } from './PlayoffsAuthContext';
+import PlayerOrdersCard from './PlayerOrdersCard';
 import { LEAGUE_NAMES, LEVEL_LABELS, pts, shortTime, teamStatus } from './format';
 import styles from './playoffs.module.css';
 
-/** Commissioner tools: game settings, the data sync, the playoff field, and manual results. */
+/** Commissioner tools: player orders, game settings, the data sync, the playoff field, and manual results. */
 export default function AdminPage() {
   const player = usePlayer();
   const { league } = useLeague();
@@ -21,6 +22,7 @@ export default function AdminPage() {
     <div className={styles.page}>
       <h1 className={styles.pageTitle}>Commissioner</h1>
       {error && <p className={styles.error}>{error}</p>}
+      <PlayerOrdersCard onTraded={() => void reload()} />
       <FeedbackInbox />
       <SyncCard rules={data.rules} onDone={() => void reload()} />
       <SettingsCard key={JSON.stringify(data.rules)} rules={data.rules} onSaved={() => void reload()} />
