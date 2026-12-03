@@ -83,3 +83,39 @@ self.addEventListener("fetch", (event) => {
   }
   // Other requests (API/data, cross-origin) fall through to the network untouched.
 });
+
+// Team Exchange push alerts. The server sends {title, body, url, tag}, encrypted for this browser.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "Team Exchange", body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Team Exchange", {
+      body: data.body || "",
+      icon: "/icons/teamexchange-192.png",
+      badge: "/icons/teamexchange-192.png",
+      tag: data.tag || undefined,
+      renotify: !!data.tag,
+      data: { url: data.url || "/teamexchange/notifications" },
+    })
+  );
+});
+
+// Tapping an alert opens (or focuses) Team Exchange at the page it's about.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "/teamexchange", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if (w.url.includes("/teamexchange") && "focus" in w) {
+          return w.focus().then((f) => (f && "navigate" in f ? f.navigate(target) : f));
+        }
+      }
+      return self.clients.openWindow(target);
+    })
+  );
+});

@@ -1,5 +1,6 @@
 import type { OptionQuote, OptionRow, Side } from './playoffsApi';
 import { pts } from './format';
+import Flash from './Flash';
 import styles from './playoffs.module.css';
 
 interface Props {
@@ -50,18 +51,22 @@ function Cells({ q, selected, onPick }: { q: OptionQuote; selected: boolean; onP
   return (
     <>
       <td className={cls}>
-        {q.bestBid === null ? '-' : (
-          <button type="button" className={styles.priceBtn} title={`Sell the ${q.label} to this bid`}
-            onClick={() => onPick(q.instrument, 'SELL', q.bestBid!, q.bestBidQuantity ?? 1)}>{pts(q.bestBid)}</button>
-        )}
+        <Flash value={q.bestBid} size={q.bestBidQuantity}>
+          {q.bestBid === null ? '-' : (
+            <button type="button" className={styles.priceBtn} title={`Sell the ${q.label} to this bid`}
+              onClick={() => onPick(q.instrument, 'SELL', q.bestBid!, q.bestBidQuantity ?? 1)}>{pts(q.bestBid)}</button>
+          )}
+        </Flash>
       </td>
       <td className={cls}>
-        {q.bestAsk === null ? '-' : (
-          <button type="button" className={styles.priceBtn} title={`Buy the ${q.label} from this offer`}
-            onClick={() => onPick(q.instrument, 'BUY', q.bestAsk!, q.bestAskQuantity ?? 1)}>{pts(q.bestAsk)}</button>
-        )}
+        <Flash value={q.bestAsk} size={q.bestAskQuantity}>
+          {q.bestAsk === null ? '-' : (
+            <button type="button" className={styles.priceBtn} title={`Buy the ${q.label} from this offer`}
+              onClick={() => onPick(q.instrument, 'BUY', q.bestAsk!, q.bestAskQuantity ?? 1)}>{pts(q.bestAsk)}</button>
+          )}
+        </Flash>
       </td>
-      <td className={cls}>{pts(q.lastPrice)}</td>
+      <td className={cls}><Flash value={q.lastPrice}>{pts(q.lastPrice)}</Flash></td>
       <td className={cls}>{pts(q.fairValue)}</td>
       <td className={`${cls ?? ''} ${q.myPosition < 0 ? styles.neg : q.myPosition > 0 ? styles.pos : ''}`}>
         {q.myPosition === 0 ? '' : q.myPosition > 0 ? pts(q.myPosition) : `-${pts(-q.myPosition)}`}

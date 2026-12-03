@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { GroupDetail, PlayerResult, playoffsApi } from './playoffsApi';
 import { usePlayoffsData } from './usePlayoffsData';
@@ -56,6 +57,9 @@ export default function GroupPanel({ groupId, onChanged }: Props) {
           {members.map(m => (
             <li key={m.playerId}>
               <span>{m.displayName}{m.owner ? ' (owner)' : ''}{m.you ? ' (you)' : ''}</span>
+              {!m.you && (
+                <Link href={`/teamexchange/direct?to=${m.playerId}`} className={styles.teamLink}>Send bid or offer</Link>
+              )}
               {group.owner && !m.you && (
                 <button type="button" className={styles.btnSmall}
                   onClick={() => void act(() => playoffsApi.removeFromGroup(groupId, m.playerId), () => { void reload(); onChanged(); })}>

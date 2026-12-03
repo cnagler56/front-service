@@ -6,6 +6,7 @@ import { usePlayoffsData } from './usePlayoffsData';
 import AccountSummary from './AccountSummary';
 import MyOrdersTable from './MyOrdersTable';
 import { positionLabel, pts, shortTime, signedPts, teamStatus } from './format';
+import Flash from './Flash';
 import styles from './playoffs.module.css';
 
 /** The player's positions, open orders and payouts so far. */
@@ -54,7 +55,7 @@ export default function PortfolioPage() {
                       <td className={styles.left}>{p.instrumentLabel}</td>
                       <td className={`${styles.left} ${p.quantity < 0 ? styles.neg : styles.pos}`}>{positionLabel(p.quantity)}</td>
                       <td className={styles.left}>{teamStatus(p.team)}</td>
-                      <td>{pts(p.mark)}</td>
+                      <td><Flash value={p.mark}>{pts(p.mark)}</Flash></td>
                       <td>{signedPts(p.value)}</td>
                       <td>{p.fairValue === null ? '-' : signedPts(p.quantity * p.fairValue)}</td>
                       <td>{signedPts(Math.min(lo, hi))} to {signedPts(Math.max(lo, hi))}</td>

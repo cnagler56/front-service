@@ -8,6 +8,7 @@ import QuoteForm, { QuotePrefill } from './QuoteForm';
 import TakePopup, { TakeTarget } from './TakePopup';
 import { useLeague } from './LeagueContext';
 import { isClosed, LEAGUE_NAMES, oddsNote, pts } from './format';
+import Flash from './Flash';
 import styles from './playoffs.module.css';
 
 type Load = Omit<QuotePrefill, 'teamId'>;
@@ -207,14 +208,18 @@ function BoardRow({ team: t, onPick, onTake }: { team: TeamRow; onPick?: Pick; o
       ) : (
         <>
           <td className={styles.bidCol}>
-            {side(t.bestBid, t.bestBidQuantity, t.myBestBidQuantity, 'SELL', { offerPrice: t.bestBid ?? undefined, offerQuantity: t.bestBidQuantity ?? undefined }, 'bid')}
+            <Flash value={t.bestBid} size={t.bestBidQuantity}>
+              {side(t.bestBid, t.bestBidQuantity, t.myBestBidQuantity, 'SELL', { offerPrice: t.bestBid ?? undefined, offerQuantity: t.bestBidQuantity ?? undefined }, 'bid')}
+            </Flash>
           </td>
           <td className={styles.offerCol}>
-            {side(t.bestAsk, t.bestAskQuantity, t.myBestAskQuantity, 'BUY', { bidPrice: t.bestAsk ?? undefined, bidQuantity: t.bestAskQuantity ?? undefined }, 'offer')}
+            <Flash value={t.bestAsk} size={t.bestAskQuantity}>
+              {side(t.bestAsk, t.bestAskQuantity, t.myBestAskQuantity, 'BUY', { bidPrice: t.bestAsk ?? undefined, bidQuantity: t.bestAskQuantity ?? undefined }, 'offer')}
+            </Flash>
           </td>
         </>
       )}
-      <td>{pts(t.lastPrice)}</td>
+      <td><Flash value={t.lastPrice}>{pts(t.lastPrice)}</Flash></td>
       <td className={t.myPosition < 0 ? styles.neg : t.myPosition > 0 ? styles.pos : undefined}>
         {t.myPosition === 0 ? '-' : t.myPosition > 0 ? `+${pts(t.myPosition)}` : pts(t.myPosition)}
       </td>

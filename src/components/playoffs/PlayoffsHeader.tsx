@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import { useLeague } from './LeagueContext';
+import { useUnreadCount } from './useUnreadCount';
 import type { League } from './playoffsApi';
 import styles from './playoffs.module.css';
 
@@ -11,7 +12,9 @@ const NAV = [
   { href: '/teamexchange', label: 'Market' },
   { href: '/teamexchange/portfolio', label: 'Portfolio' },
   { href: '/teamexchange/leaderboard', label: 'Leaderboard' },
+  { href: '/teamexchange/direct', label: 'Direct Offers' },
   { href: '/teamexchange/scores', label: 'Scores' },
+  { href: '/teamexchange/notifications', label: 'My Notifications' },
   { href: '/teamexchange/rules', label: 'Rules' },
   { href: '/teamexchange/feedback', label: 'Feedback' },
 ];
@@ -21,6 +24,7 @@ export default function PlayoffsHeader() {
   const { player, signOut } = usePlayoffsAuth();
   const { league, setLeague } = useLeague();
   const path = usePathname();
+  const unread = useUnreadCount(!!player);
   const links = player?.admin ? [...NAV, { href: '/teamexchange/admin', label: 'Commissioner' }] : NAV;
   // The team page is part of the market.
   const active = (href: string) => href === '/teamexchange'
@@ -57,6 +61,9 @@ export default function PlayoffsHeader() {
             {links.map(l => (
               <Link key={l.href} href={l.href} className={active(l.href) ? styles.navLinkActive : styles.navLink}>
                 {l.label}
+                {l.href === '/teamexchange/notifications' && unread > 0 && (
+                  <span className={styles.navCount} aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>
+                )}
               </Link>
             ))}
           </div>
