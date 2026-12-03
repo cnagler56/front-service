@@ -8,7 +8,7 @@ import { usePlayer } from './PlayoffsAuthContext';
 import { LEAGUE_NAMES, LEVEL_LABELS, pts, shortTime, teamStatus } from './format';
 import styles from './playoffs.module.css';
 
-/** Commissioner tools: game settings, ESPN sync, the playoff field, and manual results. */
+/** Commissioner tools: game settings, the data sync, the playoff field, and manual results. */
 export default function AdminPage() {
   const player = usePlayer();
   const { league } = useLeague();
@@ -31,7 +31,7 @@ export default function AdminPage() {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{LEAGUE_NAMES[league]} results</h2>
         <p className={styles.hint}>
-          The ESPN sync sets these automatically. Change them only if ESPN gets something wrong. When a team is
+          The sync sets these automatically. Change them only if the data gets something wrong. When a team is
           knocked out or wins it all it pays out right away, and that can&apos;t be undone. Use the NFL / College
           switch at the top to manage the other league.
         </p>
@@ -79,16 +79,17 @@ function SyncCard({ rules, onDone }: { rules: Rules; onDone: () => void }) {
 
   return (
     <section className={styles.card}>
-      <h2 className={styles.cardTitle}>ESPN sync</h2>
+      <h2 className={styles.cardTitle}>Data sync</h2>
       <p className={styles.muted}>
-        Teams, records, seeds and playoff results update from ESPN whenever someone opens the game and the data is
-        over 10 minutes old.
+        Teams, records, seeds and playoff results update whenever someone opens the game and the data is over 10
+        minutes old. NFL data comes from nflverse and is updated shortly after games end; college data comes from
+        CollegeFootballData.com and is checked about once an hour.
       </p>
       <p className={styles.hint}>Last sync: {shortTime(rules.lastSyncAt)}. {rules.lastSyncMessage}</p>
       {msg && <p className={styles.success}>{msg}</p>}
       {err && <p className={styles.error}>{err}</p>}
       <button type="button" className={styles.btnPrimary} disabled={busy} onClick={() => void sync()}>
-        {busy ? 'Syncing...' : 'Sync with ESPN now'}
+        {busy ? 'Syncing...' : 'Sync now'}
       </button>
     </section>
   );
@@ -212,7 +213,7 @@ function FieldCard({ rules, teams, onDone }: { rules: Rules; teams: TeamRow[]; o
       ) : (
         <>
           <p className={styles.muted}>
-            Not set yet. The ESPN sync sets it automatically once all six Wild Card games are scheduled. Teams marked as
+            Not set yet. The sync sets it automatically once all six Wild Card games are scheduled. Teams marked as
             making the playoffs: {inCount} of 14.
           </p>
           {err && <p className={styles.error}>{err}</p>}
@@ -334,8 +335,7 @@ function CfbFieldCard({ teams, onDone }: { teams: TeamRow[]; onDone: () => void 
     <section className={styles.card}>
       <h2 className={styles.cardTitle}>College Football Playoff field ({teams.length} of 12)</h2>
       <p className={styles.muted}>
-        The ESPN sync adds all 12 teams with their seeds as soon as the bracket is published (all four First Round
-        games and the four byes). You can also add teams by hand, for example right after Selection Sunday. Seeds 1 to 4
+        The sync adds all 12 teams with their seeds once the bracket is published. You can also add teams by hand, for example right after Selection Sunday. Seeds 1 to 4
         get a first-round bye.
       </p>
       {sorted.length > 0 && (

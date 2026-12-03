@@ -108,7 +108,7 @@ export default function RulesPage() {
         <p className={styles.muted}>
           A team pays out as soon as its final value is known: when it&apos;s knocked out, when it wins the Super Bowl,
           or (for the 18 teams that miss) when the playoff field is set. Owners get the points per share, short sellers
-          pay them, open orders in that team are cancelled, and its market closes. Results come from ESPN.
+          pay them, open orders in that team are cancelled, and its market closes. NFL results come from nflverse and college results from CollegeFootballData.com.
         </p>
       </section>
     </div>
