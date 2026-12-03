@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AdminView, FbsTeam, HouseView, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
+import { AdminView, FbsTeam, FeedbackItem, HouseView, playoffsApi, ResultsUpdate, Rules, TeamRow } from './playoffsApi';
 import { useLeague } from './LeagueContext';
 import { usePlayoffsData } from './usePlayoffsData';
 import { usePlayer } from './PlayoffsAuthContext';
@@ -21,6 +21,7 @@ export default function AdminPage() {
     <div className={styles.page}>
       <h1 className={styles.pageTitle}>Commissioner</h1>
       {error && <p className={styles.error}>{error}</p>}
+      <FeedbackInbox />
       <SyncCard rules={data.rules} onDone={() => void reload()} />
       <SettingsCard key={JSON.stringify(data.rules)} rules={data.rules} onSaved={() => void reload()} />
       <HouseCard key={JSON.stringify(data.house)} house={data.house} onDone={() => void reload()} />
@@ -470,6 +471,65 @@ function HouseCard({ house, onDone }: { house: HouseView; onDone: () => void }) 
           </button>
         </div>
       </form>
+    </section>
+  );
+}
+
+/** Players' feedback, newest first. Only commissioners see this. */
+function FeedbackInbox() {
+  const { data, error, reload } = usePlayoffsData<FeedbackItem[]>(playoffsApi.feedbackInbox, 60_000);
+  const [showHandled, setShowHandled] = useState(false);
+  const [actionError, setActionError] = useState('');
+
+  if (!data) return error ? <p className={styles.error}>{error}</p> : null;
+  const open = data.filter(f => !f.handled);
+  const shown = showHandled ? data : open;
+
+  async function act(fn: () => Promise<unknown>) {
+    setActionError('');
+    try {
+      await fn();
+      void reload();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'That didn’t work.');
+    }
+  }
+
+  return (
+    <section className={styles.card}>
+      <div className={styles.pageHead}>
+        <h2 className={styles.cardTitle}>Feedback inbox</h2>
+        <span className={open.length > 0 ? styles.badgeWarn : styles.badge}>{open.length} new</span>
+      </div>
+      <label className={styles.checkRow}>
+        <input type="checkbox" checked={showHandled} onChange={e => setShowHandled(e.target.checked)} />
+        <span>Show handled ({data.length - open.length})</span>
+      </label>
+      {actionError && <p className={styles.error}>{actionError}</p>}
+      {shown.length === 0 ? <p className={styles.muted}>{data.length === 0 ? 'No feedback yet.' : 'Nothing new.'}</p> : (
+        <ul className={styles.feedbackList}>
+          {shown.map(f => (
+            <li key={f.id} className={f.handled ? styles.feedbackHandled : undefined}>
+              <div className={styles.feedbackMeta}>
+                <strong>{f.playerName}</strong>
+                <span>{f.playerEmail}</span>
+                <span>{shortTime(f.sentAt)}</span>
+              </div>
+              <p className={styles.feedbackText}>{f.message}</p>
+              <div className={styles.modalButtons}>
+                <button type="button" className={styles.btnSmall}
+                  onClick={() => void act(() => playoffsApi.setFeedbackHandled(f.id, !f.handled))}>
+                  {f.handled ? 'Mark as new' : 'Mark handled'}
+                </button>
+                <button type="button" className={styles.btnSmall}
+                  onClick={() => void act(() => playoffsApi.deleteFeedback(f.id))}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

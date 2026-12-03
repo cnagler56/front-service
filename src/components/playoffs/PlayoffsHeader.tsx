@@ -13,6 +13,7 @@ const NAV = [
   { href: '/playoffs/leaderboard', label: 'Leaderboard' },
   { href: '/playoffs/scores', label: 'Scores' },
   { href: '/playoffs/rules', label: 'Rules' },
+  { href: '/playoffs/feedback', label: 'Feedback' },
 ];
 
 /** Standalone header for the playoffs section, in place of the Just4Ag header and menu. */

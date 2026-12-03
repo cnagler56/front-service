@@ -214,6 +214,16 @@ export interface PlayerResult {
   displayName: string;
 }
 
+/** A suggestion from a player, as the commissioner sees it. */
+export interface FeedbackItem {
+  id: number;
+  playerName: string;
+  playerEmail: string;
+  message: string;
+  sentAt: string | null;
+  handled: boolean;
+}
+
 /** Result of posting a quote. A side that wasn't part of it is null. */
 export interface QuoteResult {
   bid: PlaceResult | null;
@@ -361,6 +371,10 @@ export const playoffsApi = {
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
   sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
   refreshHouse: () => call<AdminView>('/admin/house/refresh', { method: 'POST' }),
+  sendFeedback: (message: string) => call<{ message: string }>('/feedback', post({ message })),
+  feedbackInbox: () => call<FeedbackItem[]>('/admin/feedback'),
+  setFeedbackHandled: (id: number, handled: boolean) => call<void>(`/admin/feedback/${id}`, put({ handled })),
+  deleteFeedback: (id: number) => call<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   setResults: (teamId: number, r: ResultsUpdate) => call<AdminView>(`/admin/teams/${teamId}/results`, put(r)),
   fbsTeams: () => call<FbsTeam[]>('/admin/cfb/fbs-teams'),
   addCfbTeam: (espnId: number, seed: number) => call<AdminView>('/admin/cfb/teams', post({ espnId, seed })),

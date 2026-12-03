@@ -650,3 +650,23 @@
   text-align: center;
 }
 .footerLink { color: var(--pf-navy); font-size: 0.88rem; font-weight: 600; }
+
+/* ── Feedback ── */
+.textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--pf-text);
+  width: 100%;
+  resize: vertical;
+}
+.textarea:focus { outline: 2px solid var(--pf-navy); outline-offset: 1px; border-color: var(--pf-navy); }
+.feedbackList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.feedbackList li { border: 1px solid var(--pf-border); border-radius: 8px; padding: 0.75rem; display: grid; gap: 0.4rem; }
+.feedbackHandled { opacity: 0.6; }
+.feedbackMeta { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem; color: var(--pf-muted); }
+.feedbackMeta strong { color: var(--pf-navy); }
+.feedbackText { margin: 0; white-space: pre-wrap; font-size: 0.95rem; }
