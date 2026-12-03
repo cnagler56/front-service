@@ -13,7 +13,7 @@ import InstallBanner from "@/src/components/playoffs/InstallBanner";
  * while it's a proof of concept.
  *
  * It's also its own installable app: phones that "Add to Home Screen" from any
- * /playoffs page get an app called "Gridiron Exchange" (public/playoffs.webmanifest) that
+ * /gridironexchange page get an app called "Gridiron Exchange" (public/gridironexchange.webmanifest) that
  * opens straight into the game, instead of the Just4Ag app.
  */
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -21,7 +21,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: { default: "Gridiron Exchange", template: "%s | Gridiron Exchange" },
   robots: { index: false, follow: false },
-  manifest: "/playoffs.webmanifest",
+  manifest: "/gridironexchange.webmanifest",
   applicationName: "Gridiron Exchange",
   appleWebApp: { capable: true, title: "Gridiron", statusBarStyle: "default" },
   icons: {

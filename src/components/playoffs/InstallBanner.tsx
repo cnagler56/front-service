@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import styles from './playoffs.module.css';
 
 /**
- * "Install Gridiron Exchange" banner for the /playoffs pages. Phones don't offer
+ * "Install Gridiron Exchange" banner for the /gridironexchange pages. Phones don't offer
  * to install on their own: Chrome on Android fires `beforeinstallprompt` and then
  * waits for the site to show its own button, and iPhone Safari never offers at
  * all, so iPhones get the manual "Share, then Add to Home Screen" steps instead,

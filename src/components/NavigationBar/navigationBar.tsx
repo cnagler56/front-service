@@ -309,7 +309,7 @@ export const NavigationBar = () => {
           )}
           <li>
             {/* Separate section with its own login and root layout (app/(playoffs)). */}
-            <Link href="/playoffs">Gridiron Exchange</Link>
+            <Link href="/gridironexchange">Gridiron Exchange</Link>
           </li>
           <li>
             <Link href="/contact">Contact Us</Link>

@@ -53,7 +53,7 @@ export default function MyOrdersTable({ orders, showTeam = false, onChanged }: P
               <tr key={o.id}>
                 {showTeam && (
                   <td className={styles.left}>
-                    <Link href={`/playoffs/team?id=${o.teamId}`} className={styles.teamLink}>{o.teamAbbreviation}</Link>
+                    <Link href={`/gridironexchange/team?id=${o.teamId}`} className={styles.teamLink}>{o.teamAbbreviation}</Link>
                   </td>
                 )}
                 <td className={styles.left}>{o.side === 'BUY' ? 'Bid (buy)' : 'Offer (sell)'}</td>

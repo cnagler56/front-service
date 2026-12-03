@@ -23,7 +23,7 @@ export default function PortfolioPage() {
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Positions</h2>
         {data.positions.length === 0 ? (
-          <p className={styles.muted}>You don&apos;t hold any teams yet. <Link href="/playoffs">Go to the market</Link></p>
+          <p className={styles.muted}>You don&apos;t hold any teams yet. <Link href="/gridironexchange">Go to the market</Link></p>
         ) : (
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -46,7 +46,7 @@ export default function PortfolioPage() {
                   return (
                     <tr key={p.team.id}>
                       <td className={styles.left}>
-                        <Link href={`/playoffs/team?id=${p.team.id}`} className={styles.teamLink}>
+                        <Link href={`/gridironexchange/team?id=${p.team.id}`} className={styles.teamLink}>
                           <span className={styles.abbr}>{p.team.abbreviation}</span> {p.team.shortName}
                           {p.team.league === 'CFB' && <span className={styles.leagueTag}>College</span>}
                         </Link>
