@@ -334,6 +334,33 @@ export interface HouseView {
   teamsHeld: number;
 }
 
+/** A player's open order, as the commissioner sees it. fairValue: one unit's worth by our model. */
+export interface AdminOrder {
+  orderId: number;
+  playerId: number;
+  playerName: string;
+  playerEmail: string;
+  teamId: number;
+  teamAbbreviation: string;
+  teamName: string;
+  league: League;
+  instrument: string;
+  instrumentLabel: string;
+  side: Side;
+  price: number;
+  quantity: number;
+  remaining: number;
+  createdAt: string | null;
+  fairValue: number | null;
+}
+
+/** Every player's open orders, and what the House has free to trade with (null until it has first run). */
+export interface AdminOrders {
+  housePoints: number | null;
+  houseAvailable: number | null;
+  orders: AdminOrder[];
+}
+
 export interface SettingsUpdate {
   startingPoints?: number;
   payoutPlayoffs?: number;
@@ -425,6 +452,10 @@ export const playoffsApi = {
   admin: () => call<AdminView>('/admin'),
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
   sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
+  playerOrders: () => call<AdminOrders>('/admin/orders'),
+  /** The House trades against one order at its price; quantity left out means all that's left. */
+  houseFill: (orderId: number, quantity?: number) =>
+    call<{ message: string; orders: AdminOrders }>(`/admin/orders/${orderId}/fill`, post({ quantity })),
   refreshHouse: () => call<AdminView>('/admin/house/refresh', { method: 'POST' }),
   sendFeedback: (message: string) => call<{ message: string }>('/feedback', post({ message })),
   feedbackInbox: () => call<FeedbackItem[]>('/admin/feedback'),
