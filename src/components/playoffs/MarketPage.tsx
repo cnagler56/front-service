@@ -75,7 +75,7 @@ export default function MarketPage() {
         Bid and offer are the best prices from all players, with the shares at that price (x). Click one to trade
         against it right away, or click a dash to quote that team. EV is a share&apos;s expected value.{' '}
         {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
-        <Link href="/playoffs/rules#expected-value">How it&apos;s worked out</Link>
+        <Link href="/teamexchange/rules#expected-value">How it&apos;s worked out</Link>
       </p>
 
       {take && (
@@ -171,7 +171,7 @@ function BoardRow({ team: t, onPick, onTake }: { team: TeamRow; onPick?: Pick; o
     <tr className={closed ? styles.rowClosed : undefined}>
       <td>{t.seed ?? '-'}</td>
       <td className={styles.left}>
-        <Link href={`/playoffs/team?id=${t.id}`} className={styles.teamLink} title={t.name}>{t.abbreviation}</Link>
+        <Link href={`/teamexchange/team?id=${t.id}`} className={styles.teamLink} title={t.name}>{t.abbreviation}</Link>
         {t.madePlayoffs && !closed && <span className={styles.tagIn}>In</span>}
       </td>
       <td>{t.record}</td>

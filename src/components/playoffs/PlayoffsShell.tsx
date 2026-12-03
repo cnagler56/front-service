@@ -9,9 +9,9 @@ import PlayoffsAuthCard from './PlayoffsAuthCard';
 import styles from './playoffs.module.css';
 
 /**
- * Wraps every page under /playoffs. Pages only render for a signed-in player;
+ * Wraps every page under /teamexchange. Pages only render for a signed-in player;
  * everyone else gets the sign-in / create-account card. New game pages added
- * under app/(playoffs)/playoffs/ are protected automatically.
+ * under app/(playoffs)/teamexchange/ are protected automatically.
  */
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
   return (

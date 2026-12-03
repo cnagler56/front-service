@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import styles from './playoffs.module.css';
 
 /**
- * "Install Gridiron Exchange" banner for the /playoffs pages. Phones don't offer
+ * "Install Team Exchange" banner for the /teamexchange pages. Phones don't offer
  * to install on their own: Chrome on Android fires `beforeinstallprompt` and then
  * waits for the site to show its own button, and iPhone Safari never offers at
  * all, so iPhones get the manual "Share, then Add to Home Screen" steps instead,
@@ -107,12 +107,12 @@ export default function InstallBanner() {
   };
 
   return (
-    <div className={styles.installBanner} role="dialog" aria-label="Install Gridiron Exchange">
+    <div className={styles.installBanner} role="dialog" aria-label="Install Team Exchange">
       {/* The app's own icon, so players know what they're adding. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/playoffs-192.png" alt="" width={40} height={40} className={styles.installIcon} />
+      <img src="/icons/teamexchange-192.png" alt="" width={40} height={40} className={styles.installIcon} />
       <div className={styles.installText}>
-        <strong>Install Gridiron Exchange</strong>
+        <strong>Install Team Exchange</strong>
         <span>
           {hint ? HINTS[hint] : 'Add it to your home screen. It opens straight into the game.'}
         </span>

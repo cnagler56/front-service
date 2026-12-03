@@ -8,12 +8,12 @@ import type { League } from './playoffsApi';
 import styles from './playoffs.module.css';
 
 const NAV = [
-  { href: '/playoffs', label: 'Market' },
-  { href: '/playoffs/portfolio', label: 'Portfolio' },
-  { href: '/playoffs/leaderboard', label: 'Leaderboard' },
-  { href: '/playoffs/scores', label: 'Scores' },
-  { href: '/playoffs/rules', label: 'Rules' },
-  { href: '/playoffs/feedback', label: 'Feedback' },
+  { href: '/teamexchange', label: 'Market' },
+  { href: '/teamexchange/portfolio', label: 'Portfolio' },
+  { href: '/teamexchange/leaderboard', label: 'Leaderboard' },
+  { href: '/teamexchange/scores', label: 'Scores' },
+  { href: '/teamexchange/rules', label: 'Rules' },
+  { href: '/teamexchange/feedback', label: 'Feedback' },
 ];
 
 /** Standalone header for the playoffs section, in place of the Just4Ag header and menu. */
@@ -21,16 +21,16 @@ export default function PlayoffsHeader() {
   const { player, signOut } = usePlayoffsAuth();
   const { league, setLeague } = useLeague();
   const path = usePathname();
-  const links = player?.admin ? [...NAV, { href: '/playoffs/admin', label: 'Commissioner' }] : NAV;
+  const links = player?.admin ? [...NAV, { href: '/teamexchange/admin', label: 'Commissioner' }] : NAV;
   // The team page is part of the market.
-  const active = (href: string) => href === '/playoffs'
-    ? path === '/playoffs' || path.startsWith('/playoffs/team')
+  const active = (href: string) => href === '/teamexchange'
+    ? path === '/teamexchange' || path.startsWith('/teamexchange/team')
     : path.startsWith(href);
 
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <Link href="/playoffs" className={styles.brand}>Gridiron Exchange</Link>
+        <Link href="/teamexchange" className={styles.brand}>Team Exchange</Link>
         <div className={styles.headerRight}>
           {player && (
             <>
