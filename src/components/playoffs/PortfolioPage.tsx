@@ -66,7 +66,7 @@ export default function PortfolioPage() {
           </div>
         )}
         <p className={styles.hint}>
-          Value now uses the last trade price. Expected value uses the betting odds instead. Range at payout is what the
+          Value now uses the last trade price. Expected value uses our power-rating model instead. Range at payout is what the
           position will pay (or cost, for a short) between the team going out now and winning it all.
         </p>
       </section>
