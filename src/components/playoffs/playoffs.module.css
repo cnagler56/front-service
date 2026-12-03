@@ -614,6 +614,7 @@
 
 /* ── Leaderboard groups ── */
 .groupTabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.defaultRow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: -0.25rem 0 0.25rem; }
 .groupTab,
 .groupTabOn {
   border-radius: 999px;

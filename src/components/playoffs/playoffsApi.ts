@@ -245,6 +245,18 @@ export interface GroupSummary {
   owner: boolean;
   ownerName: string;
   memberCount: number;
+  /** It's your default leaderboard (the one that opens first). */
+  defaultBoard: boolean;
+}
+
+/** An invitation to a group, waiting for your answer. */
+export interface GroupInvite {
+  id: number;
+  groupId: number;
+  groupName: string;
+  invitedByName: string;
+  memberCount: number;
+  createdAt: string | null;
 }
 
 export interface GroupMember {
@@ -257,6 +269,8 @@ export interface GroupMember {
 export interface GroupDetail {
   group: GroupSummary;
   members: GroupMember[];
+  /** Players invited who haven't answered yet. */
+  invited: PlayerResult[];
   leaderboard: LeaderRow[];
 }
 
@@ -421,6 +435,7 @@ export interface NotificationPrefs {
   resultApp: boolean; resultPush: boolean;
   priceApp: boolean; pricePush: boolean;
   directApp: boolean; directPush: boolean;
+  groupApp: boolean; groupPush: boolean;
   /** Points a team's price has to move before a price alert. */
   priceMove: number;
   /** Devices with push alerts on. */
@@ -530,6 +545,12 @@ export const playoffsApi = {
   /** Remove someone (owner), or pass your own id to leave. */
   removeFromGroup: (id: number, playerId: number) => call<void>(`/groups/${id}/members/${playerId}`, { method: 'DELETE' }),
   deleteGroup: (id: number) => call<void>(`/groups/${id}`, { method: 'DELETE' }),
+  cancelInvite: (id: number, playerId: number) => call<GroupDetail>(`/groups/${id}/invites/${playerId}`, { method: 'DELETE' }),
+  groupInvites: () => call<GroupInvite[]>('/groups/invites'),
+  acceptInvite: (inviteId: number) => call<{ group: GroupSummary }>(`/groups/invites/${inviteId}/accept`, { method: 'POST' }),
+  declineInvite: (inviteId: number) => call<void>(`/groups/invites/${inviteId}/decline`, { method: 'POST' }),
+  /** null: the Everyone leaderboard. */
+  setDefaultGroup: (groupId: number | null) => call<GroupSummary[]>('/groups/default', put({ groupId })),
   searchPlayers: (q: string) => call<PlayerResult[]>(`/players/search?q=${encodeURIComponent(q)}`),
   scores: (league: League) => call<ScoresView>(`/scores?league=${league}`),
   rules: () => call<Rules>('/rules'),

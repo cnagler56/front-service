@@ -15,7 +15,7 @@ interface Props {
 
 /**
  * One group: its leaderboard, its code to share, and its members. The owner can
- * add players by name, remove them, or delete the group; anyone else can leave.
+ * invite players by name (they join once they accept), remove them, or delete the group; anyone else can leave.
  */
 export default function GroupPanel({ groupId, onChanged }: Props) {
   const load = useCallback(() => playoffsApi.group(groupId), [groupId]);
@@ -24,7 +24,7 @@ export default function GroupPanel({ groupId, onChanged }: Props) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (!data) return error ? <p className={styles.error}>{error}</p> : <p className={styles.muted}>Loading...</p>;
-  const { group, members, leaderboard } = data;
+  const { group, members, invited, leaderboard } = data;
   const me = members.find(m => m.you);
 
   async function act(fn: () => Promise<unknown>, after?: () => void) {
@@ -70,7 +70,26 @@ export default function GroupPanel({ groupId, onChanged }: Props) {
           ))}
         </ul>
 
-        {group.owner && <AddPlayer groupId={groupId} memberIds={members.map(m => m.playerId)} onAdded={() => { void reload(); onChanged(); }} />}
+        {invited.length > 0 && (
+          <>
+            <h3 className={styles.subTitle}>Invited, waiting for an answer ({invited.length})</h3>
+            <ul className={styles.memberList}>
+              {invited.map(p => (
+                <li key={p.playerId}>
+                  <span>{p.displayName}</span>
+                  {group.owner && (
+                    <button type="button" className={styles.btnSmall}
+                      onClick={() => void act(() => playoffsApi.cancelInvite(groupId, p.playerId), () => void reload())}>
+                      Cancel invitation
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {group.owner && <AddPlayer groupId={groupId} memberIds={[...members, ...invited].map(m => m.playerId)} onAdded={() => { void reload(); onChanged(); }} />}
 
         {actionError && <p className={styles.error}>{actionError}</p>}
 
@@ -106,6 +125,7 @@ function AddPlayer({ groupId, memberIds, onAdded }: { groupId: number; memberIds
   const [results, setResults] = useState<PlayerResult[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sent, setSent] = useState('');
 
   async function search(e: React.FormEvent) {
     e.preventDefault();
@@ -122,8 +142,10 @@ function AddPlayer({ groupId, memberIds, onAdded }: { groupId: number; memberIds
 
   async function add(p: PlayerResult) {
     setError('');
+    setSent('');
     try {
       await playoffsApi.addToGroup(groupId, p.playerId);
+      setSent(`Invitation sent to ${p.displayName}. They join once they accept.`);
       setResults(r => r?.filter(x => x.playerId !== p.playerId) ?? null);
       onAdded();
     } catch (err) {
@@ -137,23 +159,24 @@ function AddPlayer({ groupId, memberIds, onAdded }: { groupId: number; memberIds
     <div className={styles.addPlayer}>
       <form className={styles.searchRow} onSubmit={search}>
         <label className={styles.field}>
-          <span>Add a player</span>
+          <span>Invite a player</span>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by display name" />
         </label>
         <button type="submit" className={styles.btnSecondary} disabled={busy || q.trim().length < 2}>Search</button>
       </form>
       {found && (found.length === 0
-        ? <p className={styles.hintTight}>No players found who aren&apos;t already in the group.</p>
+        ? <p className={styles.hintTight}>No players found who aren&apos;t already in or invited to the group.</p>
         : (
           <ul className={styles.memberList}>
             {found.map(p => (
               <li key={p.playerId}>
                 <span>{p.displayName}</span>
-                <button type="button" className={styles.btnSmall} onClick={() => void add(p)}>Add</button>
+                <button type="button" className={styles.btnSmall} onClick={() => void add(p)}>Invite</button>
               </li>
             ))}
           </ul>
         ))}
+      {sent && <p className={styles.success} role="status">{sent}</p>}
       {error && <p className={styles.error}>{error}</p>}
     </div>
   );
