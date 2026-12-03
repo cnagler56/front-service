@@ -73,7 +73,7 @@ export default function MarketPage() {
 
       <p className={styles.hintTight}>
         Bid and offer are the best prices from all players, with the shares at that price (x). Click one to trade
-        against it right away, or click a dash to quote that team. EV is a share&apos;s expected value from{' '}
+        against it right away, or click a dash to quote that team. EV is a share&apos;s expected value.{' '}
         {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
         <Link href="/playoffs/rules#expected-value">How it&apos;s worked out</Link>
       </p>

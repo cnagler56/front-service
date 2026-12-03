@@ -119,7 +119,7 @@ export default function TeamPage() {
   );
 }
 
-/** The five levels a team can earn, marked as reached or not, with the odds-based chance of each. */
+/** The five levels a team can earn, marked as reached or not, with the model's chance of each. */
 function Progress({ team, rules }: { team: TeamView['team']; rules: TeamView['rules'] }) {
   const steps = [
     { label: LEVEL_LABELS[team.league][0], done: team.madePlayoffs, pts: rules.payoutPlayoffs, chance: team.chancePlayoffs },

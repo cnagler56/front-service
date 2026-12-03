@@ -89,16 +89,17 @@ export default function RulesPage() {
       <section className={styles.card} id="expected-value">
         <h2 className={styles.cardTitle}>Expected value</h2>
         <p className={styles.muted}>
-          The market shows an expected value for each team: what a share is worth on average if the betting odds are
-          right. It&apos;s each level&apos;s points times the team&apos;s chance of reaching that level, added up. It&apos;s a
-          guide, not a price: buying below it or selling above it is a bet that the odds are right.
+          The market shows an expected value for each team: what a share is worth on average if our model is right.
+          It&apos;s each level&apos;s points times the team&apos;s chance of reaching that level, added up. It&apos;s a guide,
+          not a price: buying below it or selling above it is a bet that you know better than the model.
         </p>
         <ul className={styles.list}>
-          <li>The chances come from the futures odds ESPN shows on espn.com/nfl/futures (DraftKings): to make the playoffs, to win the conference, and to win the Super Bowl.</li>
-          <li>Sportsbook odds add up to more than 100%, so each level is adjusted to add up to the right number of teams: 7 playoff teams per conference, 1 conference winner per conference, 1 champion. Long shots are trimmed more than favorites, the way sportsbooks build in their margin.</li>
-          <li>There are no odds for the Wild Card and Divisional rounds, so those chances are estimated in between: a team&apos;s chance drops evenly from making the playoffs to winning the conference. They&apos;re then adjusted so 4 teams per conference reach the Divisional round and 2 reach the conference final.</li>
-          <li>Levels a team has already reached count as certain, and a team that&apos;s out is worth exactly what it paid.</li>
-          <li>Odds refresh every 30 minutes while people are playing.</li>
+          <li>Every team has a power rating, built from this season&apos;s game results. Beating a strong team or winning big moves a rating up more than an expected or narrow win. Home teams get an edge of about 2.5 points, except at neutral sites.</li>
+          <li>Ratings start each season from last season&apos;s, pulled part of the way back to average, since rosters change.</li>
+          <li>The rest of the season is then played out 10,000 times (20,000 for college) using those ratings, with a little randomness added since ratings are only estimates. NFL runs play the remaining regular-season games, seed each conference (4 division winners, then 3 wild cards), and play the bracket. College runs play the 12-team bracket.</li>
+          <li>A team&apos;s chance at each level is how often it got there across all those runs.</li>
+          <li>Games already played keep their real result, levels a team has reached count as certain, and a team that&apos;s out is worth exactly what it paid.</li>
+          <li>Game results refresh every 30 minutes while people are playing.</li>
         </ul>
       </section>
 
