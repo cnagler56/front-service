@@ -40,9 +40,10 @@ export default function MyOrdersTable({ orders, showTeam = false, onChanged }: P
           <thead>
             <tr>
               {showTeam && <th className={styles.left}>Team</th>}
+              <th className={styles.left}>Contract</th>
               <th className={styles.left}>Type</th>
               <th>Price</th>
-              <th>Shares left</th>
+              <th>Left</th>
               <th>Of</th>
               <th>Placed</th>
               <th />
@@ -56,6 +57,7 @@ export default function MyOrdersTable({ orders, showTeam = false, onChanged }: P
                     <Link href={`/teamexchange/team?id=${o.teamId}`} className={styles.teamLink}>{o.teamAbbreviation}</Link>
                   </td>
                 )}
+                <td className={styles.left}>{o.instrumentLabel}</td>
                 <td className={styles.left}>{o.side === 'BUY' ? 'Bid (buy)' : 'Offer (sell)'}</td>
                 <td>{pts(o.price)}</td>
                 <td>{pts(o.remaining)}</td>

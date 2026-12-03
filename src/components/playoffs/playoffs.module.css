@@ -670,3 +670,12 @@
 .feedbackMeta { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem; color: var(--pf-muted); }
 .feedbackMeta strong { color: var(--pf-navy); }
 .feedbackText { margin: 0; white-space: pre-wrap; font-size: 0.95rem; }
+
+/* Options */
+.contractPicker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+.contractPicker .field { min-width: 12rem; }
+.contractPicker .hintTight { margin: 0; flex: 1 1 20rem; }
+.chain th, .chain td { text-align: right; white-space: nowrap; }
+.chainHead { text-align: center !important; }
+.chainStrike { text-align: center !important; font-weight: 700; background: #f1f4fa; border-left: 1px solid #c5d0e2; border-right: 1px solid #c5d0e2; }
+.chainSel { background: #fff6d9; }

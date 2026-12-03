@@ -30,9 +30,9 @@ export default function PortfolioPage() {
               <thead>
                 <tr>
                   <th className={styles.left}>Team</th>
-                  <th className={styles.left}>Shares</th>
+                  <th className={styles.left}>Contract</th>
+                  <th className={styles.left}>Held</th>
                   <th className={styles.left}>Status</th>
-                  <th>Earned</th>
                   <th>Price now</th>
                   <th>Value now</th>
                   <th>Expected value</th>
@@ -41,22 +41,22 @@ export default function PortfolioPage() {
               </thead>
               <tbody>
                 {data.positions.map(p => {
-                  const lo = p.quantity * p.team.earned;
-                  const hi = p.quantity * p.team.maxPossible;
+                  const lo = p.quantity * p.low;
+                  const hi = p.quantity * p.high;
                   return (
-                    <tr key={p.team.id}>
+                    <tr key={`${p.team.id}-${p.instrument}`}>
                       <td className={styles.left}>
                         <Link href={`/teamexchange/team?id=${p.team.id}`} className={styles.teamLink}>
                           <span className={styles.abbr}>{p.team.abbreviation}</span> {p.team.shortName}
                           {p.team.league === 'CFB' && <span className={styles.leagueTag}>College</span>}
                         </Link>
                       </td>
+                      <td className={styles.left}>{p.instrumentLabel}</td>
                       <td className={`${styles.left} ${p.quantity < 0 ? styles.neg : styles.pos}`}>{positionLabel(p.quantity)}</td>
                       <td className={styles.left}>{teamStatus(p.team)}</td>
-                      <td>{pts(p.team.earned)}</td>
                       <td>{pts(p.mark)}</td>
                       <td>{signedPts(p.value)}</td>
-                      <td>{p.team.expectedValue === null ? '-' : signedPts(p.quantity * p.team.expectedValue)}</td>
+                      <td>{p.fairValue === null ? '-' : signedPts(p.quantity * p.fairValue)}</td>
                       <td>{signedPts(Math.min(lo, hi))} to {signedPts(Math.max(lo, hi))}</td>
                     </tr>
                   );
@@ -67,7 +67,8 @@ export default function PortfolioPage() {
         )}
         <p className={styles.hint}>
           Value now uses the last trade price. Expected value uses our power-rating model instead. Range at payout is what the
-          position will pay (or cost, for a short) between the team going out now and winning it all.
+          position will pay (or cost, for a short) between the team going out now and winning it all. Options are counted
+          per contract.
         </p>
       </section>
 
@@ -84,8 +85,9 @@ export default function PortfolioPage() {
               <thead>
                 <tr>
                   <th className={styles.left}>Team</th>
-                  <th className={styles.left}>Shares</th>
-                  <th>Per share</th>
+                  <th className={styles.left}>Contract</th>
+                  <th className={styles.left}>Held</th>
+                  <th>Each paid</th>
                   <th>Paid to you</th>
                   <th>When</th>
                 </tr>
@@ -94,6 +96,7 @@ export default function PortfolioPage() {
                 {data.settlements.map((s, i) => (
                   <tr key={i}>
                     <td className={styles.left}>{s.teamName}</td>
+                    <td className={styles.left}>{s.instrumentLabel}</td>
                     <td className={styles.left}>{positionLabel(s.quantity)}</td>
                     <td>{pts(s.valuePerShare)}</td>
                     <td className={s.amount < 0 ? styles.neg : styles.pos}>{signedPts(s.amount)}</td>
