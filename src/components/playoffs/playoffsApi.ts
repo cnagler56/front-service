@@ -127,6 +127,10 @@ export interface OrderView {
   teamId: number;
   teamAbbreviation: string;
   teamName: string;
+  /** "S" for shares, or an option such as "C4000" / "P2000". */
+  instrument: string;
+  /** "Shares", "4000 Call", "2000 Put". */
+  instrumentLabel: string;
   side: Side;
   price: number;
   quantity: number;
@@ -135,27 +139,74 @@ export interface OrderView {
   createdAt: string;
 }
 
+/** One call or put on a team. */
+export interface OptionQuote {
+  /** e.g. "C4000". */
+  instrument: string;
+  /** e.g. "4000 Call". */
+  label: string;
+  type: 'CALL' | 'PUT';
+  strike: number;
+  bestBid: number | null;
+  bestBidQuantity: number | null;
+  bestAsk: number | null;
+  bestAskQuantity: number | null;
+  lastPrice: number | null;
+  /** What one contract is worth on average by our model. Null until it has loaded. */
+  fairValue: number | null;
+  /** The least and most one contract can still pay. */
+  low: number;
+  high: number;
+  /** The most one contract could ever pay: the highest price allowed. */
+  cap: number;
+  /** Your contracts: negative means short. */
+  myPosition: number;
+  myBestBidQuantity: number;
+  myBestAskQuantity: number;
+}
+
+/** One strike of a team's option chain. */
+export interface OptionRow {
+  strike: number;
+  call: OptionQuote;
+  put: OptionQuote;
+}
+
 export interface TeamView {
   team: TeamRow;
   rules: Rules;
   account: Account;
   odds: OddsInfo;
+  /** What bids, asks and recentTrades are for: "S" (shares) or an option code. */
+  instrument: string;
+  instrumentLabel: string;
   bids: BookLevel[];
   asks: BookLevel[];
   recentTrades: TradeView[];
+  /** Your open orders in this team, shares and options. */
   myOrders: OrderView[];
+  options: OptionRow[];
 }
 
 export interface PositionView {
+  /** team.myPosition is your shares in the team, whatever this position is in. */
   team: TeamRow;
+  instrument: string;
+  instrumentLabel: string;
   quantity: number;
+  /** Per unit. */
   mark: number;
   value: number;
+  /** Per unit: our model's fair value, and the least and most it can still pay. */
+  fairValue: number | null;
+  low: number;
+  high: number;
 }
 
 export interface SettlementView {
   teamAbbreviation: string;
   teamName: string;
+  instrumentLabel: string;
   quantity: number;
   valuePerShare: number;
   amount: number;
@@ -233,6 +284,8 @@ export interface QuoteResult {
 /** A bid, an offer, or both. Leave a side's fields undefined to skip it. */
 export interface QuoteRequest {
   teamId: number;
+  /** "S" or omitted for shares, or an option code such as "C4000". */
+  instrument?: string;
   bidPrice?: number;
   bidQuantity?: number;
   offerPrice?: number;
@@ -344,7 +397,9 @@ export const playoffsApi = {
   logout: () => call<void>('/auth/logout', { method: 'POST' }),
 
   market: () => call<MarketView>('/market'),
-  team: (teamId: number) => call<TeamView>(`/teams/${teamId}`),
+  /** instrument picks which book (shares or one option) the bids, asks and trades are for. */
+  team: (teamId: number, instrument = 'S') =>
+    call<TeamView>(`/teams/${teamId}?instrument=${encodeURIComponent(instrument)}`),
   placeOrder: (teamId: number, side: Side, price: number, quantity: number) =>
     call<PlaceResult>('/orders', post({ teamId, side, price, quantity })),
   /** Trade against the book right now at this price; anything that can't fill is cancelled, never left resting. */

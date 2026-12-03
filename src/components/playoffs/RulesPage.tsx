@@ -83,6 +83,22 @@ export default function RulesPage() {
           <li>Each open bid holds its full cost until it trades or you cancel it.</li>
           <li>Each share you&apos;re short holds {pts(r.maxValue)} points, the most it could cost you. Offers that would go short hold the difference between that and their price.</li>
           <li>Offers on shares you already own hold nothing.</li>
+          <li>Options work the same way, using the most one contract could pay: {pts(r.maxValue)} minus the strike for a call, and the strike for a put. Holding shares doesn&apos;t cover a call you sell.</li>
+        </ul>
+      </section>
+
+      <section className={styles.card} id="options">
+        <h2 className={styles.cardTitle}>Options</h2>
+        <p className={styles.muted}>
+          Every team also has calls and puts, at strikes from 1,000 to 9,000 in steps of 1,000. They trade on the team&apos;s
+          page, each in its own order book, and pay out when the team&apos;s shares do.
+        </p>
+        <ul className={styles.list}>
+          <li>A call pays whatever a share pays above its strike. If a share pays 10,000, the 6,000 call pays 4,000; if a share pays 5,000, it pays nothing.</li>
+          <li>A put pays whatever a share pays below its strike. If a share pays 2,000, the 5,000 put pays 3,000; if a share pays 5,000 or more, it pays nothing.</li>
+          <li>So a call can pay at most {pts(r.maxValue)} minus its strike, and a put at most its strike. Prices run from 1 up to that amount.</li>
+          <li>Buying a call is a bet the team goes far; buying a put is a bet it doesn&apos;t. Selling either takes the other side, and holds points back like a short sale.</li>
+          <li>The fair value shown for each option is what it pays on average by our model: the payout at each place the team could finish, times the chance of finishing there, added up.</li>
         </ul>
       </section>
 

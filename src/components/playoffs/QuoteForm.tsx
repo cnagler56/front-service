@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { PlaceResult, playoffsApi, TeamRow } from './playoffsApi';
+import { OptionQuote, PlaceResult, playoffsApi, TeamRow } from './playoffsApi';
 import { positionLabel, pts } from './format';
 import styles from './playoffs.module.css';
 
@@ -14,10 +14,48 @@ export interface QuotePrefill {
   offerQuantity?: number;
 }
 
+/** What the form trades: a team's shares or one of its options, with what the form needs to know about it. */
+export interface Contract {
+  /** "S" for shares, or an option code such as "C4000". */
+  code: string;
+  /** "Shares", "4000 Call". */
+  label: string;
+  /** The highest price allowed: the most one unit could ever pay. */
+  cap: number;
+  /** The least and most one unit can still pay. */
+  low: number;
+  high: number;
+  /** Units held: negative means short. */
+  myPosition: number;
+  bestBid: number | null;
+  bestBidQuantity: number | null;
+  bestAsk: number | null;
+  bestAskQuantity: number | null;
+  fairValue: number | null;
+}
+
+export function sharesContract(t: TeamRow, maxValue: number): Contract {
+  return {
+    code: 'S', label: 'Shares', cap: maxValue, low: t.earned, high: t.maxPossible, myPosition: t.myPosition,
+    bestBid: t.bestBid, bestBidQuantity: t.bestBidQuantity, bestAsk: t.bestAsk, bestAskQuantity: t.bestAskQuantity,
+    fairValue: t.expectedValue,
+  };
+}
+
+export function optionContract(q: OptionQuote): Contract {
+  return {
+    code: q.instrument, label: q.label, cap: q.cap, low: q.low, high: q.high, myPosition: q.myPosition,
+    bestBid: q.bestBid, bestBidQuantity: q.bestBidQuantity, bestAsk: q.bestAsk, bestAskQuantity: q.bestAskQuantity,
+    fairValue: q.fairValue,
+  };
+}
+
 interface Props {
   /** Teams the player can quote. With one team and fixedTeam, there's no team picker. */
   teams: TeamRow[];
   fixedTeam?: boolean;
+  /** What to trade. Leave out for the chosen team's shares. */
+  contract?: Contract;
   maxValue: number;
   available: number;
   prefill?: QuotePrefill | null;
@@ -29,7 +67,7 @@ interface Props {
  * both at once to make a market, each with its own number of shares. Selling
  * more than you hold goes short. Both sides are placed together or not at all.
  */
-export default function QuoteForm({ teams, fixedTeam = false, maxValue, available, prefill, onPlaced }: Props) {
+export default function QuoteForm({ teams, fixedTeam = false, contract, maxValue, available, prefill, onPlaced }: Props) {
   const [teamId, setTeamId] = useState<number | ''>(prefill?.teamId ?? (fixedTeam ? teams[0]?.id ?? '' : ''));
   const [bidPrice, setBidPrice] = useState(prefill?.bidPrice ? String(prefill.bidPrice) : '');
   const [bidQty, setBidQty] = useState(prefill?.bidQuantity ? String(prefill.bidQuantity) : '');
@@ -42,8 +80,13 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
   const [result, setResult] = useState('');
 
   const team = teams.find(t => t.id === teamId);
-  const bid = side(bidPrice, bidQty, maxValue);
-  const offer = side(offerPrice, offerQty, maxValue);
+  const c = contract ?? (team ? sharesContract(team, maxValue) : null);
+  const cap = c?.cap ?? maxValue;
+  const isShares = !c || c.code === 'S';
+  const unit = isShares ? 'share' : 'contract';
+  const units = `${unit}s`;
+  const bid = side(bidPrice, bidQty, cap);
+  const offer = side(offerPrice, offerQty, cap);
   const crossed = bid.ok && offer.ok && bid.price >= offer.price;
   const valid = !!team && (bid.ok || offer.ok) && !bid.partial && !offer.partial && !crossed;
   const entered = bid.ok || offer.ok || bid.partial || offer.partial;
@@ -60,10 +103,11 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
     try {
       const r = await playoffsApi.placeQuote({
         teamId: team.id,
+        instrument: c?.code ?? 'S',
         ...(bid.ok ? { bidPrice: bid.price, bidQuantity: bid.qty } : {}),
         ...(offer.ok ? { offerPrice: offer.price, offerQuantity: offer.qty } : {}),
       });
-      setResult([describe(r.bid, 'bid', bid.price), describe(r.offer, 'offer', offer.price)].filter(Boolean).join(' '));
+      setResult([describe(r.bid, 'bid', bid.price, unit), describe(r.offer, 'offer', offer.price, unit)].filter(Boolean).join(' '));
       setBidPrice(''); setBidQty(''); setOfferPrice(''); setOfferQty('');
       onPlaced();
     } catch (err) {
@@ -73,12 +117,13 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
     }
   }
 
-  const held = Math.max(team?.myPosition ?? 0, 0);
+  const held = Math.max(c?.myPosition ?? 0, 0);
   const shortShares = offer.ok ? Math.max(0, offer.qty - held) : 0;
+  const what = team ? (isShares ? `the ${team.shortName}` : `the ${team.shortName} ${c?.label}`) : '';
 
   return (
     <section className={styles.card}>
-      <h2 className={styles.cardTitle}>Post a bid or offer</h2>
+      <h2 className={styles.cardTitle}>Post a bid or offer{!isShares && c ? `: ${c.label}` : ''}</h2>
       <p className={styles.formIntro}>
         Fill in a bid, an offer, or both to make a market. Leave a side blank to skip it.
       </p>
@@ -94,10 +139,11 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
             </select>
           </label>
         )}
-        {team && (
+        {team && c && (
           <p className={styles.hintTight}>
-            {team.name}: best bid {level(team.bestBid, team.bestBidQuantity)}, best offer{' '}
-            {level(team.bestAsk, team.bestAskQuantity)}. You hold: {positionLabel(team.myPosition)}.
+            {isShares ? team.name : `${team.shortName} ${c.label}`}: best bid {level(c.bestBid, c.bestBidQuantity, unit)}, best offer{' '}
+            {level(c.bestAsk, c.bestAskQuantity, unit)}. You hold: {positionLabel(c.myPosition)}.
+            {!isShares && c.fairValue !== null && <> Fair value {pts(c.fairValue)}.</>}
           </p>
         )}
 
@@ -107,19 +153,19 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
             <div className={styles.formRow2}>
               <label className={styles.field}>
                 <span>Price</span>
-                <input type="number" inputMode="numeric" min={1} max={maxValue} step={1}
+                <input type="number" inputMode="numeric" min={1} max={cap} step={1}
                   value={bidPrice} onChange={e => setBidPrice(e.target.value)} />
               </label>
               <label className={styles.field}>
-                <span>Shares</span>
+                <span>{isShares ? 'Shares' : 'Contracts'}</span>
                 <input type="number" inputMode="numeric" min={1} step={1}
                   value={bidQty} onChange={e => setBidQty(e.target.value)} />
               </label>
             </div>
-            {bid.ok && team && (
+            {bid.ok && team && c && (
               <p className={styles.sideNote}>
-                Costs {pts(bid.price * bid.qty)} points if it all trades. Pays back {pts(bid.qty * team.earned)} to{' '}
-                {pts(bid.qty * team.maxPossible)} depending on how far the {team.shortName} go.
+                Costs {pts(bid.price * bid.qty)} points if it all trades. Pays back {pts(bid.qty * c.low)} to{' '}
+                {pts(bid.qty * c.high)} depending on how far the {team.shortName} go.
               </p>
             )}
           </fieldset>
@@ -129,11 +175,11 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
             <div className={styles.formRow2}>
               <label className={styles.field}>
                 <span>Price</span>
-                <input type="number" inputMode="numeric" min={1} max={maxValue} step={1}
+                <input type="number" inputMode="numeric" min={1} max={cap} step={1}
                   value={offerPrice} onChange={e => setOfferPrice(e.target.value)} />
               </label>
               <label className={styles.field}>
-                <span>Shares</span>
+                <span>{isShares ? 'Shares' : 'Contracts'}</span>
                 <input type="number" inputMode="numeric" min={1} step={1}
                   value={offerQty} onChange={e => setOfferQty(e.target.value)} />
               </label>
@@ -142,19 +188,19 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
               <p className={styles.sideNote}>
                 Brings in {pts(offer.price * offer.qty)} points if it all trades.
                 {shortShares > 0
-                  ? ` ${pts(shortShares)} of these shares would be a short sale: until the ${team.shortName} pay out, ${pts(shortShares * maxValue)} points are held back to cover the most they could cost, so your available points drop by ${pts(shortShares * (maxValue - offer.price))}.`
-                  : ' These are shares you already hold.'}
+                  ? ` ${pts(shortShares)} of these ${units} would be a short sale: until ${what} pay out, ${pts(shortShares * cap)} points are held back to cover the most they could cost, so your available points drop by ${pts(shortShares * (cap - offer.price))}.`
+                  : ` These are ${units} you already hold.`}
               </p>
             )}
           </fieldset>
         </div>
 
         {tried && !team && <p className={styles.errorInline}>Choose a team.</p>}
-        {tried && bid.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(maxValue)} and a number of shares for your bid, or clear it.</p>}
-        {tried && offer.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(maxValue)} and a number of shares for your offer, or clear it.</p>}
+        {tried && bid.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(cap)} and a number of {units} for your bid, or clear it.</p>}
+        {tried && offer.partial && <p className={styles.errorInline}>Enter a price from 1 to {pts(cap)} and a number of {units} for your offer, or clear it.</p>}
         {crossed && <p className={styles.errorInline}>Your bid has to be lower than your offer.</p>}
         <p className={styles.hintTight}>
-          Available to trade: {pts(available)} points. Prices run from 1 to {pts(maxValue)}.
+          Available to trade: {pts(available)} points. Prices run from 1 to {pts(cap)}.
         </p>
 
         {error && <p className={styles.error} role="alert">{error}</p>}
@@ -169,9 +215,9 @@ export default function QuoteForm({ teams, fixedTeam = false, maxValue, availabl
 }
 
 /** "2,600 for 3 shares", or "none". */
-function level(price: number | null, qty: number | null): string {
+function level(price: number | null, qty: number | null, unit: string): string {
   if (price === null) return 'none';
-  return `${pts(price)} for ${pts(qty ?? 0)} ${qty === 1 ? 'share' : 'shares'}`;
+  return `${pts(price)} for ${pts(qty ?? 0)} ${qty === 1 ? unit : `${unit}s`}`;
 }
 
 /** Parse one side of the form. ok: complete and valid. partial: something entered but not usable. */
@@ -184,7 +230,7 @@ function side(price: string, qty: string, maxValue: number) {
 }
 
 /** e.g. "Bought 4 at 3,000. Your bid for the other 6 shares at 3,100 is in the book." */
-function describe(r: PlaceResult | null, which: 'bid' | 'offer', price: number): string {
+function describe(r: PlaceResult | null, which: 'bid' | 'offer', price: number, unit: string): string {
   if (!r) return '';
   const traded = r.fills.reduce((n, f) => n + f.quantity, 0);
   const parts: string[] = [];
@@ -193,7 +239,7 @@ function describe(r: PlaceResult | null, which: 'bid' | 'offer', price: number):
     parts.push(`${which === 'bid' ? 'Bought' : 'Sold'} ${pts(traded)} at ${prices}.`);
   }
   if (r.remaining > 0) {
-    const shares = `${pts(r.remaining)} ${r.remaining === 1 ? 'share' : 'shares'}`;
+    const shares = `${pts(r.remaining)} ${r.remaining === 1 ? unit : `${unit}s`}`;
     parts.push(`Your ${which} for ${traded > 0 ? `the other ${shares}` : shares} at ${pts(price)} is in the book.`);
   }
   return parts.join(' ');
