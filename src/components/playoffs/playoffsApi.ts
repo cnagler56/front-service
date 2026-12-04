@@ -332,6 +332,8 @@ export interface AdminView {
   rules: Rules;
   teams: TeamRow[];
   house: HouseView;
+  /** Player accounts (not counting the House) and the limit. */
+  players: { count: number; maxPlayers: number };
 }
 
 /** The House: the automatic market maker. points/estimatedValue are null until it has run. */
@@ -391,6 +393,8 @@ export interface SettingsUpdate {
   houseMinShares?: number;
   houseMaxShares?: number;
   houseMaxPosition?: number;
+  /** Most player accounts allowed; sign-up closes once reached. */
+  maxPlayers?: number;
 }
 
 /** An FBS team the commissioner can add to the CFP field. */
@@ -519,6 +523,7 @@ export interface DirectSendBody {
 
 export const playoffsApi = {
   me: () => call<Player>('/auth/me'),
+  signupStatus: () => call<{ open: boolean; message: string | null }>('/auth/signup-status'),
   login: (email: string, password: string) => call<Player>('/auth/login', post({ email, password })),
   register: (body: SignUpBody) => call<Player>('/auth/register', post(body)),
   logout: () => call<void>('/auth/logout', { method: 'POST' }),
