@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { playoffsApi } from './playoffsApi';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import styles from './playoffs.module.css';
 
@@ -15,6 +16,16 @@ export default function PlayoffsAuthCard() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  /** Set when the game is full and new accounts are closed. */
+  const [closed, setClosed] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    playoffsApi.signupStatus()
+      .then(s => { if (live) setClosed(s.open ? null : s.message); })
+      .catch(() => { /* let the form try; the server still checks */ });
+    return () => { live = false; };
+  }, []);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -62,6 +73,9 @@ export default function PlayoffsAuthCard() {
           </button>
         </div>
 
+        {isSignUp && closed ? (
+          <p className={styles.hintBox}>{closed} If you already have an account, sign in instead.</p>
+        ) : (
         <form className={styles.form} onSubmit={handleSubmit}>
           {isSignUp && (
             <label className={styles.field}>
@@ -96,6 +110,7 @@ export default function PlayoffsAuthCard() {
             {busy ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
           </button>
         </form>
+        )}
       </div>
     </div>
   );

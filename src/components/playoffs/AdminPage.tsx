@@ -26,6 +26,7 @@ export default function AdminPage() {
       <FeedbackInbox />
       <SyncCard rules={data.rules} onDone={() => void reload()} />
       <SettingsCard key={JSON.stringify(data.rules)} rules={data.rules} onSaved={() => void reload()} />
+      <PlayersCard key={JSON.stringify(data.players)} players={data.players} onDone={() => void reload()} />
       <HouseCard key={JSON.stringify(data.house)} house={data.house} onDone={() => void reload()} />
       {league === 'NFL'
         ? <FieldCard rules={data.rules} teams={data.teams.filter(t => t.league === 'NFL')} onDone={() => void reload()} />
@@ -378,6 +379,56 @@ function CfbFieldCard({ teams, onDone }: { teams: TeamRow[]; onDone: () => void 
           </button>
         </form>
       ))}
+    </section>
+  );
+}
+
+/** How many players there are, and the limit that closes sign-up (keeps hosting costs predictable). */
+function PlayersCard({ players, onDone }: { players: AdminView['players']; onDone: () => void }) {
+  const [max, setMax] = useState(String(players.maxPlayers));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  const full = players.count >= players.maxPlayers;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setMsg(''); setErr('');
+    try {
+      await playoffsApi.updateSettings({ maxPlayers: Number(max) });
+      setMsg('Player limit saved.');
+      onDone();
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : 'That didn’t work.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}>Players</h2>
+      <p className={styles.muted}>
+        Sign-up closes once there are this many players, so a rush of new people can&apos;t run up the hosting bill.
+        Existing players aren&apos;t affected, and you can always sign up yourself. Raise it whenever you&apos;re
+        comfortable with the cost.
+      </p>
+      <div className={styles.stats}>
+        <div className={styles.stat}><span className={styles.statLabel}>Players</span><span className={styles.statValue}>{pts(players.count)}</span></div>
+        <div className={styles.stat}><span className={styles.statLabel}>Limit</span><span className={styles.statValue}>{pts(players.maxPlayers)}</span></div>
+        <div className={styles.stat}><span className={styles.statLabel}>Sign-up</span><span className={styles.statValue}>{full ? 'Closed (full)' : 'Open'}</span></div>
+      </div>
+      <form className={styles.form} onSubmit={save}>
+        <div className={styles.formGrid}>
+          <label className={styles.field}><span>Maximum players</span>
+            <input type="number" min={1} value={max} onChange={e => setMax(e.target.value)} /></label>
+        </div>
+        {msg && <p className={styles.success}>{msg}</p>}
+        {err && <p className={styles.error}>{err}</p>}
+        <div className={styles.modalButtons}>
+          <button className={styles.btnPrimary} type="submit" disabled={busy || !max || Number(max) < 1}>Save player limit</button>
+        </div>
+      </form>
     </section>
   );
 }
