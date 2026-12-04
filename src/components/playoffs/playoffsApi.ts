@@ -12,6 +12,8 @@ export interface Player {
   email: string;
   /** Commissioner: can change settings, sync data and set results. */
   admin: boolean;
+  /** Hasn't closed the first-visit "how it works" popup yet. */
+  showWelcome: boolean;
 }
 
 export interface SignUpBody {
@@ -525,6 +527,7 @@ export const playoffsApi = {
   me: () => call<Player>('/auth/me'),
   signupStatus: () => call<{ open: boolean; message: string | null }>('/auth/signup-status'),
   login: (email: string, password: string) => call<Player>('/auth/login', post({ email, password })),
+  welcomeSeen: () => call<void>('/auth/welcome-seen', { method: 'POST' }),
   forgotPassword: (email: string) => call<void>('/auth/forgot-password', post({ email })),
   resetPassword: (token: string, password: string) => call<void>('/auth/reset-password', post({ token, password })),
   register: (body: SignUpBody) => call<Player>('/auth/register', post(body)),

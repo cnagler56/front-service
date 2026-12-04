@@ -8,6 +8,7 @@ import { LeagueProvider } from './LeagueContext';
 import PlayoffsHeader from './PlayoffsHeader';
 import PlayoffsAuthCard from './PlayoffsAuthCard';
 import { InvitePopup } from './GroupInvites';
+import WelcomePopup from './WelcomePopup';
 import styles from './playoffs.module.css';
 
 /**
@@ -44,6 +45,7 @@ function AuthGate({ children }: { children: ReactNode }) {
   if (OPEN_PAGES.includes(path)) return <>{children}</>;
   if (loading) return <p className={styles.muted}>Loading...</p>;
   if (!player) return <PlayoffsAuthCard />;
+  // The welcome comes first; group invitations wait until it's closed.
   // Keyed by player so signing in as someone else checks their invitations.
-  return <>{children}<InvitePopup key={player.id} /></>;
+  return <>{children}{player.showWelcome ? <WelcomePopup /> : <InvitePopup key={player.id} />}</>;
 }

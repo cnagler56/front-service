@@ -14,6 +14,8 @@ interface PlayoffsAuthValue {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (body: SignUpBody) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Close the first-visit welcome popup for good. */
+  dismissWelcome: () => void;
 }
 
 const PlayoffsAuthContext = createContext<PlayoffsAuthValue | null>(null);
@@ -42,8 +44,13 @@ export function PlayoffsAuthProvider({ children }: { children: ReactNode }) {
     setPlayer(null);
   }, []);
 
+  const dismissWelcome = useCallback(() => {
+    setPlayer(p => (p ? { ...p, showWelcome: false } : p));
+    playoffsApi.welcomeSeen().catch(() => { /* shows again next visit; harmless */ });
+  }, []);
+
   return (
-    <PlayoffsAuthContext.Provider value={{ player, loading, signIn, signUp, signOut }}>
+    <PlayoffsAuthContext.Provider value={{ player, loading, signIn, signUp, signOut, dismissWelcome }}>
       {children}
     </PlayoffsAuthContext.Provider>
   );
