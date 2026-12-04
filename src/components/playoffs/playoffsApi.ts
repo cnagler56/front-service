@@ -525,6 +525,8 @@ export const playoffsApi = {
   me: () => call<Player>('/auth/me'),
   signupStatus: () => call<{ open: boolean; message: string | null }>('/auth/signup-status'),
   login: (email: string, password: string) => call<Player>('/auth/login', post({ email, password })),
+  forgotPassword: (email: string) => call<void>('/auth/forgot-password', post({ email })),
+  resetPassword: (token: string, password: string) => call<void>('/auth/reset-password', post({ token, password })),
   register: (body: SignUpBody) => call<Player>('/auth/register', post(body)),
   logout: () => call<void>('/auth/logout', { method: 'POST' }),
 
