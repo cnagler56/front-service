@@ -5,7 +5,7 @@ import { playoffsApi } from './playoffsApi';
 import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import styles from './playoffs.module.css';
 
-type Mode = 'signin' | 'signup';
+type Mode = 'signin' | 'signup' | 'forgot';
 
 /** Sign-in / create-account form shown to anyone not signed in to the playoffs section. */
 export default function PlayoffsAuthCard() {
@@ -18,6 +18,8 @@ export default function PlayoffsAuthCard() {
   const [busy, setBusy] = useState(false);
   /** Set when the game is full and new accounts are closed. */
   const [closed, setClosed] = useState<string | null>(null);
+  /** Set after a reset link is requested. */
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -30,6 +32,7 @@ export default function PlayoffsAuthCard() {
   function switchMode(next: Mode) {
     setMode(next);
     setError('');
+    setSent(false);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -38,6 +41,7 @@ export default function PlayoffsAuthCard() {
     setBusy(true);
     try {
       if (mode === 'signin') await signIn(email, password);
+      else if (mode === 'forgot') { await playoffsApi.forgotPassword(email); setSent(true); }
       else await signUp({ email, displayName, password });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
@@ -47,6 +51,45 @@ export default function PlayoffsAuthCard() {
   }
 
   const isSignUp = mode === 'signup';
+  const isForgot = mode === 'forgot';
+
+  if (isForgot) {
+    return (
+      <div className={styles.authWrap}>
+        <div className={styles.card}>
+          <h1 className={styles.cardTitle}>Reset your password</h1>
+          {sent ? (
+            <p className={styles.hintBox} role="status">
+              If a Team Exchange account uses {email}, we&apos;ve emailed it a link to choose a new password.
+              The link works for 60 minutes. Check your spam folder if it doesn&apos;t arrive in a few minutes.
+            </p>
+          ) : (
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <p className={styles.muted}>
+                Enter the email you use for Team Exchange and we&apos;ll send you a link to choose a new password.
+              </p>
+              <label className={styles.field}>
+                <span>Email</span>
+                <input
+                  type="email" value={email} onChange={e => setEmail(e.target.value)}
+                  required autoComplete="email"
+                />
+              </label>
+              {error && <p className={styles.error} role="alert">{error}</p>}
+              <button className={styles.btnPrimary} type="submit" disabled={busy}>
+                {busy ? 'Please wait...' : 'Send reset link'}
+              </button>
+            </form>
+          )}
+          <div className={styles.authLinks}>
+            <button type="button" className={styles.textLink} onClick={() => switchMode('signin')}>
+              Back to sign in
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.authWrap}>
@@ -110,6 +153,13 @@ export default function PlayoffsAuthCard() {
             {busy ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
           </button>
         </form>
+        )}
+        {!isSignUp && (
+          <div className={styles.authLinks}>
+            <button type="button" className={styles.textLink} onClick={() => switchMode('forgot')}>
+              Forgot your password?
+            </button>
+          </div>
         )}
       </div>
     </div>

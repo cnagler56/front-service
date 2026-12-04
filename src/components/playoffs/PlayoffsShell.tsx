@@ -2,6 +2,7 @@
 
 import { ReactNode } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { PlayoffsAuthProvider, usePlayoffsAuth } from './PlayoffsAuthContext';
 import { LeagueProvider } from './LeagueContext';
 import PlayoffsHeader from './PlayoffsHeader';
@@ -11,7 +12,8 @@ import styles from './playoffs.module.css';
 
 /**
  * Wraps every page under /teamexchange. Pages only render for a signed-in player;
- * everyone else gets the sign-in / create-account card. New game pages added
+ * everyone else gets the sign-in / create-account card (except the OPEN_PAGES,
+ * like the password reset page). New game pages added
  * under app/(playoffs)/teamexchange/ are protected automatically.
  */
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
@@ -33,8 +35,13 @@ export default function PlayoffsShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Pages anyone can open without signing in. */
+const OPEN_PAGES = ['/teamexchange/reset-password'];
+
 function AuthGate({ children }: { children: ReactNode }) {
   const { player, loading } = usePlayoffsAuth();
+  const path = usePathname();
+  if (OPEN_PAGES.includes(path)) return <>{children}</>;
   if (loading) return <p className={styles.muted}>Loading...</p>;
   if (!player) return <PlayoffsAuthCard />;
   // Keyed by player so signing in as someone else checks their invitations.
