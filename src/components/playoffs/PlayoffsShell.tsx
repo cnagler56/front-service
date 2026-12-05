@@ -18,7 +18,7 @@ import styles from './playoffs.module.css';
  * under app/(playoffs)/teamexchange/ are protected automatically.
  */
 /** Pages that use the full width of the window instead of the usual column. */
-const WIDE_PAGES = ['/teamexchange/bracket'];
+const WIDE_PAGES = ['/teamexchange', '/teamexchange/bracket'];
 
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
   const wide = WIDE_PAGES.includes(usePathname());

@@ -6,6 +6,13 @@ export const LEVEL_LABELS: Record<League, string[]> = {
   CFB: ['Make playoff', 'Win First Round', 'Win Quarterfinal', 'Win Semifinal', 'Win Championship'],
 };
 
+/**
+ * One color per payout level (make the playoffs ... win it all): an ordinal
+ * orange ramp, light to dark, checked for even steps and contrast. Used
+ * wherever a share's value is split up by level.
+ */
+export const LEVEL_COLORS = ['#f5a06a', '#ee7c3c', '#d8601b', '#b04a10', '#83360a'];
+
 /** The rounds a team plays in, in order (it's in round i after reaching level i). */
 const ROUNDS: Record<League, string[]> = {
   NFL: ['Wild Card round', 'Divisional round', 'Conference final', 'Super Bowl'],
