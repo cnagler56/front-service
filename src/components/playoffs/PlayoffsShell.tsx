@@ -17,13 +17,17 @@ import styles from './playoffs.module.css';
  * like the password reset page). New game pages added
  * under app/(playoffs)/teamexchange/ are protected automatically.
  */
+/** Pages that use the full width of the window instead of the usual column. */
+const WIDE_PAGES = ['/teamexchange/bracket'];
+
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
+  const wide = WIDE_PAGES.includes(usePathname());
   return (
     <PlayoffsAuthProvider>
       <LeagueProvider>
         <div className={styles.shell}>
           <PlayoffsHeader />
-          <main className={styles.main}>
+          <main className={wide ? `${styles.main} ${styles.mainWide}` : styles.main}>
             <AuthGate>{children}</AuthGate>
           </main>
           <footer className={styles.footer}>

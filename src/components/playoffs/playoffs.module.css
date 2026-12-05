@@ -752,3 +752,144 @@
 .prefText { flex: 1 1 18rem; min-width: 0; }
 .prefChecks { display: flex; gap: 1.25rem; font-size: 0.88rem; white-space: nowrap; }
 .prefChecks label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+
+/* ── Bracket page ── */
+.mainWide { max-width: none; }
+.bracketCard {
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+}
+/* AFC rounds, the final, NFC rounds (mirrored). Scrolls sideways on small screens. */
+.bracket {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(120px, 1fr));
+  gap: 0.75rem;
+  min-width: 960px;
+}
+.bracketCol, .bracketFinal { display: flex; flex-direction: column; min-width: 0; }
+.bracketColTitle {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pf-muted);
+  text-align: center;
+  margin: 0 0 0.6rem;
+}
+.bracketGames {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.9rem;
+}
+.bracketFinal { justify-content: center; }
+.bracketFinal .bracketColTitle { color: var(--pf-navy); font-size: 0.8rem; }
+.bracketGame {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  background: var(--pf-bg);
+}
+.bracketChampion { text-align: center; font-weight: 800; color: var(--pf-navy); margin: 0.6rem 0 0; }
+
+.tile {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid rgba(19, 41, 75, 0.18);
+  background: #efefef;
+  color: var(--pf-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  min-height: 2.1rem;
+}
+.tile:hover, .tile:focus-visible { outline: 2px solid var(--pf-navy); outline-offset: 1px; }
+.tileOut { opacity: 0.45; }
+.tileChampion { outline: 2px solid var(--pf-red); outline-offset: 1px; }
+.tileSeed { font-size: 0.72rem; font-weight: 700; opacity: 0.8; }
+.tileName { font-weight: 800; letter-spacing: 0.02em; }
+.tileEv { font-variant-numeric: tabular-nums; font-size: 0.82rem; font-weight: 600; }
+.tileEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.1rem;
+  border: 1px dashed var(--pf-border);
+  border-radius: 5px;
+  color: var(--pf-muted);
+  font-size: 0.78rem;
+  background: var(--pf-card);
+}
+.outsideGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+
+.evLegend { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.evLegendLabel { font-size: 0.85rem; font-weight: 700; color: var(--pf-text); }
+.evLegendSteps { display: flex; gap: 2px; }
+.evLegendStep { display: grid; justify-items: start; gap: 2px; }
+.evLegendSwatch { display: block; width: 64px; height: 12px; border: 1px solid rgba(19, 41, 75, 0.18); }
+.evLegendStep:first-child .evLegendSwatch { border-radius: 4px 0 0 4px; }
+.evLegendStep:last-child .evLegendSwatch { border-radius: 0 4px 4px 0; }
+.evLegendText { font-size: 0.72rem; color: var(--pf-muted); font-variant-numeric: tabular-nums; }
+
+.levelLegend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.6rem 0 0.9rem; font-size: 0.82rem; color: var(--pf-text); }
+.levelLegendItem { display: inline-flex; align-items: center; gap: 0.35rem; }
+.levelSwatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.breakdownGroup { display: grid; gap: 2px; min-width: 0; }
+.breakdownRow {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr 4.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.22rem 0.3rem;
+  border-radius: 5px;
+  color: var(--pf-text);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+.breakdownRow:hover, .breakdownRow:focus-visible { background: var(--pf-bg); outline: none; }
+.breakdownName { font-weight: 800; white-space: nowrap; }
+.breakdownTrack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  align-items: stretch;
+  background: var(--pf-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.breakdownPart { display: block; min-width: 2px; }
+.breakdownPart:last-of-type { border-radius: 0 4px 4px 0; }
+.breakdownNote { font-size: 0.75rem; color: var(--pf-muted); align-self: center; padding-left: 0.3rem; }
+.breakdownEv { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+.tooltip {
+  position: fixed;
+  z-index: 60;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(12, 28, 53, 0.18);
+  padding: 0.6rem 0.7rem;
+  pointer-events: none;
+  font-size: 0.8rem;
+  color: var(--pf-text);
+}
+.tooltipTitle { font-weight: 800; margin: 0; }
+.tooltipSub { color: var(--pf-muted); margin: 0.1rem 0 0.4rem; }
+.tooltipTable { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tooltipTable th, .tooltipTable td { padding: 0.12rem 0.25rem; text-align: right; }
+.tooltipTable th { font-size: 0.7rem; color: var(--pf-muted); font-weight: 700; }
+.tooltipEv { margin: 0.4rem 0 0; font-weight: 700; }
