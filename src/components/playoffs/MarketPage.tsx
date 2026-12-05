@@ -9,6 +9,7 @@ import TakePopup, { TakeTarget } from './TakePopup';
 import { useLeague } from './LeagueContext';
 import { isClosed, LEAGUE_NAMES, oddsNote, pts } from './format';
 import Flash from './Flash';
+import PayoutGuide from './PayoutGuide';
 import styles from './playoffs.module.css';
 
 type Load = Omit<QuotePrefill, 'teamId'>;
@@ -24,6 +25,8 @@ type Take = (target: TakeTarget) => void;
  */
 /** Remembers that the player closed the "options are here" notice. */
 const OPTIONS_NOTE_KEY = 'teamexchange-options-note-seen';
+/** Remembers that the player hid the "How a share pays" panel. */
+const GUIDE_HIDDEN_KEY = 'teamexchange-payout-guide-hidden';
 
 export default function MarketPage() {
   const { data, error, reload } = usePlayoffsData(playoffsApi.market, 15_000);
@@ -36,6 +39,16 @@ export default function MarketPage() {
   function hideOptionsNote() {
     setShowOptionsNote(false);
     try { window.localStorage.setItem(OPTIONS_NOTE_KEY, '1'); } catch { /* not remembered, that's fine */ }
+  }
+  const [showGuide, setShowGuide] = useState(() => {
+    try { return typeof window === 'undefined' || window.localStorage.getItem(GUIDE_HIDDEN_KEY) !== '1'; } catch { return true; }
+  });
+  function toggleGuide(show: boolean) {
+    setShowGuide(show);
+    try {
+      if (show) window.localStorage.removeItem(GUIDE_HIDDEN_KEY);
+      else window.localStorage.setItem(GUIDE_HIDDEN_KEY, '1');
+    } catch { /* not remembered, that's fine */ }
   }
   const formRef = useRef<HTMLDivElement>(null);
   const { league } = useLeague();
@@ -88,10 +101,15 @@ export default function MarketPage() {
           </p>)}
 
       {teams.length > 0 && (
-        <div className={league === 'NFL' ? styles.boardGrid : styles.boardSingle}>
-          {boards.map(b => (
-            <ConferenceBoard key={b.name} name={b.name} teams={b.teams} onPick={pick} onTake={onTake} />
-          ))}
+        <div className={showGuide ? styles.marketLayout : undefined}>
+          <div className={league === 'NFL' ? styles.boardGrid : styles.boardSingle}>
+            {boards.map(b => (
+              <ConferenceBoard key={b.name} name={b.name} teams={b.teams} onPick={pick} onTake={onTake} />
+            ))}
+          </div>
+          {showGuide && (
+            <PayoutGuide rules={data.rules} teams={teams} league={league} onHide={() => toggleGuide(false)} />
+          )}
         </div>
       )}
 
@@ -101,6 +119,9 @@ export default function MarketPage() {
         its options. EV is a share&apos;s expected value.{' '}
         {oddsNote(data.odds.source, data.odds.updatedAt)}.{' '}
         <Link href="/teamexchange/rules#expected-value">How it&apos;s worked out</Link>
+        {!showGuide && teams.length > 0 && (
+          <>{' '}<button type="button" className={styles.textLink} onClick={() => toggleGuide(true)}>Show how a share pays</button></>
+        )}
       </p>
 
       {take && (

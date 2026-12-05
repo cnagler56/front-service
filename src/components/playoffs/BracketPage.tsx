@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { League, playoffsApi, Rules, TeamRow } from './playoffsApi';
 import { usePlayoffsData } from './usePlayoffsData';
 import { useLeague } from './LeagueContext';
-import { isClosed, LEVEL_LABELS, oddsNote, pct, pts, teamStatus } from './format';
+import { isClosed, LEVEL_COLORS, LEVEL_LABELS, oddsNote, pct, pts, teamStatus } from './format';
 import styles from './playoffs.module.css';
 
 /*
@@ -17,8 +17,6 @@ import styles from './playoffs.module.css';
 /** Sequential blue, light to dark: a team's EV. Light steps get dark text, dark steps white. */
 const EV_STEPS = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
 const FIRST_WHITE_TEXT = 4;
-/** Ordinal orange, one step per payout level (make the playoffs ... win it all). */
-const LEVEL_STEPS = ['#f5a06a', '#ee7c3c', '#d8601b', '#b04a10', '#83360a'];
 
 type Slot = { team: TeamRow | null; placeholder?: string };
 type Game = Slot[];
@@ -309,7 +307,7 @@ function ValueBreakdown({ teams, league, rules, onHover }: {
       <div className={styles.levelLegend}>
         {labels.map((l, i) => (
           <span key={l} className={styles.levelLegendItem}>
-            <span className={styles.levelSwatch} style={{ background: LEVEL_STEPS[i] }} />
+            <span className={styles.levelSwatch} style={{ background: LEVEL_COLORS[i] }} />
             {l} ({pts(pay[i])})
           </span>
         ))}
@@ -349,7 +347,7 @@ function ValueBreakdown({ teams, league, rules, onHover }: {
                             <span
                               key={i}
                               className={styles.breakdownPart}
-                              style={{ width: `${(v / rules.maxValue) * 100}%`, background: LEVEL_STEPS[i] }}
+                              style={{ width: `${(v / rules.maxValue) * 100}%`, background: LEVEL_COLORS[i] }}
                             />
                           ))
                         : <span className={styles.breakdownNote}>{teamStatus(t)}</span>}

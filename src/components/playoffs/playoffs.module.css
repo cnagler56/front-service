@@ -893,3 +893,51 @@
 .tooltipTable th, .tooltipTable td { padding: 0.12rem 0.25rem; text-align: right; }
 .tooltipTable th { font-size: 0.7rem; color: var(--pf-muted); font-weight: 700; }
 .tooltipEv { margin: 0.4rem 0 0; font-weight: 700; }
+
+/* ── Market: board plus the "How a share pays" panel ── */
+/* The panel sits beside the boards on wide screens and above them otherwise. */
+.marketLayout { display: grid; gap: 1rem; }
+.marketLayout > section { order: -1; max-width: 760px; }
+/* From 1500px there's room for both boards side by side plus the panel. */
+@media (min-width: 1500px) {
+  .marketLayout { grid-template-columns: minmax(0, 1fr) minmax(370px, 420px); align-items: start; }
+  .marketLayout > section { order: 0; position: sticky; top: 1rem; max-width: none; }
+}
+.guideCard {
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.guideHead { display: flex; justify-content: space-between; align-items: baseline; }
+.guideHead .boardTitle { margin: 0; }
+.guideIntro, .guideNote { margin: 0; font-size: 0.82rem; color: var(--pf-muted); line-height: 1.45; }
+.guideLegend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-size: 0.76rem; color: var(--pf-text); }
+.guideRows { display: grid; gap: 4px; }
+.guideRow {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 1.1fr) minmax(70px, 1fr) 3.6rem auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+.guideRowHead { font-size: 0.7rem; font-weight: 700; color: var(--pf-muted); }
+.guideLabel { color: var(--pf-text); }
+.guideTrack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  background: var(--pf-bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.guidePart { display: block; }
+.guidePart:last-child { border-radius: 0 4px 4px 0; }
+.guideNum { text-align: right; font-variant-numeric: tabular-nums; min-width: 3.4rem; }
+.guideTotal { font-weight: 800; }
+.guideTry { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.guideTry .field { font-size: 0.8rem; }
+.guideTry .field select, .guideTry .field input { padding: 0.4rem 0.5rem; }
