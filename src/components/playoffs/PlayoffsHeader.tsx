@@ -10,6 +10,7 @@ import styles from './playoffs.module.css';
 
 const NAV = [
   { href: '/teamexchange', label: 'Market' },
+  { href: '/teamexchange/bracket', label: 'Bracket' },
   { href: '/teamexchange/portfolio', label: 'Portfolio' },
   { href: '/teamexchange/leaderboard', label: 'Leaderboard' },
   { href: '/teamexchange/direct', label: 'Direct Offers' },
