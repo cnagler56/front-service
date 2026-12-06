@@ -22,7 +22,7 @@ const NAV = [
 
 /** Standalone header for the playoffs section, in place of the Just4Ag header and menu. */
 export default function PlayoffsHeader() {
-  const { player, signOut } = usePlayoffsAuth();
+  const { player, signOut, askToJoin, loading } = usePlayoffsAuth();
   const { league, setLeague } = useLeague();
   const path = usePathname();
   const unread = useUnreadCount(!!player);
@@ -43,20 +43,32 @@ export default function PlayoffsHeader() {
               <button type="button" className={styles.headerBtn} onClick={() => void signOut()}>
                 Sign out
               </button>
-              {/* One points balance across both; this only switches what's shown. */}
-              <div className={styles.leagueSwitch} role="group" aria-label="Which playoffs">
-                {(['NFL', 'CFB'] as League[]).map(l => (
-                  <button key={l} type="button" aria-pressed={league === l}
-                    className={league === l ? styles.leagueOn : styles.leagueOff} onClick={() => setLeague(l)}>
-                    {l === 'NFL' ? 'NFL' : 'College'}
-                  </button>
-                ))}
-              </div>
             </>
+          )}
+          {!player && !loading && (
+            <>
+              <button type="button" className={styles.headerBtn} onClick={() => askToJoin(undefined, 'signin')}>
+                Sign in
+              </button>
+              <button type="button" className={styles.headerBtnStrong} onClick={() => askToJoin()}>
+                Create account
+              </button>
+            </>
+          )}
+          {!loading && (
+            /* One points balance across both; this only switches what's shown. */
+            <div className={styles.leagueSwitch} role="group" aria-label="Which playoffs">
+              {(['NFL', 'CFB'] as League[]).map(l => (
+                <button key={l} type="button" aria-pressed={league === l}
+                  className={league === l ? styles.leagueOn : styles.leagueOff} onClick={() => setLeague(l)}>
+                  {l === 'NFL' ? 'NFL' : 'College'}
+                </button>
+              ))}
+            </div>
           )}
         </div>
       </div>
-      {player && (
+      {!loading && (
         <nav className={styles.nav}>
           <div className={styles.navInner}>
             {links.map(l => (

@@ -7,10 +7,18 @@ import styles from './playoffs.module.css';
 
 type Mode = 'signin' | 'signup' | 'forgot';
 
-/** Sign-in / create-account form shown to anyone not signed in to the playoffs section. */
-export default function PlayoffsAuthCard() {
+/**
+ * Sign-in / create-account form. Shown on pages that need an account, and as a
+ * popup (with onClose) when a guest tries to do something that needs one,
+ * such as posting a bid. reason says why, at the top.
+ */
+export default function PlayoffsAuthCard({ initialMode = 'signin', reason, onClose }: {
+  initialMode?: Mode;
+  reason?: string;
+  onClose?: () => void;
+} = {}) {
   const { signIn, signUp } = usePlayoffsAuth();
-  const [mode, setMode] = useState<Mode>('signin');
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -53,9 +61,26 @@ export default function PlayoffsAuthCard() {
   const isSignUp = mode === 'signup';
   const isForgot = mode === 'forgot';
 
+  /** The page version sits in the page; the popup version floats over it with a Close button. */
+  const frame = (content: React.ReactNode) => onClose ? (
+    <div className={styles.modalBackdrop} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={styles.authModal} role="dialog" aria-modal="true" aria-label="Sign in or create an account">
+        <div className={styles.authModalHead}>
+          {reason ? <p className={styles.authReason}>{reason}</p> : <span />}
+          <button type="button" className={styles.textLink} onClick={onClose}>Close</button>
+        </div>
+        {content}
+      </div>
+    </div>
+  ) : (
+    <div className={styles.authWrap}>
+      {reason && <p className={styles.hintBox}>{reason}</p>}
+      {content}
+    </div>
+  );
+
   if (isForgot) {
-    return (
-      <div className={styles.authWrap}>
+    return frame(
         <div className={styles.card}>
           <h1 className={styles.cardTitle}>Reset your password</h1>
           {sent ? (
@@ -87,12 +112,10 @@ export default function PlayoffsAuthCard() {
             </button>
           </div>
         </div>
-      </div>
     );
   }
 
-  return (
-    <div className={styles.authWrap}>
+  return frame(
       <div className={styles.card}>
         <h1 className={styles.cardTitle}>{isSignUp ? 'Create your player account' : 'Sign in to play'}</h1>
         <p className={styles.muted}>
@@ -162,6 +185,5 @@ export default function PlayoffsAuthCard() {
           </div>
         )}
       </div>
-    </div>
   );
 }
