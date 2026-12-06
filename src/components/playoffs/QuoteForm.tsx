@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { OptionQuote, PlaceResult, playoffsApi, TeamRow } from './playoffsApi';
 import { positionLabel, pts } from './format';
+import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import styles from './playoffs.module.css';
 
 /** Values to load into the form, e.g. after clicking a price on the board. */
@@ -68,6 +69,7 @@ interface Props {
  * more than you hold goes short. Both sides are placed together or not at all.
  */
 export default function QuoteForm({ teams, fixedTeam = false, contract, maxValue, available, prefill, onPlaced }: Props) {
+  const { player, askToJoin } = usePlayoffsAuth();
   const [teamId, setTeamId] = useState<number | ''>(prefill?.teamId ?? (fixedTeam ? teams[0]?.id ?? '' : ''));
   const [bidPrice, setBidPrice] = useState(prefill?.bidPrice ? String(prefill.bidPrice) : '');
   const [bidQty, setBidQty] = useState(prefill?.bidQuantity ? String(prefill.bidQuantity) : '');
@@ -96,6 +98,12 @@ export default function QuoteForm({ teams, fixedTeam = false, contract, maxValue
     e.preventDefault();
     setTried(true);
     if (!team || !valid) return;
+    // Guests can fill in the form to see how it works; posting it needs an account.
+    if (!player) {
+      askToJoin(`Create a free account to post your ${bid.ok && offer.ok ? 'bid and offer' : bid.ok ? 'bid' : 'offer'}. `
+        + `You start with ${pts(available)} points, and no money is involved.`);
+      return;
+    }
     setTried(false);
     setError('');
     setResult('');

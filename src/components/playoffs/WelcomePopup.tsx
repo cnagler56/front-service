@@ -14,7 +14,7 @@ import styles from './playoffs.module.css';
  * on any device. The Rules page has the full version.
  */
 export default function WelcomePopup() {
-  const { dismissWelcome } = usePlayoffsAuth();
+  const { dismissWelcome, player } = usePlayoffsAuth();
   const { data: r } = usePlayoffsData(playoffsApi.rules, 0);
   const [page, setPage] = useState(0);
 
@@ -95,7 +95,7 @@ export default function WelcomePopup() {
           <div className={styles.modalButtons}>
             {page > 0 && <button type="button" className={styles.btnSmall} onClick={() => setPage(page - 1)}>Back</button>}
             {last ? (
-              <button type="button" className={styles.btnPrimary} onClick={dismissWelcome}>Start trading</button>
+              <button type="button" className={styles.btnPrimary} onClick={dismissWelcome}>{player ? 'Start trading' : 'Look around'}</button>
             ) : (
               <button type="button" className={styles.btnPrimary} onClick={() => setPage(page + 1)}>Next</button>
             )}

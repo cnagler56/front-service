@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { playoffsApi, Side, TeamRow } from './playoffsApi';
 import { pts } from './format';
+import { usePlayoffsAuth } from './PlayoffsAuthContext';
 import styles from './playoffs.module.css';
 
 export interface TakeTarget {
@@ -28,6 +29,7 @@ interface Props {
  * price (e.g. someone got there first) is cancelled, never left in the book.
  */
 export default function TakePopup({ target, maxValue, available, onClose, onDone }: Props) {
+  const { player, askToJoin } = usePlayoffsAuth();
   const { team, side, price, max } = target;
   const [qty, setQty] = useState(String(max));
   const [busy, setBusy] = useState(false);
@@ -51,6 +53,11 @@ export default function TakePopup({ target, maxValue, available, onClose, onDone
   async function execute(e: React.FormEvent) {
     e.preventDefault();
     if (!valid) return;
+    if (!player) {
+      askToJoin(`Create a free account to ${side === 'BUY' ? 'buy' : 'sell'} shares. `
+        + `You start with ${pts(available)} points, and no money is involved.`);
+      return;
+    }
     setBusy(true);
     setError('');
     try {
