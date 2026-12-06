@@ -20,7 +20,7 @@ const FIRST_WHITE_TEXT = 4;
 
 type Slot = { team: TeamRow | null; placeholder?: string };
 type Game = Slot[];
-type Column = { title: string; games: Game[] };
+type Column = { title: string; games: Game[]; note?: string };
 type Hover = { team: TeamRow; x: number; y: number } | null;
 
 function chances(t: TeamRow): (number | null)[] {
@@ -47,28 +47,48 @@ function fill(teams: TeamRow[], n: number, placeholder?: string): Slot[] {
   return Array.from({ length: n }, (_, i) => slot(teams[i], placeholder));
 }
 
+/** The Wild Card games in bracket order, top to bottom: the 1 seed's bye, then 4-5, 3-6, 2-7. */
+const NFL_WILD_CARD: [number, number][] = [[4, 5], [3, 6], [2, 7]];
+
+/**
+ * Where each Wild Card winner plays in the Divisional round. The NFL reseeds:
+ * the 1 seed plays the lowest seed left (the highest seed number), and the
+ * other two winners play each other. So the 2 and 3 seeds can never meet the
+ * 1 seed before the conference final. A winner goes in the 1 seed's game once
+ * it's certain to be the lowest seed left, in the other game once it's certain
+ * not to be, and stays undecided while that depends on games not played yet.
+ */
+function divisionalPlacement(results: (number | null)[]): { vsTop: number | null; other: number[]; pending: number[] } {
+  // For each game: the seeds that could still come out of it.
+  const possible = NFL_WILD_CARD.map(([a, b], i) => (results[i] !== null ? [results[i] as number] : [a, b]));
+  let vsTop: number | null = null;
+  const other: number[] = [];
+  const pending: number[] = [];
+  results.forEach((w, i) => {
+    if (w === null) return;
+    const rest = possible.filter((_, j) => j !== i);
+    if (rest.every(p => Math.max(...p) < w)) vsTop = w;
+    else if (rest.some(p => Math.min(...p) > w)) other.push(w);
+    else pending.push(w);
+  });
+  return { vsTop, other: other.sort((a, b) => a - b), pending: pending.sort((a, b) => a - b) };
+}
+
 /**
  * One NFL conference: Wild Card (the 1 seed has a bye), Divisional (the 1 seed
  * plays the lowest seed left), Conference final.
  */
 function nflSide(teams: TeamRow[]): Column[] {
   const seed = (n: number) => teams.find(t => t.seed === n);
-  const wcGames = [[2, 7], [3, 6], [4, 5]].map(([a, b]) => [seed(a), seed(b)]);
-  const wcWinners = wcGames.map(g => winner(g, t => t.wonWildCard)).filter((t): t is TeamRow => !!t);
+  const wcGames = NFL_WILD_CARD.map(([a, b]) => [seed(a), seed(b)]);
+  const results = wcGames.map(g => winner(g, t => t.wonWildCard)?.seed ?? null);
   const top = seed(1);
-
-  let div: Game[];
-  if (wcWinners.length === 3 && top) {
-    const left = [top, ...wcWinners].sort(bySeed);
-    div = [[slot(left[0]), slot(left[3])], [slot(left[1]), slot(left[2])]];
-  } else {
-    // Until all three Wild Card games are done, the matchups aren't known: winners so far wait in the second game.
-    const known = [...wcWinners].sort(bySeed);
-    div = [
-      [slot(top), slot(undefined, 'Lowest seed left')],
-      [slot(known[0]), slot(known[1])],
-    ];
-  }
+  const place = divisionalPlacement(results);
+  const div: Game[] = [
+    [slot(top), slot(place.vsTop === null ? undefined : seed(place.vsTop), 'Lowest seed left')],
+    fill(place.other.map(seed).filter((t): t is TeamRow => !!t), 2),
+  ];
+  const pending = place.pending.map(seed).filter((t): t is TeamRow => !!t);
 
   const confTeams = teams.filter(t => t.wonDivisional).sort(bySeed);
   return [
@@ -76,7 +96,13 @@ function nflSide(teams: TeamRow[]): Column[] {
       title: 'Wild Card',
       games: [[slot(top, 'Bye')], ...wcGames.map(g => g.map(t => slot(t)))],
     },
-    { title: 'Divisional', games: div },
+    {
+      title: 'Divisional',
+      games: div,
+      note: pending.length > 0
+        ? `Also through: ${pending.map(t => t.abbreviation).join(', ')}. Who they play depends on the games left.`
+        : undefined,
+    },
     { title: 'Conference', games: [fill(confTeams, 2)] },
   ];
 }
@@ -131,20 +157,18 @@ export default function BracketPage() {
     );
   }
 
-  let left: Column[], right: Column[], finalTitle: string, finalists: TeamRow[], sides: [string, string];
+  let left: Column[], right: Column[], finalTitle: string, sides: [string, string];
   if (league === 'NFL') {
     const afc = teams.filter(t => t.conference === 'AFC');
     const nfc = teams.filter(t => t.conference === 'NFC');
     left = nflSide(afc);
     right = nflSide(nfc);
-    finalTitle = 'Super Bowl';
-    finalists = [afc, nfc].map(c => c.find(t => t.wonConference)).filter((t): t is TeamRow => !!t);
+    finalTitle = 'Super Bowl winner';
     sides = ['AFC', 'NFC'];
   } else {
     left = cfbSide(teams, 'left');
     right = cfbSide(teams, 'right');
-    finalTitle = 'Championship';
-    finalists = teams.filter(t => t.wonConference).sort(bySeed);
+    finalTitle = 'National champion';
     sides = ['', ''];
   }
   const champion = teams.find(t => t.wonSuperBowl);
@@ -179,10 +203,10 @@ export default function BracketPage() {
           ))}
           <div className={styles.bracketFinal}>
             <h3 className={styles.bracketColTitle}>{finalTitle}</h3>
+            {/* Just the winner: the two teams in the final are the conference (or semifinal) winners beside it. */}
             <div className={styles.bracketGame}>
-              {fill(finalists, 2).map((s, i) => tile(s, `f${i}`))}
+              {tile(slot(champion), 'champion')}
             </div>
-            {champion && <p className={styles.bracketChampion}>Champion: {champion.shortName}</p>}
           </div>
           {[...right].reverse().map((c, i) => (
             <BracketColumn key={`r${i}`} column={c} side={sides[1]} render={tile} />
@@ -226,6 +250,7 @@ function BracketColumn({ column, side, render }: {
           </div>
         ))}
       </div>
+      {column.note && <p className={styles.bracketNote}>{column.note}</p>}
     </div>
   );
 }
