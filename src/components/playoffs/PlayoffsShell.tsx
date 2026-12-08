@@ -20,7 +20,7 @@ import styles from './playoffs.module.css';
  * protected automatically.
  */
 /** Pages that use the full width of the window instead of the usual column. */
-const WIDE_PAGES = ['/teamexchange', '/teamexchange/bracket'];
+const WIDE_PAGES = ['/teamexchange', '/teamexchange/bracket', '/teamexchange/portfolio'];
 
 export default function PlayoffsShell({ children }: { children: ReactNode }) {
   const wide = WIDE_PAGES.includes(usePathname());
@@ -83,7 +83,7 @@ function AuthGate({ children }: { children: ReactNode }) {
   return (
     <>
       <Fragment key={player.id}>{children}</Fragment>
-      {player.showWelcome ? <WelcomePopup /> : <InvitePopup key={player.id} />}
+      {player.showWelcome ? <WelcomePopup /> : <InvitePopup key={`invites-${player.id}`} />}
     </>
   );
 }

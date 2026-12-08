@@ -203,6 +203,8 @@ export interface PositionView {
   fairValue: number | null;
   low: number;
   high: number;
+  /** Per unit: the average price paid (long) or received (short) for what's held now. Null if unknown. */
+  avgPrice: number | null;
 }
 
 export interface SettlementView {
@@ -220,6 +222,13 @@ export interface PortfolioView {
   positions: PositionView[];
   openOrders: OrderView[];
   settlements: SettlementView[];
+}
+
+/** A player's portfolio, for the commissioner. */
+export interface PlayerPortfolio {
+  playerId: number;
+  displayName: string;
+  portfolio: PortfolioView;
 }
 
 export interface LeaderRow {
@@ -585,6 +594,7 @@ export const playoffsApi = {
   updateSettings: (u: SettingsUpdate) => call<AdminView>('/admin/settings', put(u)),
   sync: () => call<{ message: string }>('/admin/sync', { method: 'POST' }),
   playerOrders: () => call<AdminOrders>('/admin/orders'),
+  playerPortfolio: (playerId: number) => call<PlayerPortfolio>(`/admin/players/${playerId}/portfolio`),
   /** The House trades against one order at its price; quantity left out means all that's left. */
   houseFill: (orderId: number, quantity?: number) =>
     call<{ message: string; orders: AdminOrders }>(`/admin/orders/${orderId}/fill`, post({ quantity })),
