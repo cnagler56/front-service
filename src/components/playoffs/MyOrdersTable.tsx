@@ -9,11 +9,13 @@ import styles from './playoffs.module.css';
 interface Props {
   orders: OrderView[];
   showTeam?: boolean;
+  /** No Cancel buttons, e.g. the commissioner looking at someone else's orders. */
+  readOnly?: boolean;
   onChanged: () => void;
 }
 
 /** The player's open orders, each with a Cancel button. */
-export default function MyOrdersTable({ orders, showTeam = false, onChanged }: Props) {
+export default function MyOrdersTable({ orders, showTeam = false, readOnly = false, onChanged }: Props) {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState('');
 
@@ -46,7 +48,7 @@ export default function MyOrdersTable({ orders, showTeam = false, onChanged }: P
               <th>Left</th>
               <th>Of</th>
               <th>Placed</th>
-              <th />
+              {!readOnly && <th />}
             </tr>
           </thead>
           <tbody>
@@ -63,11 +65,13 @@ export default function MyOrdersTable({ orders, showTeam = false, onChanged }: P
                 <td>{pts(o.remaining)}</td>
                 <td>{pts(o.quantity)}</td>
                 <td>{shortTime(o.createdAt)}</td>
-                <td>
-                  <button type="button" className={styles.btnSmall} disabled={busyId === o.id} onClick={() => void cancel(o.id)}>
-                    {busyId === o.id ? 'Cancelling...' : 'Cancel'}
-                  </button>
-                </td>
+                {!readOnly && (
+                  <td>
+                    <button type="button" className={styles.btnSmall} disabled={busyId === o.id} onClick={() => void cancel(o.id)}>
+                      {busyId === o.id ? 'Cancelling...' : 'Cancel'}
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
