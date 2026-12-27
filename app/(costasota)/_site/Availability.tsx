@@ -112,12 +112,14 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
             const inStay = day === arrive || (!!leave && day > arrive && day <= leave);
             const label = day === arrive ? "Arrive" : day === leave ? "Leave" : taken ? "Booked" : "";
             const notes = notesOn(day);
+            const guest = owner?.marked.find((b) => b.start <= day && b.end > day)?.note;
             const look = [inStay ? "is-stay" : taken && "is-booked", chosen && "is-chosen", day.slice(0, 7) !== month.slice(0, 7) && "is-other", day === today && "is-today", day === noteDay && "is-noted"].filter(Boolean).join(" ");
             return (
               <button key={day} type="button" className={look || undefined} aria-pressed={day === arrive || day === leave}
                 disabled={!canArrive(day) && !canLeave(day) && !(owner && taken) && !notes.length} onClick={() => pick(day)}
-                aria-label={named(day, { weekday: "long", month: "long", day: "numeric" }) + (label && `, ${label.toLowerCase()}`) + (notes.length ? `, ${notes.length === 1 ? "1 note" : `${notes.length} notes`}` : "")}>
+                aria-label={named(day, { weekday: "long", month: "long", day: "numeric" }) + (label && `, ${label.toLowerCase()}`) + (guest ? `, ${guest}` : "") + (notes.length ? `, ${notes.length === 1 ? "1 note" : `${notes.length} notes`}` : "")}>
                 <span>{Number(day.slice(8))}</span>{label && <b>{label}</b>}
+                {guest && <em>{guest}</em>}
                 {notes.length > 0 && <em>{notes.length === 1 ? notes[0].text : `${notes.length} notes`}</em>}
               </button>
             );

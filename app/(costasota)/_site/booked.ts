@@ -1,8 +1,8 @@
 /** A stay, as ISO dates. `end` is the morning they leave, so that night is free. */
 export type Stay = { start: string; end: string };
 
-/** A stay an owner marked. The note is only ever sent to signed-in owners. */
-export type Booking = Stay & { id: string; note: string };
+/** A stay an owner marked. The note is only ever sent to signed-in owners. `request` is the guest request it came from. */
+export type Booking = Stay & { id: string; note: string; request?: string };
 
 const DAY = 86_400_000;
 export const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);

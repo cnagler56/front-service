@@ -2,31 +2,39 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { bookRequest } from "./ownerActions";
 import type { Alerts } from "./owners";
 import { changeAlerts, removeRequest } from "./requestActions";
 
 const offline = () => ({ error: "That didn\u2019t work. Check your connection and try again." });
 
-export function RemoveRequest({ id, name }: { id: string; name: string }) {
+/** `booked` is whether this request is already on the calendar. */
+export function RequestButtons({ id, name, booked }: { id: string; name: string; booked: boolean }) {
   const router = useRouter();
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const remove = async () => {
+  const run = async (action: (id: string) => Promise<object>) => {
     setBusy(true);
-    const result = await removeRequest(id).catch(offline);
+    setError("");
+    const result: object = await action(id).catch(offline);
     setBusy(false);
-    if ("error" in result) setError(result.error);
+    if ("error" in result) setError(String(result.error));
     else router.refresh();
   };
   return (
     <div className="edit edit-buttons">
       {sure ? (
         <>
-          <button type="button" disabled={busy} onClick={remove}>{busy ? "Removing" : "Yes, remove it"}</button>
+          <button type="button" disabled={busy} onClick={() => run(removeRequest)}>{busy ? "Removing" : "Yes, remove it"}</button>
           <button type="button" disabled={busy} onClick={() => setSure(false)}>Keep it</button>
         </>
-      ) : <button type="button" aria-label={`Remove the request from ${name}`} onClick={() => setSure(true)}>Remove</button>}
+      ) : (
+        <>
+          {!booked && <button className="is-main" type="button" disabled={busy} aria-label={`Mark as booked for ${name}`} onClick={() => run(bookRequest)}>{busy ? "Saving" : "Mark as booked"}</button>}
+          <button type="button" disabled={busy} aria-label={`Remove the request from ${name}`} onClick={() => setSure(true)}>Remove request</button>
+        </>
+      )}
       {error && <p role="alert" className="edit-error">{error}</p>}
     </div>
   );

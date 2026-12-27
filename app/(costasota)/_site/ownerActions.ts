@@ -8,6 +8,7 @@ import { check, PARTS, START, type Content, type Part } from "./content";
 import { changeNotes, readNotes } from "./notes";
 import { HOSTS, type Note } from "./owners";
 import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
+import { readRequests } from "./requests";
 import { isOwner, whoIsIn } from "./session";
 import { changeContent } from "./siteContent";
 import { canSave } from "./storage";
@@ -40,14 +41,28 @@ async function save(change: (now: Booking[]) => Booking[]): Promise<Saved> {
   }
 }
 
-export async function markBooked(start: string, end: string, note: string): Promise<Saved> {
-  if (!(await isOwner())) return { error: SIGNED_OUT };
+async function book({ start, end, note, request }: Omit<Booking, "id">): Promise<Saved> {
   if (!isDate(start) || !isDate(end) || end <= start || nightsBetween(start, end) > 366) return { error: "Those dates don\u2019t work. Pick them again." };
   const feeds = await readFeeds().catch(() => null);
   return save((now) => {
     if (overlaps([...now, ...(feeds ?? [])], start, end)) throw new Refused("Some of those nights are already booked.");
-    return [...now, { id: randomUUID(), start, end, note: String(note).trim().slice(0, 200) }].sort((a, b) => a.start.localeCompare(b.start));
+    return [...now, { id: randomUUID(), start, end, note: String(note).trim().slice(0, 200), ...(request && { request }) }].sort((a, b) => a.start.localeCompare(b.start));
   });
+}
+
+export async function markBooked(start: string, end: string, note: string): Promise<Saved> {
+  if (!(await isOwner())) return { error: SIGNED_OUT };
+  return book({ start, end, note });
+}
+
+/** Puts a guest's request on the calendar under their name. */
+export async function bookRequest(id: string): Promise<Saved> {
+  if (!(await isOwner())) return { error: SIGNED_OUT };
+  const requests = await readRequests().catch(() => null);
+  if (!requests) return { error: "That didn\u2019t save. Try again in a minute." };
+  const asked = requests.find((r) => r.id === id);
+  if (!asked) return { error: "Someone already removed this request." };
+  return book({ start: asked.arrive, end: asked.leave, note: asked.name, request: id });
 }
 
 export async function removeBooking(id: string): Promise<Saved> {
