@@ -14,6 +14,7 @@ export default function ThingsToDoPage() {
       <SiteHeader tone="lamp" />
       <main className="todo">
         <h1 className="todo-title">If you ever leave the pool</h1>
+        <a className="todo-jump" href="#nearby">Skip to beaches, boats and day trips</a>
         <Diamante />
         <Nearby />
       </main>

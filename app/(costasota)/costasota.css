@@ -300,11 +300,14 @@ body:has(.viewer[open]) { overflow: hidden; }
 
 /* Things to do: the featured park, then everything else by distance */
 .todo-title { padding: 0.25rem var(--edge) 1.25rem; background: var(--lamp); }
+/* Only where the list is stacked under the park; side by side it needs no link. */
+.todo { background: var(--lamp); }
+.todo-jump { display: inline-block; margin: -0.75rem 0 0.5rem; padding: 0.5rem var(--edge); font-weight: 600; }
 .diamante { background: var(--ink); color: #fff; }
 .diamante-view { position: relative; background: var(--sun); color: var(--ink); }
 .diamante-view h2 { position: absolute; top: clamp(1.25rem, 4svh, 3rem); right: var(--edge); max-width: 11ch; font-size: clamp(2.25rem, min(7vw, 12svh), 6.5rem); line-height: 0.92; text-align: right; }
 /* Fills what the menu and title leave of the first screen, so the whole scene shows without scrolling */
-.diamante-view svg { width: 100%; height: clamp(17rem, 100svh - 11.5rem, 56vw); }
+.diamante-view svg { width: 100%; height: clamp(17rem, 100svh - 14rem, 56vw); }
 .dv-sea { fill: var(--court); }
 .dv-far { fill: var(--hill); }
 .dv-near { fill: var(--ink); }
@@ -339,7 +342,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 
 /* Side by side on wide screens, so neither the park nor the list sits below the fold. Stacked below that, park first. */
 @media (min-width: 1000px) {
-  .todo { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); background: var(--lamp); }
+  .todo { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+  .todo-jump { display: none; }
   .diamante { grid-area: 1 / 2 / 3 / 3; }
   .todo .nearby { padding-top: 0; }
   .nearby-group { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.9rem 0 1.1rem; }
@@ -432,7 +436,7 @@ body:has(.viewer[open]) { overflow: hidden; }
   .scene-foot .button { text-align: center; }
   .scene-top, .site-top { flex-direction: column; align-items: flex-start; }
   .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
-  .diamante-view svg { height: clamp(17rem, 100svh - 13rem, 24rem); }
+  .diamante-view svg { height: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
   .beds-head, .place-text, .reviews-list { grid-template-columns: minmax(0, 1fr); }
