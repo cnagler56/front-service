@@ -9,7 +9,7 @@ const CLUB_SITE = "https://www.theclubatcocobay.com/";
 function withClubLink(text: string) {
   const club = text.match(/(?:estate[\u2019']s )?\bclub\b/i);
   if (!club) return text;
-  return <>{text.slice(0, club.index)}<a href={CLUB_SITE}>{club[0]}</a>{text.slice(club.index! + club[0].length)}</>;
+  return <>{text.slice(0, club.index)}<a href={CLUB_SITE} target="_blank" rel="noopener">{club[0]}</a>{text.slice(club.index! + club[0].length)}</>;
 }
 
 export default function CostaSotaHome({ day, night, bay, intro, bayTitle, bayText, driveTitle, driveText }: Content["home"]) {
