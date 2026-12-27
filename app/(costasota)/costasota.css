@@ -510,6 +510,13 @@ body:has(.viewer[open]) { overflow: hidden; }
 .edit .edit-one > .edit-hint { grid-column: 1 / -1; margin: -0.4rem 0 0.75rem; }
 .edit-one img { width: 100%; aspect-ratio: 2 / 1; border-radius: 6px; object-fit: cover; }
 .edit-one button { margin-top: 0.75rem; }
+.logins { display: grid; grid-template-columns: repeat(2, minmax(0, 26rem)); gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 1.25rem; align-items: start; }
+.logins h2 { margin-bottom: 0.4rem; font-size: 1.25rem; }
+.logins .edit { margin-top: 1.25rem; }
+.logins-others { padding: 0; list-style: none; }
+.logins-others li { display: grid; gap: 0.6rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 8px; }
+.logins-others h3 { font-size: 1.0625rem; }
+.logins-others output { font-size: 1.25rem; font-weight: 700; user-select: all; }
 .edit-error { color: #a3271c; font-weight: 600; }
 .edit-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--line); background: #fff; }
 .stat-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 2rem; margin: 0.5rem 0 1.5rem; color: var(--soft); }
@@ -562,7 +569,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
 @media (max-width: 900px) {
-  .edit-cols, .edit .edit-one { grid-template-columns: minmax(0, 1fr); }
+  .edit-cols, .logins, .edit .edit-one { grid-template-columns: minmax(0, 1fr); }
   .edit-parts { position: static; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   .avail { grid-template: "side" "month" "stay" / minmax(0, 1fr); height: auto; min-height: 0; gap: 1rem; }
   .avail-days { grid-template-rows: none; grid-auto-rows: minmax(4.25rem, 1fr); }

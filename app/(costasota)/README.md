@@ -22,9 +22,9 @@ It's all in two places, and nothing in them uses Just4Ag code:
 
 | Name | What it does |
 | --- | --- |
-| `COSTASOTA_ADMIN_PASSWORD` | The owners' password for `/costasota/login`. Logging in adds Admin to the menu. At least 12 characters. Changing it logs everyone out. |
+| `COSTASOTA_ADMIN_PASSWORD` | The first password for `cnagel`, at least 12 characters. `cnagel` gives the other owners theirs on the Logins tab in Admin, and everyone can change their own there. If `cnagel` forgets a changed password, put a new one here and redeploy: it takes over again. Changing it logs everyone out, but the others keep their passwords. Usernames are in `_site/logins.ts`. |
 | `COSTASOTA_VERCEL_TOKEN` | Vercel access token, for the visit numbers on the admin page. |
 | `COSTASOTA_VERCEL_TEAM` | The team's ID, only if the Vercel project belongs to a team. |
 | `COSTASOTA_VERCEL_PROJECT` | The project's ID. Only needed when running it on your own computer. |
-| `BLOB_STORE_ID` | Vercel adds this itself when a private Blob store is connected. It holds everything owners change: booked days, text and photos. |
+| `BLOB_STORE_ID` | Vercel adds this itself when a private Blob store is connected. It holds everything owners change: booked days, text, photos and (scrambled) passwords. |
 | `COSTASOTA_CALENDARS` | Private calendar links from Airbnb, Vrbo or Google, separated by spaces. Marks booked nights on the Availability page. |
