@@ -6,7 +6,6 @@ import { addDays, nightsBetween, overlaps, type Booking, type Stay } from "./boo
 import DayNotes from "./DayNotes";
 import OwnerPanel from "./OwnerPanel";
 import { ownerView, type OwnerView } from "./ownerActions";
-import { HOSTS } from "./owners";
 import { CONTACT } from "./pages";
 import { useOwnerRole } from "./role";
 import { useTrip } from "./trip";
@@ -54,7 +53,6 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
   const canLeave = (day: string) => choosingLeave && day > arrive && !overlaps(stays, arrive, day);
   const canArrive = (day: string) => day >= today && !overlaps(stays, day, addDays(day, 1));
   const nights = arrive && leave > arrive ? nightsBetween(arrive, leave) : 0;
-  const canNote = !!owner && owner.ready && HOSTS.includes(owner.me);
   const notesOn = (day: string) => owner?.notes.filter((n) => n.day === day) ?? [];
   const clear = () => { setSelected(null); setNoteDay(""); change({ arrive: "", leave: "" }); };
   const pick = (day: string) => {
@@ -85,9 +83,9 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
 
       <div className="avail-stay">
         {owner ? <>
-          <OwnerPanel key={`${arrive}${leave}${selected === "feed" ? "feed" : selected?.id}`} ready={owner.ready} notes={canNote} arrive={arrive} leave={leave}
+          <OwnerPanel key={`${arrive}${leave}${selected === "feed" ? "feed" : selected?.id}`} ready={owner.ready} arrive={arrive} leave={leave}
             selected={selected} say={short} onClear={clear} onSaved={(marked) => { setOwner({ ...owner, marked }); clear(); }} />
-          {canNote && noteDay && <DayNotes key={noteDay} day={noteDay} said={short(noteDay)} notes={notesOn(noteDay)} me={owner.me} onSaved={(notes) => {
+          {owner.ready && noteDay && <DayNotes key={noteDay} day={noteDay} said={short(noteDay)} notes={notesOn(noteDay)} me={owner.me} onSaved={(notes) => {
             setOwner({ ...owner, notes });
             if (choosingLeave) change({ arrive: "" }); // they were writing a note, not starting a booking
           }} />}

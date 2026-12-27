@@ -6,7 +6,7 @@ import { isDate, nightsBetween, overlaps, type Booking, type Stay } from "./book
 import { changeMarked, readFeeds, readMarked } from "./bookings";
 import { check, PARTS, START, type Content, type Part } from "./content";
 import { changeNotes, readNotes } from "./notes";
-import { HOSTS, type Note } from "./owners";
+import type { Note } from "./owners";
 import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
 import { readRequests } from "./requests";
 import { isOwner, whoIsIn } from "./session";
@@ -73,7 +73,6 @@ export async function removeBooking(id: string): Promise<Saved> {
 async function saveNotes(change: (now: Note[], me: string) => Note[]): Promise<{ notes: Note[] } | { error: string }> {
   const me = await whoIsIn();
   if (!me) return { error: SIGNED_OUT };
-  if (!HOSTS.includes(me)) return { error: "Only the hosts can write notes." };
   try {
     return { notes: await changeNotes(me, (now) => change(now, me)) };
   } catch (e) {

@@ -4,13 +4,14 @@ import { useState } from "react";
 import { addNote, removeNote } from "./ownerActions";
 import { HOSTS, type Note } from "./owners";
 
-/** Notes on one day of the calendar, for the hosts. `notes` only holds what this person may see. */
+/** Notes on one day of the calendar, for owners. `notes` only holds what this person may see. */
 export default function DayNotes({ day, said, notes, me, onSaved }: { day: string; said: string; notes: Note[]; me: string; onSaved: (notes: Note[]) => void }) {
   const [text, setText] = useState("");
   const [shared, setShared] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const others = HOSTS.filter((h) => h !== me).join(" and ");
+  const others = HOSTS.filter((h) => h !== me);
+  const everyone = (first: string) => [first, ...others.slice(0, -1)].join(", ") + ` and ${others.at(-1)}`;
 
   const run = async (action: () => ReturnType<typeof removeNote>) => {
     setBusy(true);
@@ -29,7 +30,7 @@ export default function DayNotes({ day, said, notes, me, onSaved }: { day: strin
         <div key={n.id}>
           <p className="avail-note">{n.text}</p>
           <p className="day-notes-who">
-            {n.by !== me ? `From ${n.by}` : n.shared ? `You and ${others} see this` : "Only you see this"}
+            {n.by !== me ? `From ${n.by}` : n.shared ? `${everyone("You")} see this` : "Only you see this"}
             {n.by === me && <button type="button" disabled={busy} onClick={() => run(() => removeNote(n.id))}>Remove</button>}
           </p>
         </div>
@@ -40,7 +41,7 @@ export default function DayNotes({ day, said, notes, me, onSaved }: { day: strin
       <fieldset>
         <legend>Who can see it</legend>
         <label><input type="radio" name="shared" checked={!shared} onChange={() => setShared(false)} />Just me</label>
-        <label><input type="radio" name="shared" checked={shared} onChange={() => setShared(true)} />Me and {others}</label>
+        <label><input type="radio" name="shared" checked={shared} onChange={() => setShared(true)} />{everyone("Me")}</label>
       </fieldset>
       <div className="avail-buttons"><button type="submit" disabled={busy}>{busy ? "Saving" : "Save note"}</button></div>
       {error && <p role="alert" className="avail-error">{error}</p>}

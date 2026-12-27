@@ -6,8 +6,6 @@ import { markBooked, removeBooking, type Saved } from "./ownerActions";
 
 type Props = {
   ready: boolean;
-  /** Whether this person can write notes on days. */
-  notes: boolean;
   /** The days being marked. `leave` is empty until the second one is picked. */
   arrive: string;
   leave: string;
@@ -19,7 +17,7 @@ type Props = {
 };
 
 /** The left column for signed-in owners: mark the picked days as booked, or look at and remove a booking. */
-export default function OwnerPanel({ ready, notes, arrive, leave, selected, say, onSaved, onClear }: Props) {
+export default function OwnerPanel({ ready, arrive, leave, selected, say, onSaved, onClear }: Props) {
   const [note, setNote] = useState("");
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -64,8 +62,8 @@ export default function OwnerPanel({ ready, notes, arrive, leave, selected, say,
       </>
     );
   }
-  if (!arrive) return <p><b>Mark days as booked</b><br />Pick the day they arrive, then the day they leave. Click a booking to see or remove it.{notes && " Click any day to add a note."}</p>;
-  if (!leave) return <><p><b>Arriving {say(arrive)}</b><br />Now pick the day they leave{notes && ", or add a note below"}.</p><button type="button" onClick={onClear}>Clear</button></>;
+  if (!arrive) return <p><b>Mark days as booked</b><br />Pick the day they arrive, then the day they leave. Click a booking to see or remove it. Click any day to add a note.</p>;
+  if (!leave) return <><p><b>Arriving {say(arrive)}</b><br />Now pick the day they leave, or add a note below.</p><button type="button" onClick={onClear}>Clear</button></>;
   return (
     <form onSubmit={(e) => { e.preventDefault(); void run(() => markBooked(arrive, leave, note)); }}>
       {stay(arrive, leave)}

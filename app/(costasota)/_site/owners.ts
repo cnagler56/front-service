@@ -1,10 +1,10 @@
 /** Who can log in. The first one runs the site and hands out the passwords. */
 export const OWNERS = ["cnagel", "snagel", "svickerman"];
 export const KEEPER = OWNERS[0];
-/** The ones who host guests. Only they get notified of requests and write notes on the calendar. */
+/** The ones who host guests. Only they get notified of requests and are sent shared notes. */
 export const HOSTS = OWNERS.filter((o) => o !== KEEPER);
 
-/** A note on one day of the calendar. Unless it's shared, only the person who wrote it ever gets it. */
+/** A note on one day of the calendar. The person who wrote it gets it, and if it's shared, so do the hosts. */
 export type Note = { id: string; day: string; text: string; by: string; shared: boolean };
 
 /** Dates a guest asked about on the Contact page. `unsent` means the email to the owners failed. */
