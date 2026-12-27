@@ -1,6 +1,8 @@
+import Link from "next/link";
 import DayNightHero from "./DayNightHero";
 import GettingThere from "./GettingThere";
 import type { Content } from "./content";
+import { CLUB } from "./pages";
 import { photo } from "./photo";
 
 const CLUB_SITE = "https://www.theclubatcocobay.com/";
@@ -23,7 +25,10 @@ export default function CostaSotaHome({ day, night, bay, intro, bayTitle, bayTex
             alt={bay.alt} />
           <div className="place-text">
             <h2>{bayTitle}</h2>
-            <p>{withClubLink(bayText)}</p>
+            <div>
+              <p>{withClubLink(bayText)}</p>
+              <Link className="button" href={CLUB}>See the club</Link>
+            </div>
           </div>
         </section>
 

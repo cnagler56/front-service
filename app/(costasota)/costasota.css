@@ -316,11 +316,11 @@ body:has(.viewer[open]) { overflow: hidden; }
 /* Fills what the menu and title leave of the first screen, so the whole scene shows without scrolling */
 .diamante-view svg { flex: 1; min-width: 0; height: var(--tall); }
 .diamante-video { flex: none; height: var(--tall); aspect-ratio: 9 / 16; }
-.diamante-video button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.diamante-video img, .diamante-video iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; background: #000; }
-.diamante-video .button { position: absolute; left: 50%; bottom: 1rem; padding: 0.75em 1.2em; transform: translateX(-50%); }
-.diamante-video button:hover .button { background: var(--lamp); }
-.diamante-video button:focus-visible { outline: 4px solid var(--court); outline-offset: -4px; }
+.clip button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.clip img, .clip iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; background: #000; }
+.clip .button { background: var(--sun); color: var(--ink); position: absolute; left: 50%; bottom: 1rem; padding: 0.75em 1.2em; transform: translateX(-50%); }
+.clip button:hover .button { background: var(--lamp); }
+.clip button:focus-visible { outline: 4px solid var(--court); outline-offset: -4px; }
 .dv-sea { fill: var(--court); }
 .dv-far { fill: var(--hill); }
 .dv-near { fill: var(--ink); }
@@ -389,6 +389,21 @@ body:has(.viewer[open]) { overflow: hidden; }
 .reviews figure:first-child blockquote { font-size: clamp(1.625rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
 .reviews figcaption { margin-top: 0.9rem; font-weight: 700; }
 
+/* The club: the upright video down the left, everything else beside it */
+.club { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1.5rem 2.5rem; padding: 0.5rem var(--edge) 2rem; background: var(--hill); color: #fff; }
+.club.has-courts { --tall: min(clamp(26rem, 100svh - 8.5rem, 44rem), 48vw); grid-template-columns: calc(var(--tall) * 0.5625) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.club-courts { grid-area: 1 / 1 / 3 / 2; aspect-ratio: 9 / 16; }
+.club-pool { aspect-ratio: 16 / 9; }
+.club:not(:has(.club-pool)) .club-intro, .club-details { grid-column: -3 / -1; }
+.club h1 { font-size: clamp(2.25rem, 3.6vw, 3.75rem); }
+.club-lead { margin: 1rem 0 1.25rem; font-size: clamp(1.125rem, 1.45vw, 1.5rem); font-weight: 600; line-height: 1.35; }
+.club .button { background: var(--sun); color: var(--ink); }
+.club .button:hover { background: var(--lamp); }
+.club dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2.5rem; }
+.club dt { color: var(--sun); font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+.club dd { margin: 0.25rem 0 0; max-width: 52ch; font-size: 1.0625rem; line-height: 1.4; }
+.club-note { margin-top: 1.1rem; font-size: 1rem; }
+
 /* The place */
 .place { background: var(--sun); }
 .place img { width: 100%; height: auto; max-height: 70svh; object-fit: cover; object-position: 50% 60%; }
@@ -401,6 +416,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 .place-text h2 { max-width: 19ch; font-size: clamp(2rem, 4vw, 3.5rem); }
 .place-text p { max-width: 52ch; }
+.place-text .button { margin-top: 1.25rem; }
 
 /* Ask */
 .ask { padding-inline: var(--edge); padding-bottom: 2rem; background: var(--hill); color: #fff; }
@@ -603,15 +619,19 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-logo { flex: none; height: 4.25rem; width: auto; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
+@media (max-width: 1000px) {
+  /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
+  .site-top { position: relative; flex-direction: column; align-items: flex-start; }
+  .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
+  .scene-top nav { gap: min(1rem, 1.5vw); font-size: min(1rem, 2vw); white-space: nowrap; }
+}
+
 @media (max-width: 900px) {
   .edit-cols, .logins, .requests, .edit .edit-one { grid-template-columns: minmax(0, 1fr); }
   .edit-parts { position: static; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   .avail { grid-template: "side" "month" "stay" / minmax(0, 1fr); min-height: 0; gap: 1rem; }
   .avail-month { height: auto; }
   .avail-days { grid-template-rows: none; grid-auto-rows: minmax(4.25rem, 1fr); }
-  /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
-  .site-top { position: relative; flex-direction: column; align-items: flex-start; }
-  .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
   .site-foot { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.25rem; }
   .foot-links { order: -1; flex-direction: column; margin-left: 0; }
   .foot-logo { order: -2; }
@@ -631,6 +651,11 @@ body:has(.viewer[open]) { overflow: hidden; }
   .diamante-view { --tall: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
+  .club, .club.has-courts { grid-template: none / minmax(0, 1fr); }
+  .club > * { grid-area: auto; }
+  .club .club-intro, .club .club-details { grid-column: auto; }
+  .club-courts, .club-pool { margin: 0 calc(-1 * var(--edge)); }
+  .club dl { grid-template-columns: minmax(0, 1fr); }
   .beds-head, .place-text, .reviews-list { grid-template-columns: minmax(0, 1fr); }
   .rooms { grid-template-columns: 1fr 1fr; }
   .tour-rows {
@@ -669,8 +694,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-  /* Two rows of three */
-  .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 0.5rem; font-size: 1rem; }
+  /* Two rows */
+  .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(4, auto); gap: 0 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
   .scene-top nav a, .site-top nav a { padding: 0.3rem 0; }
   .diamante-view { --tall: clamp(15rem, 100svh - 18.5rem, 24rem); }
   /* Upright video, upright phone: it gets the full width, under the drawing. */

@@ -4,7 +4,7 @@ import AdminNav from "../../../_site/AdminNav";
 import Editor from "../../../_site/Editor";
 import SiteHeader from "../../../_site/SiteHeader";
 import { PARTS, type Part } from "../../../_site/content";
-import { BASE, CONTACT, EDIT, HOME, LOGIN } from "../../../_site/pages";
+import { BASE, CLUB, CONTACT, EDIT, HOME, LOGIN } from "../../../_site/pages";
 import { isOwner } from "../../../_site/session";
 import { getContent } from "../../../_site/siteContent";
 import { canSave } from "../../../_site/storage";
@@ -12,7 +12,7 @@ import { canSave } from "../../../_site/storage";
 export const metadata: Metadata = { title: "Edit site", robots: { index: false, follow: false } };
 
 const PAGE: Record<Part, string> = {
-  home: HOME, photos: `${BASE}/photos`, todo: `${BASE}/things-to-do`, beds: `${BASE}/beds`, reviews: `${BASE}/reviews`, contact: CONTACT,
+  home: HOME, photos: `${BASE}/photos`, club: CLUB, todo: `${BASE}/things-to-do`, beds: `${BASE}/beds`, reviews: `${BASE}/reviews`, contact: CONTACT,
 };
 
 export default async function EditPage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {

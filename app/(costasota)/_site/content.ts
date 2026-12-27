@@ -6,6 +6,7 @@ type Item = { name: string; text: string };
 export type Content = {
   home: { day: Shot; night: Shot; intro: string; bay: Shot; bayTitle: string; bayText: string; driveTitle: string; driveText: string };
   photos: { title: string; video: string; groups: { room: string; shots: Shot[] }[] };
+  club: { title: string; lead: string; courts: string; pool: string; details: Item[]; button: string; link: string; note: string };
   todo: {
     title: string;
     featured: { name: string; lead: string; details: Item[]; button: string; link: string; video: string };
@@ -49,6 +50,18 @@ export const PARTS: { key: Part; label: string; fields: Field[] }[] = [
         { key: "room", label: "Room name", kind: "line" },
         { key: "shots", label: "Photos", kind: "photos" },
       ] },
+    ],
+  },
+  {
+    key: "club", label: "The club", fields: [
+      { key: "title", label: "Page heading", kind: "line" },
+      { key: "lead", label: "Introduction", kind: "text" },
+      { key: "courts", label: "YouTube link for the big upright video", kind: "video", optional: true, hint: "An upright one, like a YouTube Short, fits best. Leave it empty to show no video." },
+      { key: "pool", label: "YouTube link for the smaller wide video", kind: "video", optional: true, hint: "Leave it empty to show no video." },
+      { key: "details", label: "Details", kind: "list", one: "detail", fields: item("Heading") },
+      { key: "button", label: "Button text", kind: "line" },
+      { key: "link", label: "Button link", kind: "link" },
+      { key: "note", label: "Note at the bottom", kind: "text", optional: true },
     ],
   },
   {
@@ -168,6 +181,23 @@ export const START: Content = {
         ],
       },
     ],
+  },
+  // Facts are from theclubatcocobay.com (checked December 2026). The club access and restaurant are from costasota.com.
+  // The videos belong to other people. They're for the pilot, until the owners have their own.
+  club: {
+    title: "Your stay comes with a club",
+    lead: "Coco Bay Estates has its own club, and staying at Costa Sota gets you in. Swim, work out, or find someone new to beat at pickleball. There\u2019s a restaurant there too.",
+    courts: "https://www.youtube.com/shorts/M06nJmU94-E",
+    pool: "https://www.youtube.com/watch?v=SvwJzL_Ygkg",
+    details: [
+      { name: "The pool", text: "A big tropical pool with a waterslide, waterfalls and a jumping wall, plus a separate baby pool. It\u2019s open from 7:15 to 6. There are no lifeguards." },
+      { name: "The courts", text: "Two for tennis and four for pickleball, all with lights. Pickleball open play is 7:30 to 9:30 on Monday and Wednesday mornings, and 4 to 6 on Friday and Sunday afternoons." },
+      { name: "The gym", text: "Treadmills, bikes, an elliptical, machines and free weights, looking out over the pool. It\u2019s open from 6 in the morning to 9 at night." },
+      { name: "Lessons and lockers", text: "There\u2019s a tennis pro and a personal trainer. Call the club at +506 2670-0048 to set something up. The locker rooms have showers." },
+    ],
+    button: "Visit the club\u2019s website",
+    link: "https://www.theclubatcocobay.com/",
+    note: "Hours are from the club\u2019s website, December 2026. Check with them before you plan around one.",
   },
   // Facts are from the park's own site and published guides (checked December 2026), not yet from the owners.
   todo: {

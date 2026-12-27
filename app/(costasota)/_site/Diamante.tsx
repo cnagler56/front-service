@@ -6,7 +6,7 @@ export default function Featured({ name, lead, details, button, link, video }: C
   return (
     <section className="diamante">
       <div className="diamante-view">
-        <Video className="diamante-video" link={video} title={name} />
+        <Video className="clip diamante-video" link={video} title={name} />
         <h2>{name}</h2>
         <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <path className="dv-sea" d="M0 330H1600V560H0Z" />
