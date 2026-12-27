@@ -22,7 +22,8 @@ function Scene({ night = false }: { night?: boolean }) {
         <Logo className="scene-logo" />
         <nav aria-label={night ? undefined : "Main"}>
           <a href="#beds" tabIndex={tab}>Beds</a>
-          <a href="#place" tabIndex={tab}>The place</a>
+          <a href="#photos" tabIndex={tab}>Photos</a>
+          <a href="#reviews" tabIndex={tab}>Reviews</a>
           <a href="#ask" tabIndex={tab}>Contact</a>
         </nav>
       </div>
