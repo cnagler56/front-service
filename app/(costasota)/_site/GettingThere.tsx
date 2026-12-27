@@ -3,7 +3,7 @@ import { LAND, MAP_VIEW, ROADS, ROUTE } from "./mapPaths";
 /** Label spots as a percentage of the map. The house marker is approximate on purpose. */
 const PLACES = [
   { name: "Liberia airport", x: 90.9, y: 35.6, side: "above", major: true },
-  { name: "Costa Sota", x: 53.76, y: 62.58, side: "below", major: true },
+  { name: "Villa Costa Sota", x: 53.76, y: 62.58, side: "below", major: true },
   { name: "Playas del Coco", x: 55.62, y: 56.69, side: "right" },
   { name: "Playa Hermosa", x: 59.86, y: 46.3, side: "right" },
   { name: "Playa Ocotal", x: 49.91, y: 59.68, side: "left" },
@@ -14,7 +14,7 @@ export default function GettingThere({ title, text }: { title: string; text: str
     <section className="map" id="getting-there">
       <div className="map-canvas">
         <svg viewBox={MAP_VIEW} role="img"
-          aria-label="Map of the drive from Liberia airport to Costa Sota, south on Route 21 and then west on Route 151 to Playas del Coco">
+          aria-label="Map of the drive from Liberia airport to Villa Costa Sota, south on Route 21 and then west on Route 151 to Playas del Coco">
           <path className="map-land" d={LAND} />
           <path className="map-roads" d={ROADS} />
           <path className="map-route" d={ROUTE} />

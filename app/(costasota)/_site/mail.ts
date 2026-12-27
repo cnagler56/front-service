@@ -9,7 +9,7 @@ export async function sendMail(to: string[], subject: string, text: string, repl
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key() ?? "", "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Costa Sota", email: from() }, to: to.map((email) => ({ email })), subject, textContent: text, ...(replyTo && { replyTo }) }),
+    body: JSON.stringify({ sender: { name: "Villa Costa Sota", email: from() }, to: to.map((email) => ({ email })), subject, textContent: text, ...(replyTo && { replyTo }) }),
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });

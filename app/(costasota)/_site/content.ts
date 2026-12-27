@@ -118,7 +118,7 @@ export const START: Content = {
     bay: { file: "bay", alt: "Aerial view of the house on its hillside, with green hills running down to the bay at Playas del Coco", ratio: 1.78 },
     intro: "A house for seventeen in the hills above Playas del Coco, Costa Rica, with a pool off the deck and a pickleball court right below it.",
     bayTitle: "That\u2019s the house, bottom right. The bay is Playas del Coco.",
-    bayText: "Costa Sota sits inside Coco Bay Estates, a gated community in Guanacaste. Staying here also gets you into the estate\u2019s club, which has a gym, a second pool with a slide, tennis and pickleball courts, and a restaurant.",
+    bayText: "Villa Costa Sota sits inside Coco Bay Estates, a gated community in Guanacaste. Staying here also gets you into the estate\u2019s club, which has a gym, a second pool with a slide, tennis and pickleball courts, and a restaurant.",
     driveTitle: "Seventeen miles from the airport",
     driveText: "Fly into Liberia (LIR). From there it\u2019s 30 to 40 minutes on two paved roads: Route 21 south, then Route 151 west until you reach Playas del Coco. The house is about five minutes from the beach in town.",
   },
@@ -186,7 +186,7 @@ export const START: Content = {
   // The videos belong to other people. They're for the pilot, until the owners have their own.
   club: {
     title: "Your stay comes with a club",
-    lead: "Coco Bay Estates has its own club, and staying at Costa Sota gets you in. Swim, work out, or find someone new to beat at pickleball. There\u2019s a restaurant there too.",
+    lead: "Coco Bay Estates has its own club, and staying at Villa Costa Sota gets you in. Swim, work out, or find someone new to beat at pickleball. There\u2019s a restaurant there too.",
     courts: "https://www.youtube.com/shorts/M06nJmU94-E",
     pool: "https://www.youtube.com/watch?v=SvwJzL_Ygkg",
     details: [

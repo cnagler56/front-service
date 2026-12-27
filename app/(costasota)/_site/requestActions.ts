@@ -67,7 +67,7 @@ async function notify(r: Request) {
     const nights = nightsBetween(r.arrive, r.leave);
     const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
     await sendMail(to, `${r.name} asked about ${said(r.arrive)} to ${said(r.leave)}`, [
-      `${r.name} would like to stay at Costa Sota.`,
+      `${r.name} would like to stay at Villa Costa Sota.`,
       `Arriving: ${said(r.arrive)}\nLeaving: ${said(r.leave)} (${nights} ${nights === 1 ? "night" : "nights"})\nPeople: ${r.guests}\nEmail: ${r.email}`,
       r.message && `They wrote:\n${r.message}`,
       `Reply to this email to answer ${r.name}.`,
@@ -114,7 +114,7 @@ export async function changeAlerts(wanted: Alerts, test: boolean): Promise<{ don
   if (!to.length) return { error: "Choose someone to notify first." };
   if (!canMail()) return { error: "Saved, but email isn\u2019t set up yet." };
   try {
-    await sendMail(to, "Test from Costa Sota", "This is a test. You\u2019ll get an email like this when a guest asks about dates.");
+    await sendMail(to, "Test from Villa Costa Sota", "This is a test. You\u2019ll get an email like this when a guest asks about dates.");
     return { done: "Saved, and a test is on its way. If it doesn\u2019t show up, check the spam folder." };
   } catch (e) {
     problem("test email failed", e);
