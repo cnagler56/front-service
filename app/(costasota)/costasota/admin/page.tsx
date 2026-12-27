@@ -11,10 +11,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const signedIn = await isSignedIn(); // reads the cookie, so this page is never prebuilt or shared
   return (
     <>
-      <SiteHeader tone="lamp" />
-      <main className="admin">
+      <SiteHeader tone="night" />
+      <main className={signedIn ? "admin" : "admin admin-out"}>
         <div className="admin-head">
-          <h1>{signedIn ? "Who\u2019s been looking" : "Owner login"}</h1>
+          <h1>{signedIn ? "Website visitors" : "Owner login"}</h1>
           {signedIn && <form action={signOut}><button type="submit">Sign out</button></form>}
         </div>
         {signedIn ? <VisitStats length={Number((await searchParams).days)} />
