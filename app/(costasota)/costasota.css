@@ -559,6 +559,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 .request-list li { display: grid; gap: 0.4rem; padding: 1.25rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .request-list .edit { margin-top: 0.4rem; }
 .request-message { white-space: pre-line; }
+.requests .phone-alerts { margin: 0 0 2rem; }
+.phone-alerts .edit-buttons { margin-top: 0.75rem; }
 .edit .alert-on { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
 .edit .alert-on input { width: 1.15rem; height: 1.15rem; accent-color: var(--ink); }
 .logins { display: grid; grid-template-columns: repeat(2, minmax(0, 26rem)); gap: 2.5rem clamp(2rem, 6vw, 6rem); margin-top: 1.25rem; align-items: start; }

@@ -5,10 +5,11 @@ import { after } from "next/server";
 import { addDays, isDate, nightsBetween, overlaps } from "./booked";
 import { getBooked } from "./bookings";
 import { MAX_GUESTS } from "./guests";
-import { canMail, sendMail } from "./mail";
+import { canMail } from "./mail";
+import { tell } from "./notify";
 import { HOSTS, type Alerts, type Request } from "./owners";
 import { REQUESTS } from "./pages";
-import { changeRequests, chosen, readAlerts, saveAlerts } from "./requests";
+import { changeRequests, readAlerts, saveAlerts } from "./requests";
 import { isOwner } from "./session";
 import { canSave } from "./storage";
 
@@ -62,19 +63,25 @@ export async function askForDates(asked: Asked): Promise<{ ok: true } | { error:
 
 async function notify(r: Request) {
   try {
-    const to = chosen(await readAlerts());
-    if (!to.length || !canMail()) return;
     const nights = nightsBetween(r.arrive, r.leave);
     const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-    await sendMail(to, `${r.name} asked about ${said(r.arrive)} to ${said(r.leave)}`, [
-      `${r.name} would like to stay at Villa Costa Sota.`,
-      `Arriving: ${said(r.arrive)}\nLeaving: ${said(r.leave)} (${nights} ${nights === 1 ? "night" : "nights"})\nPeople: ${r.guests}\nEmail: ${r.email}`,
-      r.message && `They wrote:\n${r.message}`,
-      `Reply to this email to answer ${r.name}.`,
-      site && `All requests: https://${site}${REQUESTS}`,
-    ].filter(Boolean).join("\n\n"), { email: r.email, name: r.name });
+    const people = `${r.guests} ${r.guests === 1 ? "person" : "people"}`;
+    const told = await tell(await readAlerts(), {
+      title: `${r.name} asked about ${said(r.arrive)} to ${said(r.leave)}`,
+      short: `${people}, ${nights} ${nights === 1 ? "night" : "nights"}. Tap to see the request.`,
+      tag: r.id,
+      email: [
+        `${r.name} would like to stay at Villa Costa Sota.`,
+        `Arriving: ${said(r.arrive)}\nLeaving: ${said(r.leave)} (${nights} ${nights === 1 ? "night" : "nights"})\nPeople: ${r.guests}\nEmail: ${r.email}`,
+        r.message && `They wrote:\n${r.message}`,
+        `Reply to this email to answer ${r.name}.`,
+        site && `All requests: https://${site}${REQUESTS}`,
+      ].filter(Boolean).join("\n\n"),
+      replyTo: { email: r.email, name: r.name },
+    });
+    if (told.some((t) => t.failed) && !told.some((t) => t.by.length)) throw new Error("nobody was reached");
   } catch (e) {
-    problem("request email failed", e);
+    problem("request alert failed", e);
     await changeRequests((now) => now.map((x) => (x.id === r.id ? { ...x, unsent: true } : x))).catch((e2) => problem("request could not be marked", e2));
   }
 }
@@ -100,7 +107,7 @@ export async function changeAlerts(wanted: Alerts, test: boolean): Promise<{ don
   for (const host of HOSTS) {
     const email = String(wanted?.[host]?.email ?? "").trim();
     const on = wanted?.[host]?.on === true;
-    if (email ? !isEmail(email) : on) return { error: email ? `${host}\u2019s email address doesn\u2019t look right.` : `Add an email address for ${host}.` };
+    if (email && !isEmail(email)) return { error: `${host}\u2019s email address doesn\u2019t look right.` };
     alerts[host] = { on, email };
   }
   try {
@@ -110,14 +117,11 @@ export async function changeAlerts(wanted: Alerts, test: boolean): Promise<{ don
     return { error: "That didn\u2019t save. Try again in a minute." };
   }
   if (!test) return { done: "Saved." };
-  const to = chosen(alerts);
-  if (!to.length) return { error: "Choose someone to notify first." };
-  if (!canMail()) return { error: "Saved, but email isn\u2019t set up yet." };
-  try {
-    await sendMail(to, "Test from Villa Costa Sota", "This is a test. You\u2019ll get an email like this when a guest asks about dates.");
-    return { done: "Saved, and a test is on its way. If it doesn\u2019t show up, check the spam folder." };
-  } catch (e) {
-    problem("test email failed", e);
-    return { error: "Saved, but the test email didn\u2019t go out. The email key may be wrong." };
-  }
+  const told = await tell(alerts, { title: "Test from Villa Costa Sota", short: "You\u2019ll get an alert like this when a guest asks about dates.", tag: "test", email: "This is a test. You\u2019ll get an email like this when a guest asks about dates." });
+  if (!told.length) return { error: "Choose someone to notify first." };
+  const words = told.map(({ host, by, failed }) =>
+    by.length ? `Sent to ${host} by ${by.join(" and ")}.${failed ? ` Their ${by[0] === "phone" ? "email" : "phone"} didn\u2019t work.` : ""}`
+      : failed ? `The test to ${host} didn\u2019t go out.`
+      : `${host} has no ${canMail() ? "phone or email" : "phone"} set up yet.`).join(" ");
+  return told.some((t) => t.by.length) ? { done: `Saved. ${words}` } : { error: `Saved, but nothing was sent. ${words}` };
 }

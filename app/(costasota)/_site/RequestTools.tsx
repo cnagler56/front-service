@@ -40,7 +40,8 @@ export function RequestButtons({ id, name, booked }: { id: string; name: string;
   );
 }
 
-export function AlertChoices({ alerts }: { alerts: Alerts }) {
+export function AlertChoices({ alerts, phones }: { alerts: Alerts; phones: Record<string, number> }) {
+  const router = useRouter();
   const [now, setNow] = useState(alerts);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ done: string } | { error: string } | null>(null);
@@ -50,14 +51,16 @@ export function AlertChoices({ alerts }: { alerts: Alerts }) {
     setResult(null);
     setResult(await changeAlerts(now, test).catch(offline));
     setBusy(false);
+    router.refresh(); // the phone section above says whether you're picked
   };
   return (
     <form className="edit" noValidate onSubmit={(e) => { e.preventDefault(); void save(false); }}>
       {Object.entries(now).map(([host, { on, email }]) => (
         <div key={host} className="edit-item">
           <label className="alert-on"><input type="checkbox" checked={on} onChange={(e) => set(host, { on: e.target.checked })} />Notify {host}</label>
+          <p className="edit-hint">{phones[host] ? `Alerts are on for ${phones[host]} ${phones[host] === 1 ? "phone" : "phones"}.` : `No phone yet. ${host} logs in on their own phone and turns on alerts on this page.`}</p>
           <div>
-            <label htmlFor={`alert-${host}`}>Email address</label>
+            <label htmlFor={`alert-${host}`}>Email address (optional)</label>
             <input id={`alert-${host}`} type="email" value={email} maxLength={200} onChange={(e) => set(host, { email: e.target.value })} />
           </div>
         </div>

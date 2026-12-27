@@ -16,4 +16,3 @@ export async function readAlerts(): Promise<Alerts> {
   return Object.fromEntries(HOSTS.map((h) => [h, saved[h] ?? { on: false, email: "" }]));
 }
 export const saveAlerts = (alerts: Alerts) => changeJson<Alerts>(ALERTS, () => alerts);
-export const chosen = (alerts: Alerts) => Object.values(alerts).filter((a) => a.on && a.email).map((a) => a.email);

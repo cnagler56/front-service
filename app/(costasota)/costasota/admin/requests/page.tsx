@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AdminNav from "../../../_site/AdminNav";
+import PhoneAlerts from "../../../_site/PhoneAlerts";
 import { AlertChoices, RequestButtons } from "../../../_site/RequestTools";
 import SiteHeader from "../../../_site/SiteHeader";
 import { nightsBetween } from "../../../_site/booked";
 import { readMarked } from "../../../_site/bookings";
 import { canMail } from "../../../_site/mail";
+import { HOSTS } from "../../../_site/owners";
 import { AVAILABILITY, LOGIN } from "../../../_site/pages";
+import { readPhones } from "../../../_site/phones";
 import { readAlerts, readRequests } from "../../../_site/requests";
-import { isOwner } from "../../../_site/session";
+import { whoIsIn } from "../../../_site/session";
 
 export const metadata: Metadata = { title: "Requests", robots: { index: false, follow: false } };
 
@@ -16,8 +19,9 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZon
 const received = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 export default async function RequestsPage() {
-  if (!(await isOwner())) redirect(LOGIN);
-  const loaded = await Promise.all([readRequests(), readAlerts(), readMarked()]).catch(() => null);
+  const me = await whoIsIn();
+  if (!me) redirect(LOGIN);
+  const loaded = await Promise.all([readRequests(), readAlerts(), readMarked(), readPhones()]).catch(() => null);
   return (
     <>
       <SiteHeader tone="night" />
@@ -38,7 +42,7 @@ export default async function RequestsPage() {
                       <p>{r.name}, {r.guests} {r.guests === 1 ? "person" : "people"}, {nights} {nights === 1 ? "night" : "nights"}. <a href={`mailto:${encodeURIComponent(r.email)}`}>{r.email}</a></p>
                       {r.message && <p className="request-message">{r.message}</p>}
                       <p className="edit-hint">Received {received(r.at)} Central</p>
-                      {r.unsent && <p className="edit-error">The email about this one didn&rsquo;t go out.</p>}
+                      {r.unsent && <p className="edit-error">The alert about this one didn&rsquo;t go out.</p>}
                       {booked && <p><strong>Booked.</strong> It&rsquo;s on the <a href={AVAILABILITY}>calendar</a>.</p>}
                       <RequestButtons id={r.id} name={r.name} booked={booked} />
                     </li>
@@ -47,10 +51,11 @@ export default async function RequestsPage() {
               </ul>
             </section>
             <section>
+              {HOSTS.includes(me) && <PhoneAlerts name={me} picked={loaded[1][me].on} />}
               <h2>Who gets notified</h2>
-              <p>They get an email when a guest asks about dates.</p>
-              {!canMail() && <p className="edit-error">Email isn&rsquo;t set up yet, so nobody is notified. Requests are still saved here.</p>}
-              <AlertChoices alerts={loaded[1]} />
+              <p>Pick one or both. They&rsquo;re told when a guest asks about dates.</p>
+              {!canMail() && <p className="edit-hint">Email isn&rsquo;t set up yet, so only phone alerts go out.</p>}
+              <AlertChoices alerts={loaded[1]} phones={Object.fromEntries(HOSTS.map((h) => [h, loaded[3].filter((p) => p.owner === h).length]))} />
             </section>
           </div>
         )}

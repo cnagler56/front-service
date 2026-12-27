@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { isPassword, newPassword, savePassword, SHORTEST } from "./logins";
 import { KEEPER, OWNERS } from "./owners";
 import { HOME } from "./pages";
+import { dropPhones } from "./phones";
 import { endSession, logIn, startSession, whoIsIn } from "./session";
 import { canSave } from "./storage";
 
@@ -60,6 +61,7 @@ export async function givePassword(name: string): Promise<{ password: string } |
   try {
     const password = newPassword();
     await savePassword(name, password);
+    await dropPhones((p) => p.owner === name).catch(failed); // in case the reason is a lost phone
     return { password };
   } catch (e) {
     return { error: failed(e) };

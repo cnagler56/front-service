@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "./adminActions";
 import { ADMIN, HOME, LOGIN, PAGES } from "./pages";
+import { stopAlerts } from "./phone";
 import { useOwnerRole } from "./role";
 
 async function logout() {
+  await Promise.race([stopAlerts().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); // guests' names shouldn't reach a phone nobody is logged in on
   await signOut();
   window.location.assign(HOME); // a full load, so nothing from the admin page stays in memory
 }
