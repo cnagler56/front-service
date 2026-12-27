@@ -407,6 +407,27 @@ body:has(.viewer[open]) { overflow: hidden; }
 .ask .button:hover { background: var(--lamp); }
 .ask-error { flex-basis: 100%; color: var(--lamp); font-weight: 600; }
 .ask-note { margin-top: 1.25rem; max-width: 60ch; }
+.ask-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: start; }
+
+/* Calendar: crossed out is booked, yellow is the stay you picked */
+.cal { min-height: 25rem; margin-top: 1.25rem; }
+.cal-bar { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; }
+.cal-bar p { flex: 1; font-weight: 700; }
+.cal-bar button { min-height: 2.75rem; padding: 0 1.1rem; border: 2px solid #fff; border-radius: 999px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.cal-bar button:hover:enabled { background: #fff; color: var(--hill); }
+.cal-bar button:disabled { opacity: 0.4; cursor: default; }
+.cal-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); }
+.cal h2 { margin-bottom: 0.5rem; font-size: 1.375rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; text-align: center; }
+.cal-grid span { font-size: 0.875rem; }
+.cal-grid button { height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cal-grid button:hover:enabled { background: #fff; color: var(--hill); }
+.cal-grid button:disabled { color: #9db8aa; font-weight: 400; cursor: default; }
+.cal .cal-taken { text-decoration: line-through 2px; }
+.cal-grid .cal-in { background: var(--lamp); color: var(--ink); }
+.cal-grid .cal-end { background: var(--sun); color: var(--ink); }
+.cal-note { margin-top: 0.75rem; font-size: 1rem; }
+
 .site-foot {
   display: flex;
   align-items: center;
@@ -421,6 +442,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
 @media (max-width: 900px) {
+  .ask-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cal { order: -1; }
   .site-foot { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.25rem; }
   .foot-links { order: -1; flex-direction: column; margin-left: 0; }
   .foot-logo { order: -2; }
@@ -455,6 +478,9 @@ body:has(.viewer[open]) { overflow: hidden; }
   .beds-foot .button { text-align: center; }
   .room svg { height: 6.5rem; }
   .ask form { gap: 0.8rem; }
+  .cal-month + .cal-month { display: none; } /* one month at a time on phones */
+  .cal-months { grid-template-columns: minmax(0, 1fr); }
+  .cal-grid button { height: 3rem; }
   .map-text { position: static; width: auto; padding: 2rem var(--edge) 1.5rem; }
   .map-text p { max-width: none; }
   .map { display: flex; flex-direction: column-reverse; }
