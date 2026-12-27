@@ -25,7 +25,7 @@ export default function GettingThere({ title, text }: { title: string; text: str
             <span>{p.name}</span>
           </span>
         ))}
-        <a className="map-credit" href="https://www.openstreetmap.org/copyright">Map data from OpenStreetMap</a>
+        <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data from OpenStreetMap</a>
       </div>
       <div className="map-text">
         <h2>{title}</h2>
