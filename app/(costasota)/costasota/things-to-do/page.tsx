@@ -12,7 +12,7 @@ export default function ThingsToDoPage() {
   return (
     <>
       <SiteHeader tone="lamp" />
-      <main>
+      <main className="todo">
         <h1 className="todo-title">If you ever leave the pool</h1>
         <Diamante />
         <Nearby />

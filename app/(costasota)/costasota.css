@@ -337,6 +337,26 @@ body:has(.viewer[open]) { overflow: hidden; }
 .nearby dd { margin: 0.35rem 0 0; max-width: 42ch; }
 .nearby-note { padding-top: 1.25rem; border-top: 4px solid var(--ink); }
 
+/* Side by side on wide screens, so neither the park nor the list sits below the fold. Stacked below that, park first. */
+@media (min-width: 1000px) {
+  .todo { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); background: var(--lamp); }
+  .diamante { grid-area: 1 / 2 / 3 / 3; }
+  .todo .nearby { padding-top: 0; }
+  .nearby-group { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.9rem 0 1.1rem; }
+  .nearby dl { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .nearby dl div { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr); gap: 1.25rem; align-items: baseline; }
+  .nearby dt { font-size: 1.125rem; }
+  .nearby dd { margin: 0; max-width: 56ch; font-size: 1.0625rem; line-height: 1.4; }
+  .diamante-view h2 { font-size: min(4.6vw, 9svh, 5rem); }
+  .diamante-view svg { height: clamp(17rem, 100svh - 24rem, 30rem); }
+  .diamante-lead { font-size: clamp(1.25rem, 1.7vw, 1.75rem); }
+  .diamante dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2rem; margin: 1.25rem 0 1.5rem; }
+  .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
+  .diamante dl div:first-child { grid-column: 1 / -1; }
+  .diamante dt { font-size: 1.25rem; }
+  .diamante dd { font-size: 1.0625rem; line-height: 1.4; }
+}
+
 /* Reviews */
 .reviews { padding: 0 var(--edge) clamp(2rem, 4vw, 3.5rem); background: var(--bloom); }
 .reviews-list {
