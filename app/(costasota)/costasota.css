@@ -362,7 +362,7 @@ body:has(.viewer[open]) { overflow: hidden; }
 .place-text p { max-width: 52ch; }
 
 /* Ask */
-.ask { padding-inline: var(--edge); padding-bottom: 1rem; background: var(--hill); color: #fff; }
+.ask { padding-inline: var(--edge); padding-bottom: 3rem; background: var(--hill); color: #fff; }
 .ask form { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; margin-top: 2rem; }
 .ask label { display: grid; gap: 0.35rem; font-weight: 700; }
 .ask input, .ask select {
@@ -383,16 +383,22 @@ body:has(.viewer[open]) { overflow: hidden; }
 .ask-note { margin-top: 1.25rem; max-width: 60ch; }
 .site-foot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem clamp(2rem, 5vw, 5rem);
-  padding: clamp(3rem, 6vw, 5rem) var(--edge) 2.5rem;
+  gap: 1rem clamp(1.5rem, 4vw, 4rem);
+  padding: 1.25rem var(--edge);
   background: var(--hill);
   color: #fff;
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
-.foot-logo { height: 8rem; width: auto; }
-.site-foot p:last-child { margin-left: auto; }
+.foot-logo { flex: none; height: 4.25rem; width: auto; }
+.foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
+
+@media (max-width: 900px) {
+  .site-foot { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.25rem; }
+  .foot-links { order: -1; flex-direction: column; margin-left: 0; }
+  .foot-logo { order: -2; }
+}
 
 @media (max-width: 760px) {
   .scene-logo { height: 3.75rem; }
@@ -403,7 +409,7 @@ body:has(.viewer[open]) { overflow: hidden; }
   .scene-day .scene-foot { position: relative; z-index: 2; background: var(--sun); }
   .scene-foot .button { text-align: center; }
   .scene-top, .site-top { flex-direction: column; align-items: flex-start; }
-  .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: 1rem; }
+  .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
   .diamante-view svg { height: clamp(17rem, 100svh - 13rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
@@ -433,8 +439,6 @@ body:has(.viewer[open]) { overflow: hidden; }
   .viewer-buttons button { flex: 1; }
   .ask form { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ask input, .ask select { width: 100%; }
-  .site-foot { align-items: flex-start; flex-direction: column; }
-  .site-foot p:last-child { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
