@@ -1,9 +1,16 @@
-import Link from "next/link";
 import DayNightHero from "./DayNightHero";
 import GettingThere from "./GettingThere";
 import type { Content } from "./content";
-import { CLUB } from "./pages";
 import { photo } from "./photo";
+
+const CLUB_SITE = "https://www.theclubatcocobay.com/";
+
+/** Links the first mention of the club, wherever owners put it in the text. */
+function withClubLink(text: string) {
+  const club = text.match(/(?:estate[\u2019']s )?\bclub\b/i);
+  if (!club) return text;
+  return <>{text.slice(0, club.index)}<a href={CLUB_SITE}>{club[0]}</a>{text.slice(club.index! + club[0].length)}</>;
+}
 
 export default function CostaSotaHome({ day, night, bay, intro, bayTitle, bayText, driveTitle, driveText }: Content["home"]) {
   return (
@@ -16,10 +23,7 @@ export default function CostaSotaHome({ day, night, bay, intro, bayTitle, bayTex
             alt={bay.alt} />
           <div className="place-text">
             <h2>{bayTitle}</h2>
-            <div>
-              <p>{bayText}</p>
-              <Link className="button" href={CLUB}>See the club</Link>
-            </div>
+            <p>{withClubLink(bayText)}</p>
           </div>
         </section>
 

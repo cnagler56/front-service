@@ -381,22 +381,6 @@ body:has(.viewer[open]) { overflow: hidden; }
 .reviews figure:first-child blockquote { font-size: clamp(1.625rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
 .reviews figcaption { margin-top: 0.9rem; font-weight: 700; }
 
-/* The club */
-.club { padding: 0.25rem var(--edge) 2rem; background: var(--hill); color: #fff; }
-.club-courts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.25rem 0 1.75rem; }
-.club-courts svg { width: 100%; height: auto; }
-.club-courts p { grid-column: 1 / -1; margin-top: 0.5rem; }
-.club-floor { fill: var(--court); }
-.club-lines { fill: none; stroke: #fff; stroke-width: 0.5; }
-.club-text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 1.5rem 4rem; }
-.club-lead { margin-bottom: 1.25rem; font-size: clamp(1.25rem, 1.8vw, 1.75rem); font-weight: 700; line-height: 1.25; }
-.club .button { background: var(--sun); color: var(--ink); }
-.club .button:hover { background: var(--lamp); }
-.club dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2.5rem; }
-.club dt { color: var(--sun); font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
-.club dd { margin: 0.25rem 0 0; max-width: 52ch; font-size: 1.0625rem; line-height: 1.4; }
-.club-note { margin-top: 1.25rem; }
-
 /* The place */
 .place { background: var(--sun); }
 .place img { width: 100%; height: auto; max-height: 70svh; object-fit: cover; object-position: 50% 60%; }
@@ -409,7 +393,6 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 .place-text h2 { max-width: 19ch; font-size: clamp(2rem, 4vw, 3.5rem); }
 .place-text p { max-width: 52ch; }
-.place-text .button { margin-top: 1.25rem; }
 
 /* Ask */
 .ask { padding-inline: var(--edge); padding-bottom: 2rem; background: var(--hill); color: #fff; }
@@ -612,19 +595,15 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-logo { flex: none; height: 4.25rem; width: auto; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
-@media (max-width: 1000px) {
-  /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
-  .site-top { position: relative; flex-direction: column; align-items: flex-start; }
-  .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
-  .scene-top nav { gap: min(1rem, 1.5vw); font-size: min(1rem, 2vw); white-space: nowrap; }
-}
-
 @media (max-width: 900px) {
   .edit-cols, .logins, .requests, .edit .edit-one { grid-template-columns: minmax(0, 1fr); }
   .edit-parts { position: static; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
   .avail { grid-template: "side" "month" "stay" / minmax(0, 1fr); min-height: 0; gap: 1rem; }
   .avail-month { height: auto; }
   .avail-days { grid-template-rows: none; grid-auto-rows: minmax(4.25rem, 1fr); }
+  /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
+  .site-top { position: relative; flex-direction: column; align-items: flex-start; }
+  .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
   .site-foot { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.25rem; }
   .foot-links { order: -1; flex-direction: column; margin-left: 0; }
   .foot-logo { order: -2; }
@@ -644,10 +623,6 @@ body:has(.viewer[open]) { overflow: hidden; }
   .diamante-view svg { height: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
-  .club-text, .club dl { grid-template-columns: minmax(0, 1fr); }
-  .club-courts { grid-template-columns: 1fr 1fr; align-items: center; }
-  .club-courts p { grid-column: auto; margin: 0; }
-  .club-lines { stroke-width: 0.8; }
   .beds-head, .place-text, .reviews-list { grid-template-columns: minmax(0, 1fr); }
   .rooms { grid-template-columns: 1fr 1fr; }
   .tour-rows {
@@ -686,8 +661,8 @@ body:has(.viewer[open]) { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-  /* Two rows */
-  .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(4, auto); gap: 0 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
+  /* Two rows of three */
+  .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 0.5rem; font-size: 1rem; }
   .scene-top nav a, .site-top nav a { padding: 0.3rem 0; }
   .diamante-view svg { height: clamp(15rem, 100svh - 18.5rem, 24rem); }
   .avail-days button { padding: 0.25rem; }
