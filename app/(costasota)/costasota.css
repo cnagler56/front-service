@@ -477,7 +477,6 @@ body:has(.viewer[open]) { overflow: hidden; }
 .admin th + th, .admin td + td { width: 5.5rem; padding-left: 1rem; text-align: right; overflow-wrap: normal; white-space: nowrap; }
 .admin details table { max-width: 36rem; }
 .stat-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem clamp(2rem, 5vw, 4rem); margin-top: 2rem; }
-.stat-check { margin-top: 1rem; font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .stat-note { max-width: 80ch; margin-top: 2rem; color: var(--soft); font-size: 0.875rem; }
 
 .site-foot {
