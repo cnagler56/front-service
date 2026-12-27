@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useGuests } from "./guests";
+import { useTrip } from "./trip";
 import { CONTACT } from "./pages";
 
 /** Mattress sizes in inches, so the plan is drawn to scale. */
@@ -38,7 +38,7 @@ function summary(guests: number) {
 }
 
 export default function BedPlan() {
-  const { guests, setGuests } = useGuests();
+  const { guests, change } = useTrip();
   return (
     <section className="beds" id="beds">
       <div className="beds-head">
@@ -47,7 +47,7 @@ export default function BedPlan() {
           <label htmlFor="party">How many are coming?</label>
           <div className="party-row">
             <input id="party" type="range" min={1} max={MAX_GUESTS} value={guests}
-              onChange={(e) => setGuests(Number(e.target.value))} />
+              onChange={(e) => change({ guests: Number(e.target.value) })} />
             <output htmlFor="party">{guests}</output>
           </div>
           <p aria-live="polite">{summary(guests)}</p>

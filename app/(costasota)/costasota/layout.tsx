@@ -1,11 +1,11 @@
 import SiteFooter from "../_site/SiteFooter";
-import { GuestsProvider } from "../_site/guests";
+import { TripProvider } from "../_site/trip";
 
 export default function CostaSotaPagesLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <GuestsProvider>
+    <TripProvider>
       {children}
       <SiteFooter />
-    </GuestsProvider>
+    </TripProvider>
   );
 }

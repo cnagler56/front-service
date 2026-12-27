@@ -26,4 +26,4 @@ It's all in two places, and nothing in them uses Just4Ag code:
 | `COSTASOTA_VERCEL_TOKEN` | Vercel access token, for the visit numbers on the admin page. |
 | `COSTASOTA_VERCEL_TEAM` | The team's ID, only if the Vercel project belongs to a team. |
 | `COSTASOTA_VERCEL_PROJECT` | The project's ID. Only needed when running it on your own computer. |
-| `COSTASOTA_CALENDARS` | Private calendar links from Airbnb, Vrbo or Google, separated by spaces. Crosses out booked nights. |
+| `COSTASOTA_CALENDARS` | Private calendar links from Airbnb, Vrbo or Google, separated by spaces. Marks booked nights on the Availability page. |

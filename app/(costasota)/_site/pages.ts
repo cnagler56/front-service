@@ -7,6 +7,7 @@ export const ADMIN = `${BASE}/admin`;
 export const LOGIN = `${BASE}/login`;
 /** Tells the menu whether to show Admin and Logout, or Login. It opens nothing by itself. */
 export const ROLE_COOKIE = "costasota_role";
+export const AVAILABILITY = `${BASE}/availability`;
 export const CONTACT = `${BASE}/contact`;
 
 /** The menu, in order. */
@@ -15,5 +16,6 @@ export const PAGES = [
   { href: `${BASE}/photos`, label: "Photos" },
   { href: `${BASE}/things-to-do`, label: "Things to do" },
   { href: `${BASE}/reviews`, label: "Reviews" },
+  { href: AVAILABILITY, label: "Availability" },
   { href: CONTACT, label: "Contact" },
 ];

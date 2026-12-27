@@ -159,6 +159,9 @@ h1, h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .menu-account { display: flex; gap: inherit; }
 .menu-account button { padding: 0.5rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .menu-account button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+@media (max-width: 1200px) {
+  .scene-top nav, .site-top nav { gap: 1.1rem; font-size: 1rem; }
+}
 .tone-court { background: var(--court); color: #fff; }
 .tone-night { background: var(--night); color: var(--lamp); }
 .tone-lamp { background: var(--lamp); }
@@ -410,26 +413,44 @@ body:has(.viewer[open]) { overflow: hidden; }
 .ask .button:hover { background: var(--lamp); }
 .ask-error { flex-basis: 100%; color: var(--lamp); font-weight: 600; }
 .ask-note { margin-top: 1.25rem; max-width: 60ch; }
-.ask-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: start; }
 
-/* Calendar: crossed out is booked, yellow is the stay you picked */
-.cal { min-height: 25rem; margin-top: 1.25rem; }
-.cal-bar { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.9rem; }
-.cal-bar p { flex: 1; font-weight: 700; }
-.cal-bar button { min-height: 2.75rem; padding: 0 1.1rem; border: 2px solid #fff; border-radius: 999px; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.cal-bar button:hover:enabled { background: #fff; color: var(--hill); }
-.cal-bar button:disabled { opacity: 0.4; cursor: default; }
-.cal-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 3vw, 3rem); }
-.cal h2 { margin-bottom: 0.5rem; font-size: 1.375rem; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; text-align: center; }
-.cal-grid span { font-size: 0.875rem; }
-.cal-grid button { height: 2.75rem; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
-.cal-grid button:hover:enabled { background: #fff; color: var(--hill); }
-.cal-grid button:disabled { color: #9db8aa; font-weight: 400; cursor: default; }
-.cal .cal-taken { text-decoration: line-through 2px; }
-.cal-grid .cal-in { background: var(--lamp); color: var(--ink); }
-.cal-grid .cal-end { background: var(--sun); color: var(--ink); }
-.cal-note { margin-top: 0.75rem; font-size: 1rem; }
+/* Availability: one month filling the screen under the menu, controls on the left */
+.avail {
+  display: grid;
+  grid-template: "side month" auto "stay month" 1fr / 14rem minmax(0, 1fr);
+  gap: 1.5rem clamp(1.25rem, 2.5vw, 2.5rem);
+  height: calc(100svh - 6.25rem);
+  min-height: 36rem;
+  padding: 0 var(--edge) 1.5rem;
+  background: var(--lamp);
+  font-size: 1rem;
+}
+.avail-side { grid-area: side; }
+.avail h1 { font-size: 2rem; }
+.avail h2 { margin: 1rem 0 0.75rem; font-size: 1.375rem; }
+.avail-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.avail-side button, .avail-stay button { min-height: 2.5rem; padding: 0 0.9rem; border: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.avail-side button:hover:enabled, .avail-stay button:hover { background: var(--ink); color: #fff; }
+.avail-side button:disabled { opacity: 0.4; cursor: default; }
+.avail-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; margin-top: 1rem; padding: 0; list-style: none; }
+.avail-key li { display: flex; align-items: center; gap: 0.5rem; }
+.avail-key i { width: 1rem; height: 1rem; }
+.avail-side p { margin-top: 1rem; line-height: 1.4; }
+.avail-stay { grid-area: stay; display: grid; align-content: start; justify-items: start; gap: 0.75rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.avail-stay .button { padding: 0.8em 1.1em; border-radius: 0; }
+.avail-month { grid-area: month; display: flex; flex-direction: column; min-width: 0; border: 1px solid #b9a56e; background: #fff; }
+.avail-heads { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0.4rem 0; font-size: 0.875rem; font-weight: 700; text-align: center; }
+.avail-days { flex: 1; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 1px; padding-top: 1px; background: #d9d3c2; }
+.avail-days button { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 0 0.4rem; min-width: 0; padding: 0.4rem 0.5rem; border: 0; border-radius: 0; background: #fff; color: var(--ink); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
+.avail-days span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.avail-days b { font-size: 0.875rem; line-height: 1.7; }
+.avail-days button:hover:enabled { background: #fff3d1; }
+.avail-days button:disabled { color: #6f7772; cursor: default; }
+.avail-days .is-other { background: #f4f1e8; }
+.avail-days .is-today span { padding: 0 0.45rem; border-radius: 999px; background: var(--court); color: #fff; }
+.avail .is-booked, .avail-days .is-booked:disabled { background: var(--ink); color: #fff; }
+.avail-days .is-booked.is-other { background: #5d6a64; }
+.avail .is-stay, .avail-days .is-stay:hover:enabled, .avail-days .is-stay:disabled { background: var(--sun); color: var(--ink); }
 
 /* Login */
 .login { display: grid; align-content: center; justify-items: center; min-height: max(26rem, 100svh - 13rem); padding: 2rem var(--edge); background: #f3f5f4; font-size: 1rem; }
@@ -495,11 +516,10 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
 @media (max-width: 900px) {
-  .ask-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .cal { order: -1; }
+  .avail { grid-template: "side" "month" "stay" / minmax(0, 1fr); height: auto; min-height: 0; gap: 1rem; }
+  .avail-days { grid-template-rows: none; grid-auto-rows: minmax(4.25rem, 1fr); }
   /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
   .site-top { position: relative; flex-direction: column; align-items: flex-start; }
-  .site-top nav { gap: 1.75rem; }
   .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
   .site-foot { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.25rem; }
   .foot-links { order: -1; flex-direction: column; margin-left: 0; }
@@ -542,9 +562,6 @@ body:has(.viewer[open]) { overflow: hidden; }
   .beds-foot .button { text-align: center; }
   .room svg { height: 6.5rem; }
   .ask form { gap: 0.8rem; }
-  .cal-month + .cal-month { display: none; } /* one month at a time on phones */
-  .cal-months { grid-template-columns: minmax(0, 1fr); }
-  .cal-grid button { height: 3rem; }
   .map-text { position: static; width: auto; padding: 2rem var(--edge) 1.5rem; }
   .map-text p { max-width: none; }
   .map { display: flex; flex-direction: column-reverse; }
@@ -560,9 +577,20 @@ body:has(.viewer[open]) { overflow: hidden; }
   .ask input, .ask select { width: 100%; }
 }
 
+@media (max-width: 560px) {
+  /* Two rows of three */
+  .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 0.5rem; font-size: 1rem; }
+  .scene-top nav a, .site-top nav a { padding: 0.3rem 0; }
+  .diamante-view svg { height: clamp(15rem, 100svh - 18.5rem, 24rem); }
+  .avail-days button { padding: 0.25rem; }
+  .avail-days b { width: 100%; font-size: 0.6875rem; line-height: 1.3; }
+}
+
 /* Room for Admin and Logout beside the name */
 @media (max-width: 400px) {
   .site-home { gap: 0.5rem; font-size: 1.3125rem; }
+  .avail-days button { padding: 0.2rem; }
+  .avail-days b { font-size: 0.625rem; }
   .site-home .scene-logo { height: 3.25rem; }
   .scene-top .menu-account, .site-top .menu-account { gap: 0.8rem; }
 }
