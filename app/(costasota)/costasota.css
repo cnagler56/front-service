@@ -159,7 +159,7 @@ h1, h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .menu-account { display: flex; gap: inherit; }
 .menu-account button { padding: 0.5rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .menu-account button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
-@media (max-width: 1200px) {
+@media (max-width: 1270px) {
   .scene-top nav, .site-top nav { gap: 1.1rem; font-size: 1rem; }
 }
 .tone-court { background: var(--court); color: #fff; }
@@ -619,11 +619,11 @@ body:has(.viewer[open]) { overflow: hidden; }
 .foot-logo { flex: none; height: 4.25rem; width: auto; }
 .foot-links { display: flex; gap: 0.25rem 1.5rem; margin-left: auto; }
 
-@media (max-width: 1000px) {
+@media (max-width: 1070px) {
   /* The full menu won't fit beside the name, so it goes underneath, with login across from the logo. */
   .site-top { position: relative; flex-direction: column; align-items: flex-start; }
   .site-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
-  .scene-top nav { gap: min(1rem, 1.5vw); font-size: min(1rem, 2vw); white-space: nowrap; }
+  .scene-top nav { gap: min(1rem, 1.4vw); font-size: min(1rem, 1.85vw); white-space: nowrap; }
 }
 
 @media (max-width: 900px) {
@@ -647,7 +647,7 @@ body:has(.viewer[open]) { overflow: hidden; }
   .scene-foot .button { text-align: center; }
   .scene-top, .site-top { position: relative; flex-direction: column; align-items: flex-start; }
   .scene-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
-  .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
+  .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: min(1rem, 2.5vw); }
   .diamante-view { --tall: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }

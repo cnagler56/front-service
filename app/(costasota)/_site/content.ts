@@ -53,18 +53,6 @@ export const PARTS: { key: Part; label: string; fields: Field[] }[] = [
     ],
   },
   {
-    key: "club", label: "The club", fields: [
-      { key: "title", label: "Page heading", kind: "line" },
-      { key: "lead", label: "Introduction", kind: "text" },
-      { key: "courts", label: "YouTube link for the big upright video", kind: "video", optional: true, hint: "An upright one, like a YouTube Short, fits best. Leave it empty to show no video." },
-      { key: "pool", label: "YouTube link for the smaller wide video", kind: "video", optional: true, hint: "Leave it empty to show no video." },
-      { key: "details", label: "Details", kind: "list", one: "detail", fields: item("Heading") },
-      { key: "button", label: "Button text", kind: "line" },
-      { key: "link", label: "Button link", kind: "link" },
-      { key: "note", label: "Note at the bottom", kind: "text", optional: true },
-    ],
-  },
-  {
     key: "todo", label: "Things to do", fields: [
       { key: "title", label: "Page heading", kind: "line" },
       { key: "featured", label: "Featured place", kind: "group", hint: "The zip line drawing stays the same whatever you write here.", fields: [
@@ -83,9 +71,15 @@ export const PARTS: { key: Part; label: string; fields: Field[] }[] = [
     ],
   },
   {
-    key: "beds", label: "Beds", fields: [
+    key: "club", label: "The club", fields: [
       { key: "title", label: "Page heading", kind: "line" },
-      { key: "note", label: "Note under the bed plan", kind: "text" },
+      { key: "lead", label: "Introduction", kind: "text" },
+      { key: "courts", label: "YouTube link for the big upright video", kind: "video", optional: true, hint: "An upright one, like a YouTube Short, fits best. Leave it empty to show no video." },
+      { key: "pool", label: "YouTube link for the smaller wide video", kind: "video", optional: true, hint: "Leave it empty to show no video." },
+      { key: "details", label: "Details", kind: "list", one: "detail", fields: item("Heading") },
+      { key: "button", label: "Button text", kind: "line" },
+      { key: "link", label: "Button link", kind: "link" },
+      { key: "note", label: "Note at the bottom", kind: "text", optional: true },
     ],
   },
   {
@@ -96,6 +90,12 @@ export const PARTS: { key: Part; label: string; fields: Field[] }[] = [
         { key: "who", label: "Who", kind: "line" },
         { key: "when", label: "When", kind: "line" },
       ] },
+    ],
+  },
+  {
+    key: "beds", label: "Beds", fields: [
+      { key: "title", label: "Page heading", kind: "line" },
+      { key: "note", label: "Note under the bed plan", kind: "text" },
     ],
   },
   {

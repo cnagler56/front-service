@@ -7,7 +7,7 @@ import { changeMarked, readFeeds, readMarked } from "./bookings";
 import { check, PARTS, type Content, type Part } from "./content";
 import { changeNotes, readNotes } from "./notes";
 import type { Note } from "./owners";
-import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
+import { AVAILABILITY, CONTACT, PAGES } from "./pages";
 import { readRequests } from "./requests";
 import { isOwner, whoIsIn } from "./session";
 import { changeContent, withStart } from "./siteContent";
@@ -115,6 +115,6 @@ export async function savePart<P extends Part>(part: P, value: Content[P], befor
     console.error("Costa Sota page could not be saved:", e instanceof Error ? e.message : e);
     return { error: "That didn\u2019t save. Try again in a minute." };
   }
-  for (const path of [HOME, ...PAGES.map((p) => p.href)]) revalidatePath(path);
+  for (const path of PAGES.map((p) => p.href)) revalidatePath(path);
   return { saved: next };
 }

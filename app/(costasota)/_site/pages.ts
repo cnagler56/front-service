@@ -17,11 +17,12 @@ export const CONTACT = `${BASE}/contact`;
 
 /** The menu, in order. */
 export const PAGES = [
-  { href: `${BASE}/beds`, label: "Beds" },
+  { href: HOME, label: "Home" },
   { href: `${BASE}/photos`, label: "Photos" },
-  { href: CLUB, label: "The club" },
   { href: `${BASE}/things-to-do`, label: "Things to do" },
+  { href: CLUB, label: "The club" },
   { href: `${BASE}/reviews`, label: "Reviews" },
   { href: AVAILABILITY, label: "Availability" },
+  { href: `${BASE}/beds`, label: "Beds" },
   { href: CONTACT, label: "Contact" },
 ];
