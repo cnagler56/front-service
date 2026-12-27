@@ -9,13 +9,13 @@ It's all in two places, and nothing in them uses Just4Ag code:
 
 ## Moving it to its own project
 
-1. Start a Next.js project and add `@vercel/analytics`.
+1. Start a Next.js project and add `@vercel/analytics` and `@vercel/blob`.
 2. Copy both folders above into it. Move the contents of `app/(costasota)/costasota/` up into `app/(costasota)/`, and merge the two `layout.tsx` files.
 3. Each page is now one folder higher, so take one `../` off its `_site` imports (`../../_site/Logo` becomes `../_site/Logo`; in the opening page, `../_site/` becomes `./_site/`).
 4. In `_site/pages.ts`, set `BASE` to `""`. The menu, links, admin page and visit counts follow it.
 5. In `layout.tsx`, remove `robots` so search engines can list the site.
 6. In `_site/SiteFooter.tsx`, remove the "Back to Just4Ag" link.
-7. Add the settings below to the new Vercel project, with the new project's own token, and turn on Web Analytics there.
+7. Add the settings below to the new Vercel project, with the new project's own token, and turn on Web Analytics there. Create a private Blob store in it too, and copy `costasota/bookings.json` over from the old one.
 8. In Just4Ag, delete both folders and the Costa Sota link in `src/components/NavigationBar/navigationBar.tsx`.
 
 ## Settings (environment variables)
@@ -26,4 +26,5 @@ It's all in two places, and nothing in them uses Just4Ag code:
 | `COSTASOTA_VERCEL_TOKEN` | Vercel access token, for the visit numbers on the admin page. |
 | `COSTASOTA_VERCEL_TEAM` | The team's ID, only if the Vercel project belongs to a team. |
 | `COSTASOTA_VERCEL_PROJECT` | The project's ID. Only needed when running it on your own computer. |
+| `BLOB_STORE_ID` | Vercel adds this itself when a private Blob store is connected. It holds the days owners mark as booked. |
 | `COSTASOTA_CALENDARS` | Private calendar links from Airbnb, Vrbo or Google, separated by spaces. Marks booked nights on the Availability page. |

@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-import { addDays, overlaps, type Stay } from "./booked";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { addDays, nightsBetween, overlaps, type Booking, type Stay } from "./booked";
+import OwnerPanel from "./OwnerPanel";
+import { ownerView, type OwnerView } from "./ownerActions";
 import { CONTACT } from "./pages";
+import { useOwnerRole } from "./role";
 import { useTrip } from "./trip";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -25,21 +28,36 @@ const firstOfMonth = (iso: string, ahead: number) => {
   return new Date(Date.UTC(y, m - 1 + ahead, 1)).toISOString().slice(0, 10);
 };
 
-/** One month filling the screen, controls on the left. Pick the day you arrive, then the day you leave. */
+/**
+ * One month filling the screen, controls on the left. Guests pick the days they want to ask about. Signed-in
+ * owners pick days the same way to mark them booked, and can click a booking to see or remove it.
+ */
 export default function Availability({ booked }: { booked: Stay[] | null }) {
   const { arrive, leave, change } = useTrip();
   const today = useToday();
   const [ahead, setAhead] = useState(0);
+  const role = useOwnerRole();
+  const [owner, setOwner] = useState<OwnerView | null>(null);
+  const [selected, setSelected] = useState<Booking | "feed" | null>(null);
+  useEffect(() => {
+    if (role) ownerView().then(setOwner, () => setOwner(null));
+  }, [role]);
   if (!today) return <section className="avail"><h1>Availability</h1></section>;
 
-  const stays = booked ?? [];
+  const stays = owner ? [...owner.marked, ...owner.feeds] : booked ?? [];
   const month = firstOfMonth(today, ahead);
   const gridStart = addDays(month, -new Date(month).getUTCDay());
   const choosingLeave = !!arrive && !leave;
   const canLeave = (day: string) => choosingLeave && day > arrive && !overlaps(stays, arrive, day);
   const canArrive = (day: string) => day >= today && !overlaps(stays, day, addDays(day, 1));
-  const nights = arrive && leave > arrive ? (Date.parse(leave) - Date.parse(arrive)) / 86_400_000 : 0;
-  const pick = (day: string) => change(canLeave(day) ? { leave: day } : { arrive: day, leave: "" });
+  const nights = arrive && leave > arrive ? nightsBetween(arrive, leave) : 0;
+  const clear = () => { setSelected(null); change({ arrive: "", leave: "" }); };
+  const pick = (day: string) => {
+    if (canLeave(day)) return change({ leave: day });
+    if (canArrive(day)) { setSelected(null); return change({ arrive: day, leave: "" }); }
+    clear(); // only owners can click a booked day
+    setSelected(owner?.marked.find((b) => b.start <= day && b.end > day) ?? "feed");
+  };
 
   return (
     <section className="avail">
@@ -52,13 +70,18 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
           {ahead > 0 && <button type="button" onClick={() => setAhead(0)}>This month</button>}
         </div>
         <ul className="avail-key">
-          {booked && <li><i className="is-booked" />Booked</li>}
+          {(owner || booked) && <li><i className="is-booked" />Booked</li>}
           <li><i className="is-stay" />Your dates</li>
         </ul>
-        {!booked && <p>Bookings aren&rsquo;t on this calendar yet. Pick the dates you want and we&rsquo;ll write back to say if the house is open.</p>}
+        {!owner && !booked && <p>Bookings aren&rsquo;t on this calendar yet. Pick the dates you want and we&rsquo;ll write back to say if the house is open.</p>}
+        {!owner && booked && <p>We&rsquo;ll confirm your dates when you write.</p>}
       </div>
 
       <div className="avail-stay">
+        {owner ? (
+          <OwnerPanel key={`${arrive}${leave}${selected === "feed" ? "feed" : selected?.id}`} ready={owner.ready} arrive={arrive} leave={leave}
+            selected={selected} say={short} onClear={clear} onSaved={(marked) => { setOwner({ ...owner, marked }); clear(); }} />
+        ) : <>
         <p aria-live="polite">
           {nights ? <><b>{short(arrive)} to {short(leave)}</b><br />{nights} {nights === 1 ? "night" : "nights"}</>
             : choosingLeave ? <><b>Arriving {short(arrive)}</b><br />Now pick the day you leave.</>
@@ -66,6 +89,7 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
         </p>
         {nights > 0 && <Link className="button" href={CONTACT}>Ask about these dates</Link>}
         {arrive && <button type="button" onClick={() => change({ arrive: "", leave: "" })}>Clear dates</button>}
+        </>}
       </div>
 
       <div className="avail-month">
@@ -74,12 +98,13 @@ export default function Availability({ booked }: { booked: Stay[] | null }) {
           {Array.from({ length: 42 }, (_, i) => {
             const day = addDays(gridStart, i);
             const taken = day >= today && overlaps(stays, day, addDays(day, 1));
+            const chosen = !!selected && selected !== "feed" && selected.start <= day && selected.end > day;
             const inStay = day === arrive || (!!leave && day > arrive && day <= leave);
             const label = day === arrive ? "Arrive" : day === leave ? "Leave" : taken ? "Booked" : "";
-            const look = [inStay ? "is-stay" : taken && "is-booked", day.slice(0, 7) !== month.slice(0, 7) && "is-other", day === today && "is-today"].filter(Boolean).join(" ");
+            const look = [inStay ? "is-stay" : taken && "is-booked", chosen && "is-chosen", day.slice(0, 7) !== month.slice(0, 7) && "is-other", day === today && "is-today"].filter(Boolean).join(" ");
             return (
               <button key={day} type="button" className={look || undefined} aria-pressed={day === arrive || day === leave}
-                disabled={!canArrive(day) && !canLeave(day)} onClick={() => pick(day)}
+                disabled={!canArrive(day) && !canLeave(day) && !(owner && taken)} onClick={() => pick(day)}
                 aria-label={named(day, { weekday: "long", month: "long", day: "numeric" }) + (label && `, ${label.toLowerCase()}`)}>
                 <span>{Number(day.slice(8))}</span>{label && <b>{label}</b>}
               </button>

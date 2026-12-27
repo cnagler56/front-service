@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Availability from "../../_site/Availability";
 import SiteHeader from "../../_site/SiteHeader";
-import { getBooked } from "../../_site/booked";
+import { getBooked } from "../../_site/bookings";
 
 export const metadata: Metadata = {
   title: "Availability",

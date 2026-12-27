@@ -438,6 +438,14 @@ body:has(.viewer[open]) { overflow: hidden; }
 .avail-side p { margin-top: 1rem; line-height: 1.4; }
 .avail-stay { grid-area: stay; display: grid; align-content: start; justify-items: start; gap: 0.75rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
 .avail-stay .button { padding: 0.8em 1.1em; border-radius: 0; }
+.avail-stay form { display: grid; gap: 0.75rem; width: 100%; }
+.avail-stay label { display: grid; gap: 0.3rem; font-weight: 700; }
+.avail-stay input { width: 100%; height: 2.75rem; padding: 0 0.7rem; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: inherit; }
+.avail-stay .is-main { background: var(--ink); color: #fff; }
+.avail-stay .is-main:hover { background: var(--court-deep); border-color: var(--court-deep); }
+.avail-stay button:disabled { opacity: 0.6; cursor: default; }
+.avail-note { overflow-wrap: anywhere; }
+.avail-error { color: #8c1d12; font-weight: 700; }
 .avail-month { grid-area: month; display: flex; flex-direction: column; min-width: 0; border: 1px solid #b9a56e; background: #fff; }
 .avail-heads { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0.4rem 0; font-size: 0.875rem; font-weight: 700; text-align: center; }
 .avail-days { flex: 1; display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(7, minmax(0, 1fr)); gap: 1px; padding-top: 1px; background: #d9d3c2; }
@@ -448,8 +456,9 @@ body:has(.viewer[open]) { overflow: hidden; }
 .avail-days button:disabled { color: #6f7772; cursor: default; }
 .avail-days .is-other { background: #f4f1e8; }
 .avail-days .is-today span { padding: 0 0.45rem; border-radius: 999px; background: var(--court); color: #fff; }
-.avail .is-booked, .avail-days .is-booked:disabled { background: var(--ink); color: #fff; }
+.avail .is-booked, .avail-days .is-booked:disabled, .avail-days .is-booked:hover:enabled { background: var(--ink); color: #fff; }
 .avail-days .is-booked.is-other { background: #5d6a64; }
+.avail-days .is-booked.is-chosen, .avail-days .is-booked.is-chosen:hover:enabled { background: var(--court); }
 .avail .is-stay, .avail-days .is-stay:hover:enabled, .avail-days .is-stay:disabled { background: var(--sun); color: var(--ink); }
 
 /* Login */
