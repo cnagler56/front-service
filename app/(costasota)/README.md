@@ -14,9 +14,8 @@ It's all in two places, and nothing in them uses Just4Ag code:
 3. Each page is now one folder higher, so take one `../` off its `_site` imports (`../../_site/Logo` becomes `../_site/Logo`; in the opening page, `../_site/` becomes `./_site/`).
 4. In `_site/pages.ts`, set `BASE` to `""`. The menu, links, admin page and visit counts follow it.
 5. In `layout.tsx`, remove `robots` so search engines can list the site.
-6. In `_site/SiteFooter.tsx`, remove the "Back to Just4Ag" link.
-7. Add the settings below to the new Vercel project, with the new project's own token, and turn on Web Analytics there. Create a private Blob store in it too, and copy the whole `costasota/` folder over from the old one.
-8. In Just4Ag, delete both folders and the Costa Sota link in `src/components/NavigationBar/navigationBar.tsx`.
+6. Add the settings below to the new Vercel project, with the new project's own token, and turn on Web Analytics there. Create a private Blob store in it too, and copy the whole `costasota/` folder over from the old one.
+7. In Just4Ag, delete both folders and the Costa Sota link in `src/components/NavigationBar/navigationBar.tsx`.
 
 ## Settings (environment variables)
 

@@ -311,10 +311,16 @@ body:has(.viewer[open]) { overflow: hidden; }
 .todo { background: var(--lamp); }
 .todo-jump { display: inline-block; margin: -0.75rem 0 0.5rem; padding: 0.5rem var(--edge); font-weight: 600; }
 .diamante { background: var(--ink); color: #fff; }
-.diamante-view { position: relative; background: var(--sun); color: var(--ink); }
+.diamante-view { --tall: clamp(17rem, 100svh - 14rem, 56vw); position: relative; display: flex; overflow: hidden; background: var(--sun); color: var(--ink); }
 .diamante-view h2 { position: absolute; top: clamp(1.25rem, 4svh, 3rem); right: var(--edge); max-width: 11ch; font-size: clamp(2.25rem, min(7vw, 12svh), 6.5rem); line-height: 0.92; text-align: right; }
 /* Fills what the menu and title leave of the first screen, so the whole scene shows without scrolling */
-.diamante-view svg { width: 100%; height: clamp(17rem, 100svh - 14rem, 56vw); }
+.diamante-view svg { flex: 1; min-width: 0; height: var(--tall); }
+.diamante-video { flex: none; height: var(--tall); aspect-ratio: 9 / 16; }
+.diamante-video button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.diamante-video img, .diamante-video iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; background: #000; }
+.diamante-video .button { position: absolute; left: 50%; bottom: 1rem; padding: 0.75em 1.2em; transform: translateX(-50%); }
+.diamante-video button:hover .button { background: var(--lamp); }
+.diamante-video button:focus-visible { outline: 4px solid var(--court); outline-offset: -4px; }
 .dv-sea { fill: var(--court); }
 .dv-far { fill: var(--hill); }
 .dv-near { fill: var(--ink); }
@@ -359,7 +365,9 @@ body:has(.viewer[open]) { overflow: hidden; }
   .nearby dt { font-size: 1.125rem; }
   .nearby dd { margin: 0; max-width: 56ch; font-size: 1.0625rem; line-height: 1.4; }
   .diamante-view h2 { font-size: min(4.6vw, 9svh, 5rem); }
-  .diamante-view svg { height: clamp(17rem, 100svh - 24rem, 30rem); }
+  /* Half the page, less the video and the edges, so the title stays off the video */
+  .diamante-video + h2 { font-size: min((50vw - var(--tall) * 0.5625 - var(--edge) * 2) / 7.4, 5rem); }
+  .diamante-view { --tall: clamp(17rem, 100svh - 24rem, 30rem); }
   .diamante-lead { font-size: clamp(1.25rem, 1.7vw, 1.75rem); }
   .diamante dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 2rem; margin: 1.25rem 0 1.5rem; }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
@@ -620,7 +628,7 @@ body:has(.viewer[open]) { overflow: hidden; }
   .scene-top, .site-top { position: relative; flex-direction: column; align-items: flex-start; }
   .scene-top .menu-account { position: absolute; top: 1.4rem; right: var(--edge); gap: 1.25rem; }
   .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
-  .diamante-view svg { height: clamp(15rem, 100svh - 16.5rem, 24rem); }
+  .diamante-view { --tall: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
   .beds-head, .place-text, .reviews-list { grid-template-columns: minmax(0, 1fr); }
@@ -664,7 +672,11 @@ body:has(.viewer[open]) { overflow: hidden; }
   /* Two rows of three */
   .scene-top nav, .site-top nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 0.5rem; font-size: 1rem; }
   .scene-top nav a, .site-top nav a { padding: 0.3rem 0; }
-  .diamante-view svg { height: clamp(15rem, 100svh - 18.5rem, 24rem); }
+  .diamante-view { --tall: clamp(15rem, 100svh - 18.5rem, 24rem); }
+  /* Upright video, upright phone: it gets the full width, under the drawing. */
+  .diamante-view { flex-direction: column-reverse; }
+  .diamante-view svg { flex: none; width: 100%; }
+  .diamante-video { width: 100%; height: auto; }
   .avail-days button { padding: 0.25rem; }
   .avail-days b { width: 100%; font-size: 0.6875rem; line-height: 1.3; }
 }

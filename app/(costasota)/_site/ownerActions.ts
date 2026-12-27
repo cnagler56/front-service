@@ -4,13 +4,13 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { isDate, nightsBetween, overlaps, type Booking, type Stay } from "./booked";
 import { changeMarked, readFeeds, readMarked } from "./bookings";
-import { check, PARTS, START, type Content, type Part } from "./content";
+import { check, PARTS, type Content, type Part } from "./content";
 import { changeNotes, readNotes } from "./notes";
 import type { Note } from "./owners";
 import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
 import { readRequests } from "./requests";
 import { isOwner, whoIsIn } from "./session";
-import { changeContent } from "./siteContent";
+import { changeContent, withStart } from "./siteContent";
 import { canSave } from "./storage";
 
 export type OwnerView = { ready: boolean; marked: Booking[]; feeds: Stay[]; notes: Note[]; me: string };
@@ -105,7 +105,7 @@ export async function savePart<P extends Part>(part: P, value: Content[P], befor
   }
   try {
     await changeContent((now) => {
-      if (JSON.stringify(now[part] ?? START[part]) !== JSON.stringify(before)) {
+      if (JSON.stringify(withStart(now)[part]) !== JSON.stringify(before)) {
         throw new Refused("Someone else changed this page after you opened it. Copy anything you want to keep, then reload.");
       }
       return { ...now, [part]: next };

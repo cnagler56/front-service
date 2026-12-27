@@ -1,10 +1,12 @@
 import type { Content } from "./content";
+import Video from "./Video";
 
 /** The featured day out. The drawing is of the zip line at Diamante. */
-export default function Featured({ name, lead, details, button, link }: Content["todo"]["featured"]) {
+export default function Featured({ name, lead, details, button, link, video }: Content["todo"]["featured"]) {
   return (
     <section className="diamante">
       <div className="diamante-view">
+        <Video className="diamante-video" link={video} title={name} />
         <h2>{name}</h2>
         <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <path className="dv-sea" d="M0 330H1600V560H0Z" />

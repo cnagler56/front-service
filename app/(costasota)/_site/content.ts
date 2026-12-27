@@ -8,7 +8,7 @@ export type Content = {
   photos: { title: string; video: string; groups: { room: string; shots: Shot[] }[] };
   todo: {
     title: string;
-    featured: { name: string; lead: string; details: Item[]; button: string; link: string };
+    featured: { name: string; lead: string; details: Item[]; button: string; link: string; video: string };
     groups: { far: string; things: Item[] }[];
     note: string;
   };
@@ -60,6 +60,7 @@ export const PARTS: { key: Part; label: string; fields: Field[] }[] = [
         { key: "details", label: "Details", kind: "list", one: "detail", fields: item("Heading") },
         { key: "button", label: "Button text", kind: "line" },
         { key: "link", label: "Button link", kind: "link" },
+        { key: "video", label: "YouTube link for the video", kind: "video", optional: true, hint: "An upright one, like a YouTube Short, fits best. Leave it empty to show no video." },
       ] },
       { key: "groups", label: "Everything else, by distance", kind: "list", one: "distance", fields: [
         { key: "far", label: "How far", kind: "line" },
@@ -183,6 +184,7 @@ export const START: Content = {
       ],
       button: "See passes and book",
       link: "https://www.diamanteecoadventurepark.com/",
+      video: "https://www.youtube.com/shorts/cGdIFjoGffM", // on the park's own channel
     },
     groups: [
       {

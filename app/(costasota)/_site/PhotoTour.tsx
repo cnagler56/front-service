@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import HouseVideo from "./HouseVideo";
 import type { Content } from "./content";
 import { at, toRows } from "./tour";
+import Video from "./Video";
 
 export default function PhotoTour({ title, video, groups }: Content["photos"]) {
   const shots = groups.flatMap((g) => toRows(g.shots).flat());
@@ -20,7 +20,7 @@ export default function PhotoTour({ title, video, groups }: Content["photos"]) {
   return (
     <section className="tour" id="photos">
       <h1>{title}</h1>
-      <HouseVideo link={video} />
+      <Video link={video} title="Villa Costa Sota" poster="/costasota/tour/deck-loungers-1600.webp" />
       {groups.filter((g) => g.shots.length).map((group, i) => (
         <div key={i} className="tour-group">
           <h2>{group.room}</h2>
