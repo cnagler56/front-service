@@ -186,7 +186,6 @@ h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .tour { padding: clamp(4rem, 9vw, 8rem) 0 0; background: var(--night); color: var(--lamp); }
 .tour h2, .tour h3 { padding: 0 var(--edge); }
 .tour-group { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
-.tour h2 + .tour-group { margin-top: 2rem; }
 .tour h3 { margin-bottom: 0.9rem; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.2; }
 .tour-rows { display: grid; gap: 4px; }
 .tour-row { display: flex; gap: 4px; }
@@ -202,6 +201,13 @@ h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .tour-shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .tour-shot:hover img { transform: scale(1.03); }
 .tour-shot:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
+
+.video { margin: 2rem var(--edge) 0; }
+.video button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.video img, .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 72svh; border: 0; object-fit: cover; background: #000; }
+.video .button { position: absolute; left: clamp(1rem, 2.5vw, 2.25rem); bottom: clamp(1rem, 2.5vw, 2.25rem); background: var(--sun); color: var(--ink); }
+.video button:hover .button { background: var(--lamp); }
+.video button:focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; }
 
 .viewer {
   width: 100%;
@@ -239,6 +245,51 @@ h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 }
 .viewer-buttons button:hover { background: #fff; }
 body:has(.viewer[open]) { overflow: hidden; }
+
+/* Getting there: the sea is the court blue, the land is the hillside green */
+.map { position: relative; overflow: hidden; background: var(--court); color: #fff; }
+.map-canvas { position: relative; }
+.map-canvas svg { width: 100%; height: auto; }
+.map-land { fill: var(--hill); }
+.map-roads { fill: none; stroke: #4d7c63; stroke-width: 2; }
+.map-route { fill: none; stroke: var(--sun); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.map-place {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.map-place span { position: absolute; }
+.map-right span { left: 20px; top: -4px; }
+.map-left span { right: 20px; top: -4px; }
+.map-above span { right: -8px; bottom: 24px; }
+.map-below span { left: 50%; top: 24px; transform: translateX(-50%); }
+.map-major { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: var(--sun); font-size: 1.375rem; font-weight: 800; }
+.map-credit { position: absolute; right: var(--edge); bottom: 0.75rem; font-size: 0.8125rem; }
+.map-text { position: absolute; top: clamp(2rem, 5vw, 4.5rem); left: var(--edge); width: 32%; }
+.map-text h2 { font-size: clamp(2rem, 3.9vw, 4rem); }
+.map-text p { max-width: 34ch; margin-top: 1.25rem; }
+
+/* Things to do, by distance */
+.nearby { padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--lamp); }
+.nearby h2 { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+.nearby-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 1rem 2rem;
+  padding: 1.75rem 0 2.25rem;
+  border-top: 4px solid var(--ink);
+}
+.nearby h3 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; }
+.nearby dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 2.5rem; }
+.nearby dt { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+.nearby dd { margin: 0.35rem 0 0; max-width: 42ch; }
+.nearby-note { padding-top: 1.25rem; border-top: 4px solid var(--ink); }
 
 /* Reviews */
 .reviews { padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--bloom); }
@@ -319,6 +370,15 @@ body:has(.viewer[open]) { overflow: hidden; }
   .tour-row { display: contents; }
   .tour-shot { flex: 0 0 auto; height: 52vw; scroll-snap-align: start; }
   .tour { padding-bottom: 3rem; }
+  .map-text { position: static; width: auto; padding: 4rem var(--edge) 2rem; }
+  .map-text p { max-width: none; }
+  .map { display: flex; flex-direction: column-reverse; }
+  .map-canvas { width: 190%; margin-left: -82%; }
+  .map-canvas .map-credit { right: 6.5%; }
+  .map-left { display: none; } /* no room for its label; it's still in the list below */
+  .map-place { font-size: 0.9375rem; }
+  .map-major { width: 18px; height: 18px; margin: -9px 0 0 -9px; font-size: 1.0625rem; }
+  .nearby-group, .nearby dl { grid-template-columns: minmax(0, 1fr); }
   .viewer-bar { flex-direction: column; align-items: stretch; }
   .viewer-buttons button { flex: 1; }
   .ask form { display: grid; grid-template-columns: minmax(0, 1fr); }

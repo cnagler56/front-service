@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import HouseVideo from "./HouseVideo";
 import { TOUR, type Shot } from "./tour";
 
 const SHOTS = TOUR.flatMap((group) => group.rows.flat());
@@ -20,6 +21,7 @@ export default function PhotoTour() {
   return (
     <section className="tour" id="photos">
       <h2>Have a look around</h2>
+      <HouseVideo />
       {TOUR.map((group) => (
         <div key={group.room} className="tour-group">
           <h3>{group.room}</h3>

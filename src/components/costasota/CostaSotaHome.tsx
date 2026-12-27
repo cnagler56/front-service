@@ -4,6 +4,8 @@ import { useState } from "react";
 import DayNightHero from "./DayNightHero";
 import BedPlan from "./BedPlan";
 import PhotoTour from "./PhotoTour";
+import GettingThere from "./GettingThere";
+import Nearby from "./Nearby";
 import Reviews from "./Reviews";
 import AskForm from "./AskForm";
 import { photo } from "./photo";
@@ -34,6 +36,8 @@ export default function CostaSotaHome() {
           </div>
         </section>
 
+        <GettingThere />
+        <Nearby />
         <Reviews />
 
         <AskForm guests={guests} onGuests={setGuests} />
