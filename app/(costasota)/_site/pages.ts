@@ -4,6 +4,8 @@ export const BASE = "/costasota";
 export const HOME = BASE || "/";
 /** Only owners see this in the menu, and only they can open it. */
 export const ADMIN = `${BASE}/admin`;
+export const EDIT = `${ADMIN}/edit`;
+export const MEDIA = `${BASE}/media`;
 export const LOGIN = `${BASE}/login`;
 /** Tells the menu whether to show Admin and Logout, or Login. It opens nothing by itself. */
 export const ROLE_COOKIE = "costasota_role";

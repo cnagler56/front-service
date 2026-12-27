@@ -1,0 +1,11 @@
+import { ADMIN, EDIT } from "./pages";
+
+/** Plain links, so the browser can warn an owner who leaves with unsaved changes. */
+export default function AdminNav({ on }: { on: "visitors" | "edit" }) {
+  return (
+    <nav className="admin-tabs" aria-label="Admin">
+      <a href={ADMIN} aria-current={on === "visitors" ? "page" : undefined}>Visitors</a>
+      <a href={EDIT} aria-current={on === "edit" ? "page" : undefined}>Edit site</a>
+    </nav>
+  );
+}

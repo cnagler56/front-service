@@ -1,6 +1,6 @@
 import "server-only";
-import { BlobNotFoundError, get, head, put } from "@vercel/blob";
 import { addDays, type Booking, type Stay } from "./booked";
+import { changeJson, readJson } from "./storage";
 
 /** Pulls just the dates out of an .ics calendar. Names and notes are dropped, so they never reach the page. */
 export function parseStays(ics: string): Stay[] {
@@ -30,33 +30,11 @@ export async function readFeeds(): Promise<Stay[] | null> {
   return all.flat();
 }
 
-/** What the owners marked, kept as one small file in a private Vercel Blob store. */
+/** What the owners marked. */
 const FILE = "costasota/bookings.json";
-export const canSave = () => !!(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN);
-
 /** Null until an owner saves the first booking. */
-export async function readMarked(): Promise<Booking[] | null> {
-  if (!canSave()) return null;
-  const file = await get(FILE, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(10_000) });
-  return file?.stream ? new Response(file.stream).json() : null;
-}
-
-/** Saves a change. If another owner saved in between, it starts over from their version. */
-export async function changeMarked(change: (now: Booking[]) => Booking[]): Promise<Booking[]> {
-  for (let tries = 1; ; tries++) {
-    const ifMatch = await head(FILE).then((f) => f.etag, (e) => {
-      if (e instanceof BlobNotFoundError) return undefined;
-      throw e;
-    });
-    const next = change((ifMatch && await readMarked()) || []);
-    try {
-      await put(FILE, JSON.stringify(next), { access: "private", contentType: "application/json", ...(ifMatch && { allowOverwrite: true, ifMatch }) });
-      return next;
-    } catch (e) {
-      if (tries === 3) throw e;
-    }
-  }
-}
+export const readMarked = () => readJson<Booking[]>(FILE);
+export const changeMarked = (change: (now: Booking[]) => Booking[]) => changeJson<Booking[]>(FILE, (now) => change(now ?? []));
 
 /**
  * Every booked stay, dates only, for the pages guests see. Null when nothing is connected or something can't be

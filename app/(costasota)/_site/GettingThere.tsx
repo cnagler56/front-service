@@ -9,7 +9,7 @@ const PLACES = [
   { name: "Playa Ocotal", x: 49.91, y: 59.68, side: "left" },
 ];
 
-export default function GettingThere() {
+export default function GettingThere({ title, text }: { title: string; text: string }) {
   return (
     <section className="map" id="getting-there">
       <div className="map-canvas">
@@ -28,11 +28,8 @@ export default function GettingThere() {
         <a className="map-credit" href="https://www.openstreetmap.org/copyright">Map data from OpenStreetMap</a>
       </div>
       <div className="map-text">
-        <h2>Seventeen miles from the airport</h2>
-        <p>
-          Fly into Liberia (LIR). From there it&rsquo;s 30 to 40 minutes on two paved roads: Route 21 south, then Route
-          151 west until you reach Playas del Coco. The house is about five minutes from the beach in town.
-        </p>
+        <h2>{title}</h2>
+        <p>{text}</p>
       </div>
     </section>
   );

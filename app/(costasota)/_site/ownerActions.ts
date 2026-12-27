@@ -3,16 +3,19 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { addDays, nightsBetween, overlaps, type Booking, type Stay } from "./booked";
-import { canSave, changeMarked, readFeeds, readMarked } from "./bookings";
-import { AVAILABILITY, CONTACT } from "./pages";
+import { changeMarked, readFeeds, readMarked } from "./bookings";
+import { check, PARTS, START, type Content, type Part } from "./content";
+import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
 import { isOwner } from "./session";
+import { changeContent } from "./siteContent";
+import { canSave } from "./storage";
 
 export type OwnerView = { ready: boolean; marked: Booking[]; feeds: Stay[] };
 export type Saved = { marked: Booking[] } | { error: string };
 
 /** Shown to the owner as written. */
 class Refused extends Error {}
-const SIGNED_OUT = "You\u2019ve been logged out. Log in again to change bookings.";
+const SIGNED_OUT = "You\u2019ve been logged out. Log in again to save.";
 
 /** The bookings with their notes. Null for anyone who isn't a signed-in owner. */
 export async function ownerView(): Promise<OwnerView | null> {
@@ -49,4 +52,31 @@ export async function markBooked(start: string, end: string, note: string): Prom
 export async function removeBooking(id: string): Promise<Saved> {
   if (!(await isOwner())) return { error: SIGNED_OUT };
   return save((now) => now.filter((b) => b.id !== id));
+}
+
+/** Saves one part of the site. `before` is what the owner started from, so nobody's newer changes get lost. */
+export async function savePart<P extends Part>(part: P, value: Content[P], before: Content[P]): Promise<{ saved: Content[P] } | { error: string }> {
+  if (!(await isOwner())) return { error: SIGNED_OUT };
+  const form = PARTS.find((p) => p.key === part);
+  if (!form) return { error: "That didn\u2019t save." };
+  let next: Content[P];
+  try {
+    next = check(form.fields, value) as Content[P];
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "That didn\u2019t save." };
+  }
+  try {
+    await changeContent((now) => {
+      if (JSON.stringify(now[part] ?? START[part]) !== JSON.stringify(before)) {
+        throw new Refused("Someone else changed this page after you opened it. Copy anything you want to keep, then reload.");
+      }
+      return { ...now, [part]: next };
+    });
+  } catch (e) {
+    if (e instanceof Refused) return { error: e.message };
+    console.error("Costa Sota page could not be saved:", e instanceof Error ? e.message : e);
+    return { error: "That didn\u2019t save. Try again in a minute." };
+  }
+  for (const path of [HOME, ...PAGES.map((p) => p.href)]) revalidatePath(path);
+  return { saved: next };
 }

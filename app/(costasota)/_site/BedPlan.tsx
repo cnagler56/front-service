@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { Content } from "./content";
 import { useTrip } from "./trip";
 import { CONTACT } from "./pages";
 
@@ -37,12 +38,12 @@ function summary(guests: number) {
   return `Someone gets a top bunk, ${pillows}`;
 }
 
-export default function BedPlan() {
+export default function BedPlan({ title, note }: Content["beds"]) {
   const { guests, change } = useTrip();
   return (
     <section className="beds" id="beds">
       <div className="beds-head">
-        <h1>Ten beds, seventeen pillows</h1>
+        <h1>{title}</h1>
         <div className="party">
           <label htmlFor="party">How many are coming?</label>
           <div className="party-row">
@@ -77,10 +78,7 @@ export default function BedPlan() {
       </div>
 
       <div className="beds-foot">
-        <p className="beds-note">
-          Beds are drawn to scale. There are five full bathrooms, plus a half bath and an outdoor shower, and one of
-          the bedrooms is handicap accessible.
-        </p>
+        <p className="beds-note">{note}</p>
         <Link className="button" href={CONTACT}>Ask about dates for {guests}</Link>
       </div>
     </section>

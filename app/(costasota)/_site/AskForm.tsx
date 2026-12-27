@@ -7,13 +7,11 @@ import { overlaps, type Stay } from "./booked";
 import { AVAILABILITY } from "./pages";
 import { useTrip } from "./trip";
 
-const EMAIL = "info.costasota@gmail.com";
-
 const readable = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" });
 
 /** No server behind it yet: it writes the email and hands it to the visitor's own mail app. */
-export default function AskForm({ booked }: { booked: Stay[] | null }) {
+export default function AskForm({ booked, title, email }: { booked: Stay[] | null; title: string; email: string }) {
   const { guests, arrive, leave, change } = useTrip();
   const [error, setError] = useState("");
 
@@ -29,12 +27,12 @@ export default function AskForm({ booked }: { booked: Stay[] | null }) {
     }
     setError("");
     const body = `Hi,\n\nIs Costa Sota open for these dates?\n\nArriving: ${readable(arrive)}\nLeaving: ${readable(leave)}\nPeople: ${guests}\n\nThanks!`;
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Dates at Costa Sota")}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent("Dates at Costa Sota")}&body=${encodeURIComponent(body)}`;
   };
 
   return (
     <section className="ask" id="ask">
-      <h1>When are you thinking?</h1>
+      <h1>{title}</h1>
       <form onSubmit={submit}>
         <label>Arriving
           <input type="date" required value={arrive} onChange={(e) => { change({ arrive: e.target.value }); setError(""); }} />
@@ -53,7 +51,7 @@ export default function AskForm({ booked }: { booked: Stay[] | null }) {
       </form>
       <p className="ask-note">
         This opens your own email with the dates filled in. You can also pick your dates on
-        the <Link href={AVAILABILITY}>calendar</Link>, or write to us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+        the <Link href={AVAILABILITY}>calendar</Link>, or write to us at <a href={`mailto:${email}`}>{email}</a>.
       </p>
     </section>
   );

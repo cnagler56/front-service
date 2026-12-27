@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import Logo from "./Logo";
 import Menu from "./Menu";
+import type { Shot } from "./content";
 import { CONTACT } from "./pages";
 import { photo } from "./photo";
 
@@ -15,7 +16,7 @@ const PHOTO_SIZES = "(max-aspect-ratio: 1/1) 180vw, 100vw";
  * dragging the seam changes the photo, the colors and the lettering together.
  * The night photo was straightened to line up with the day one.
  */
-function Scene({ night = false }: { night?: boolean }) {
+function Scene({ intro, shot, night = false }: { intro: string; shot: Shot; night?: boolean }) {
   // The night copy repeats the day one, so screen readers and Tab skip it. It still takes clicks.
   const tab = night ? -1 : undefined;
   const Name = night ? "div" : "h1";
@@ -27,21 +28,18 @@ function Scene({ night = false }: { night?: boolean }) {
       </div>
       <Name className="scene-name"><span>Costa</span> <span>Sota</span></Name>
       {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized files; keeps Vercel image billing at zero */}
-      <img className="scene-photo" {...photo(night ? "house-night" : "house-day")} sizes={PHOTO_SIZES}
+      <img className="scene-photo" {...photo(shot)} sizes={PHOTO_SIZES}
         width={2400} height={1162} fetchPriority="high"
-        alt={night ? "" : "The two-story house on its hillside, with a long deck and an infinity pool along the front"} />
+        alt={night ? "" : shot.alt} />
       <div className="scene-foot">
-        <p>
-          A house for seventeen in the hills above Playas del Coco, Costa Rica, with a pool off the deck and a
-          pickleball court right below it.
-        </p>
+        <p>{intro}</p>
         <Link className="button" href={CONTACT} tabIndex={tab}>Ask about dates</Link>
       </div>
     </div>
   );
 }
 
-export default function DayNightHero() {
+export default function DayNightHero({ intro, day, night }: { intro: string; day: Shot; night: Shot }) {
   const hero = useRef<HTMLElement>(null);
 
   const moveSeam = (value: string) => {
@@ -51,8 +49,8 @@ export default function DayNightHero() {
 
   return (
     <header className="hero" ref={hero}>
-      <Scene />
-      <Scene night />
+      <Scene intro={intro} shot={day} />
+      <Scene intro={intro} shot={night} night />
       <input className="seam-input" type="range" min={0} max={1} step={0.005} defaultValue={0.54}
         aria-label="Slide between day and night" onInput={(e) => moveSeam(e.currentTarget.value)} />
       <div className="seam" aria-hidden="true">

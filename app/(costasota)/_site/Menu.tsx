@@ -17,7 +17,7 @@ export default function Menu({ copy = false }: { copy?: boolean }) {
   const owner = useOwnerRole();
   const tab = copy ? -1 : undefined;
   const link = (href: string, label: string, prefetch?: false) => (
-    <Link key={href} href={href} tabIndex={tab} prefetch={prefetch} aria-current={path === href ? "page" : undefined}>{label}</Link>
+    <Link key={href} href={href} tabIndex={tab} prefetch={prefetch} aria-current={path === href || (href === ADMIN && path.startsWith(ADMIN)) ? "page" : undefined}>{label}</Link>
   );
   return (
     <nav aria-label={copy ? undefined : "Main"}>
