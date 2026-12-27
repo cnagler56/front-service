@@ -161,24 +161,24 @@ h1, h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
 .tone-lamp { background: var(--lamp); }
 .tone-bloom { background: var(--bloom); }
 .tone-hill { background: var(--hill); color: #fff; }
-main > .beds, main > .tour, main > .reviews, main > .ask { padding-top: clamp(2rem, 5vw, 4.5rem); }
+main > .beds, main > .tour, main > .reviews, main > .ask { padding-top: 0.25rem; }
+main h1 { font-size: clamp(2rem, 3.4vw, 3rem); }
 
 /* Bed plan, painted like the court */
-.beds { padding: clamp(4rem, 9vw, 8rem) var(--edge) clamp(3rem, 6vw, 5rem); background: var(--court); color: #fff; }
+.beds { padding: 0 var(--edge) 2rem; background: var(--court); color: #fff; }
 .beds-head {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 2rem 4rem;
+  gap: 1rem 4rem;
   align-items: end;
-  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: 1.25rem;
 }
-.beds h1 { max-width: 11ch; }
 .party label { font-weight: 700; font-size: 1.25rem; }
 .party-row { display: flex; align-items: center; gap: 1.25rem; }
 .party output {
   min-width: 2ch;
   color: var(--sun);
-  font-size: 3.5rem;
+  font-size: 2.5rem;
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -191,23 +191,25 @@ main > .beds, main > .tour, main > .reviews, main > .ask { padding-top: clamp(2r
 .party input::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--sun); }
 
 .rooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border: 4px solid #fff; background: #fff; }
-.room { padding: clamp(0.75rem, 2vw, 1.75rem); background: var(--court); }
+.room { padding: clamp(0.6rem, 1.2vw, 1rem); background: var(--court); }
 .room-bunk { grid-column: 1 / -1; }
-.room svg { width: 100%; height: auto; }
-.room figcaption { margin-top: 0.75rem; font-weight: 600; line-height: 1.3; }
+/* Two rows of beds share what the heading and note leave of the first screen */
+.room svg { width: 100%; height: clamp(8rem, (100svh - 31rem) / 2, 20rem); }
+.room figcaption { margin-top: 0.4rem; font-weight: 600; line-height: 1.3; }
 .bed { fill: var(--court-deep); }
 .bed-fold { stroke: var(--court); stroke-width: 1.5; }
 .pillow { fill: none; stroke: #fff; stroke-width: 1; transition: fill 0.25s, stroke 0.25s; }
 .pillow.taken { fill: var(--sun); stroke: var(--sun); }
-.beds-note { max-width: 62ch; margin-top: 1.75rem; }
-.beds .button { margin-top: 2rem; background: var(--sun); color: var(--ink); }
+.beds-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem 3rem; margin-top: 1.25rem; }
+.beds-note { max-width: 62ch; }
+.beds .button { background: var(--sun); color: var(--ink); }
 .beds .button:hover { background: var(--lamp); }
 
 /* Photo tour: justified rows on wide screens, a swipeable strip per room on phones */
-.tour { padding-bottom: clamp(3rem, 6vw, 5rem); background: var(--night); color: var(--lamp); }
+.tour { padding-bottom: 2.5rem; background: var(--night); color: var(--lamp); }
 .tour h1, .tour h2 { padding: 0 var(--edge); }
-.tour-group { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
-.tour h2 { margin-bottom: 0.9rem; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.2; }
+.tour-group { margin-top: clamp(1.75rem, 2.5vw, 2.25rem); }
+.tour h2 { margin-bottom: 0.6rem; font-size: clamp(1.375rem, 2vw, 1.75rem); font-weight: 700; line-height: 1.2; }
 .tour-rows { display: grid; gap: 4px; }
 .tour-row { display: flex; gap: 4px; }
 .tour-shot {
@@ -223,9 +225,9 @@ main > .beds, main > .tour, main > .reviews, main > .ask { padding-top: clamp(2r
 .tour-shot:hover img { transform: scale(1.03); }
 .tour-shot:focus-visible { outline: 4px solid var(--sun); outline-offset: -4px; }
 
-.video { margin: 2rem var(--edge) 0; }
+.video { margin: 1.25rem var(--edge) 0; }
 .video button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.video img, .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 72svh; border: 0; object-fit: cover; background: #000; }
+.video img, .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - 15rem); border: 0; object-fit: cover; background: #000; }
 .video .button { position: absolute; left: clamp(1rem, 2.5vw, 2.25rem); bottom: clamp(1rem, 2.5vw, 2.25rem); background: var(--sun); color: var(--ink); }
 .video button:hover .button { background: var(--lamp); }
 .video button:focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; }
@@ -292,12 +294,12 @@ body:has(.viewer[open]) { overflow: hidden; }
 .map-below span { left: 50%; top: 24px; transform: translateX(-50%); }
 .map-major { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: var(--sun); font-size: 1.375rem; font-weight: 800; }
 .map-credit { position: absolute; right: var(--edge); bottom: 0.75rem; font-size: 0.8125rem; }
-.map-text { position: absolute; top: clamp(2rem, 5vw, 4.5rem); left: var(--edge); width: 32%; }
+.map-text { position: absolute; top: clamp(1.5rem, 3vw, 2.5rem); left: var(--edge); width: 32%; }
 .map-text h2 { font-size: clamp(2rem, 3.9vw, 4rem); }
 .map-text p { max-width: 34ch; margin-top: 1.25rem; }
 
 /* Things to do: the featured park, then everything else by distance */
-.todo-title { padding: 0.25rem var(--edge) 1.25rem; background: var(--lamp); font-size: clamp(2rem, 3.4vw, 3rem); }
+.todo-title { padding: 0.25rem var(--edge) 1.25rem; background: var(--lamp); }
 .diamante { background: var(--ink); color: #fff; }
 .diamante-view { position: relative; background: var(--sun); color: var(--ink); }
 .diamante-view h2 { position: absolute; top: clamp(1.25rem, 4svh, 3rem); right: var(--edge); max-width: 11ch; font-size: clamp(2.25rem, min(7vw, 12svh), 6.5rem); line-height: 0.92; text-align: right; }
@@ -311,9 +313,9 @@ body:has(.viewer[open]) { overflow: hidden; }
 .dv-limbs { stroke-width: 9; }
 .dv-body { stroke: var(--bloom); stroke-width: 20; }
 .dv-head { fill: var(--lamp); }
-.diamante-text { padding: clamp(1.5rem, 3vw, 2.5rem) var(--edge) clamp(3.5rem, 7vw, 6rem); }
-.diamante-lead { max-width: 34ch; font-size: clamp(1.5rem, 2.8vw, 2.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
-.diamante dl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem 2.5rem; margin: clamp(2rem, 4vw, 3.5rem) 0; }
+.diamante-text { padding: clamp(1.25rem, 2.5vw, 2rem) var(--edge) clamp(2rem, 3.5vw, 3rem); }
+.diamante-lead { max-width: 52ch; font-size: clamp(1.375rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.diamante dl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: clamp(1.5rem, 2.5vw, 2.25rem) 0; }
 .diamante dl div { grid-column: span 2; }
 .diamante dl div:nth-child(n + 4) { grid-column: span 3; }
 .diamante dt { color: var(--sun); font-size: 1.375rem; font-weight: 800; line-height: 1.25; }
@@ -321,12 +323,12 @@ body:has(.viewer[open]) { overflow: hidden; }
 .diamante .button { background: var(--sun); color: var(--ink); }
 .diamante .button:hover { background: var(--lamp); }
 
-.nearby { padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--lamp); }
+.nearby { padding: 2.5rem var(--edge); background: var(--lamp); }
 .nearby-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: 1rem 2rem;
-  padding: 1.75rem 0 2.25rem;
+  padding: 1.1rem 0 1.5rem;
   border-top: 4px solid var(--ink);
 }
 .nearby h2 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.1; }
@@ -336,34 +338,34 @@ body:has(.viewer[open]) { overflow: hidden; }
 .nearby-note { padding-top: 1.25rem; border-top: 4px solid var(--ink); }
 
 /* Reviews */
-.reviews { padding: clamp(4rem, 9vw, 8rem) var(--edge); background: var(--bloom); }
+.reviews { padding: 0 var(--edge) clamp(2rem, 4vw, 3.5rem); background: var(--bloom); }
 .reviews-list {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 7vw, 7rem);
-  margin-top: clamp(2rem, 4vw, 3.5rem);
+  gap: clamp(1.5rem, 2.5vw, 2.25rem) clamp(2.5rem, 7vw, 7rem);
+  margin-top: clamp(1.25rem, 2.5vw, 2.25rem);
 }
 .reviews figure:first-child { grid-row: span 2; }
 .reviews blockquote { font-size: 1.375rem; font-weight: 500; line-height: 1.35; text-wrap: balance; }
-.reviews figure:first-child blockquote { font-size: clamp(1.75rem, 3.3vw, 3rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.reviews figure:first-child blockquote { font-size: clamp(1.625rem, 3vw, 2.75rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
 .reviews figcaption { margin-top: 0.9rem; font-weight: 700; }
 
 /* The place */
 .place { background: var(--sun); }
-.place img { width: 100%; height: auto; max-height: 92svh; object-fit: cover; object-position: 50% 60%; }
+.place img { width: 100%; height: auto; max-height: 70svh; object-fit: cover; object-position: 50% 60%; }
 .place-text {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 1.5rem 4rem;
+  gap: 1rem 4rem;
   align-items: end;
-  padding: clamp(2.5rem, 6vw, 5rem) var(--edge);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--edge);
 }
 .place-text h2 { max-width: 19ch; font-size: clamp(2rem, 4vw, 3.5rem); }
 .place-text p { max-width: 52ch; }
 
 /* Ask */
-.ask { padding-inline: var(--edge); padding-bottom: 3rem; background: var(--hill); color: #fff; }
-.ask form { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; margin-top: 2rem; }
+.ask { padding-inline: var(--edge); padding-bottom: 2rem; background: var(--hill); color: #fff; }
+.ask form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.25rem; margin-top: 1.25rem; }
 .ask label { display: grid; gap: 0.35rem; font-weight: 700; }
 .ask input, .ask select {
   height: 3.25rem;
@@ -425,8 +427,11 @@ body:has(.viewer[open]) { overflow: hidden; }
   }
   .tour-row { display: contents; }
   .tour-shot { flex: 0 0 auto; height: 52vw; scroll-snap-align: start; }
-  .tour { padding-bottom: 3rem; }
-  .map-text { position: static; width: auto; padding: 4rem var(--edge) 2rem; }
+  .beds-foot { flex-direction: column; align-items: stretch; }
+  .beds-foot .button { text-align: center; }
+  .room svg { height: 6.5rem; }
+  .ask form { gap: 0.8rem; }
+  .map-text { position: static; width: auto; padding: 2rem var(--edge) 1.5rem; }
   .map-text p { max-width: none; }
   .map { display: flex; flex-direction: column-reverse; }
   .map-canvas { width: 190%; margin-left: -82%; }

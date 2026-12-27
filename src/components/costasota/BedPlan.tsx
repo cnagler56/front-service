@@ -76,11 +76,13 @@ export default function BedPlan() {
         </figure>
       </div>
 
-      <p className="beds-note">
-        Beds are drawn to scale. There are five full bathrooms, plus a half bath and an outdoor shower, and one of
-        the bedrooms is handicap accessible.
-      </p>
-      <Link className="button" href={CONTACT}>Ask about dates for {guests}</Link>
+      <div className="beds-foot">
+        <p className="beds-note">
+          Beds are drawn to scale. There are five full bathrooms, plus a half bath and an outdoor shower, and one of
+          the bedrooms is handicap accessible.
+        </p>
+        <Link className="button" href={CONTACT}>Ask about dates for {guests}</Link>
+      </div>
     </section>
   );
 }
