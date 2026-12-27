@@ -5,7 +5,7 @@ import { useRef } from "react";
 import Logo from "./Logo";
 import Menu from "./Menu";
 import type { Shot } from "./content";
-import { CONTACT } from "./pages";
+import { AVAILABILITY } from "./pages";
 import { photo } from "./photo";
 
 const PHOTO_SIZES = "(max-aspect-ratio: 1/1) 180vw, 100vw";
@@ -33,7 +33,7 @@ function Scene({ intro, shot, night = false }: { intro: string; shot: Shot; nigh
         alt={night ? "" : shot.alt} />
       <div className="scene-foot">
         <p>{intro}</p>
-        <Link className="button" href={CONTACT} tabIndex={tab}>Ask about dates</Link>
+        <Link className="button" href={AVAILABILITY} tabIndex={tab}>Ask about dates</Link>
       </div>
     </div>
   );

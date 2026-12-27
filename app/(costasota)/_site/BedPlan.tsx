@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Content } from "./content";
 import { MAX_GUESTS } from "./guests";
 import { useTrip } from "./trip";
-import { CONTACT } from "./pages";
+import { AVAILABILITY } from "./pages";
 
 /** Mattress sizes in inches, so the plan is drawn to scale. */
 const KING = { w: 76, h: 80, pillows: 2 };
@@ -78,7 +78,7 @@ export default function BedPlan({ title, note }: Content["beds"]) {
 
       <div className="beds-foot">
         <p className="beds-note">{note}</p>
-        <Link className="button" href={CONTACT}>Ask about dates for {guests}</Link>
+        <Link className="button" href={AVAILABILITY}>Ask about dates for {guests}</Link>
       </div>
     </section>
   );
