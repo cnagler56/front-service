@@ -3,23 +3,32 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { ADMIN, OWNER_HINT, PAGES } from "./pages";
+import { signOut } from "./adminActions";
+import { ADMIN, HOME, LOGIN, PAGES, ROLE_COOKIE } from "./pages";
 
 const subscribe = () => () => {};
-const ownerHere = () => document.cookie.split("; ").includes(`${OWNER_HINT}=1`);
+const hasOwnerRole = () => document.cookie.split("; ").includes(`${ROLE_COOKIE}=owner`);
+
+async function logout() {
+  await signOut();
+  window.location.assign(HOME); // a full load, so nothing from the admin page stays in memory
+}
 
 /** The menu on every page. `copy` is for the opening page's night version, which screen readers and Tab skip. */
 export default function Menu({ copy = false }: { copy?: boolean }) {
   const path = usePathname();
-  // Only picks the word. The admin page does its own check of who is signed in.
-  const signedIn = useSyncExternalStore(subscribe, ownerHere, () => false);
-  const items = [...PAGES, { href: ADMIN, label: signedIn ? "Admin" : "Owner login" }];
+  // Only decides what to show. The admin page does its own check of who is signed in.
+  const owner = useSyncExternalStore(subscribe, hasOwnerRole, () => false);
+  const tab = copy ? -1 : undefined;
+  const link = (href: string, label: string, prefetch?: false) => (
+    <Link key={href} href={href} tabIndex={tab} prefetch={prefetch} aria-current={path === href ? "page" : undefined}>{label}</Link>
+  );
   return (
     <nav aria-label={copy ? undefined : "Main"}>
-      {items.map((p) => (
-        <Link key={p.href} href={p.href} tabIndex={copy ? -1 : undefined} className={p.href === ADMIN ? "menu-owners" : undefined}
-          prefetch={p.href === ADMIN ? false : undefined} aria-current={path === p.href ? "page" : undefined}>{p.label}</Link>
-      ))}
+      {PAGES.map((p) => link(p.href, p.label))}
+      <span className="menu-account">
+        {owner ? <>{link(ADMIN, "Admin", false)}<button type="button" tabIndex={tab} onClick={logout}>Logout</button></> : link(LOGIN, "Login", false)}
+      </span>
     </nav>
   );
 }

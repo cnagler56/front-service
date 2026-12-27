@@ -6,12 +6,12 @@ import { signIn } from "./adminActions";
 export default function SignIn() {
   const [error, action, busy] = useActionState(signIn, "");
   return (
-    <form action={action} className="admin-signin">
+    <form action={action}>
       <label>Password
         <input type="password" name="password" required autoComplete="current-password"
           aria-invalid={!!error} aria-describedby={error ? "signin-error" : undefined} />
       </label>
-      <button className="button" type="submit" disabled={busy}>{busy ? "Checking" : "Sign in"}</button>
+      <button className="button" type="submit" disabled={busy}>{busy ? "Checking" : "Login"}</button>
       {error && <p id="signin-error" role="alert">{error}</p>}
     </form>
   );

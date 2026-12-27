@@ -2,10 +2,11 @@
 export const BASE = "/costasota";
 
 export const HOME = BASE || "/";
-/** For the owners. Last in the menu, as "Owner login" or "Admin". */
+/** Only owners see this in the menu, and only they can open it. */
 export const ADMIN = `${BASE}/admin`;
-/** Cookie that says an owner is signed in, so the menu can say "Admin". It opens nothing by itself. */
-export const OWNER_HINT = "costasota_owner";
+export const LOGIN = `${BASE}/login`;
+/** Tells the menu whether to show Admin and Logout, or Login. It opens nothing by itself. */
+export const ROLE_COOKIE = "costasota_role";
 export const CONTACT = `${BASE}/contact`;
 
 /** The menu, in order. */

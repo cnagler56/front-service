@@ -22,7 +22,7 @@ It's all in two places, and nothing in them uses Just4Ag code:
 
 | Name | What it does |
 | --- | --- |
-| `COSTASOTA_ADMIN_PASSWORD` | Password for `/costasota/admin`. At least 12 characters. Changing it signs everyone out. |
+| `COSTASOTA_ADMIN_PASSWORD` | The owners' password for `/costasota/login`. Logging in adds Admin to the menu. At least 12 characters. Changing it logs everyone out. |
 | `COSTASOTA_VERCEL_TOKEN` | Vercel access token, for the visit numbers on the admin page. |
 | `COSTASOTA_VERCEL_TEAM` | The team's ID, only if the Vercel project belongs to a team. |
 | `COSTASOTA_VERCEL_PROJECT` | The project's ID. Only needed when running it on your own computer. |

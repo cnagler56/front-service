@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { ADMIN } from "./pages";
+import { HOME } from "./pages";
 import { endSession, startSession } from "./session";
 
 export async function signIn(_: string, form: FormData) {
@@ -9,10 +9,9 @@ export async function signIn(_: string, form: FormData) {
     await new Promise((r) => setTimeout(r, 1500)); // slows down guessing
     return "That password isn\u2019t right.";
   }
-  redirect(ADMIN);
+  redirect(HOME);
 }
 
 export async function signOut() {
   await endSession();
-  redirect(ADMIN);
 }
