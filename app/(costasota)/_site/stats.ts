@@ -32,8 +32,11 @@ async function ask<T>(what: "count" | "aggregate", params: Record<string, string
 }
 
 export async function getStats(length: number): Promise<Stats> {
-  const until = new Date().toISOString().slice(0, 10);
-  const since = addDays(until, 1 - length);
+  const today = new Date().toISOString().slice(0, 10);
+  const first = addDays(today, 1 - length);
+  // Exact times, not just dates: Vercel only stretches a bare date to the whole day when grouping by day.
+  const since = `${first}T00:00:00.000Z`;
+  const until = `${today}T23:59:59.999Z`;
   const top = async (by: string, limit: string): Promise<Count[]> =>
     (await ask<Row[]>("aggregate", { since, until, by, limit })).map((r) => ({ name: String(r[by] ?? ""), visitors: r.visitors, views: r.pageviews }));
 
@@ -42,9 +45,12 @@ export async function getStats(length: number): Promise<Stats> {
     ask<Row[]>("aggregate", { since, until, by: "day", limit: "100" }),
     top("requestPath", "10"), top("referrerHostname", "8"), top("country", "8"), top("deviceType", "5"),
   ]);
+  if (total.visitors && !(pages.length && from.length && countries.length && devices.length)) {
+    console.error("Costa Sota visit numbers: visitors but an empty list", { pages: pages.length, from: from.length, countries: countries.length, devices: devices.length });
+  }
   const found = new Map(byDay.map((r) => [r.timestamp?.slice(0, 10), r]));
   const days = Array.from({ length }, (_, i) => {
-    const name = addDays(since, i); // days nobody visited are missing from the answer
+    const name = addDays(first, i); // days nobody visited are missing from the answer
     return { name, visitors: found.get(name)?.visitors ?? 0, views: found.get(name)?.pageviews ?? 0 };
   });
   return { visitors: total.visitors, views: total.pageviews, days, pages, from, countries, devices };

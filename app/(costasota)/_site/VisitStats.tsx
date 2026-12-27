@@ -58,6 +58,7 @@ function Ranked({ title, column, rows, total, name }: { title: string; column: s
       <table className="stat-table">
         <thead><tr><th scope="col">{column}</th><th scope="col">Visitors</th><th scope="col">Share</th></tr></thead>
         <tbody>
+          {rows.length === 0 && <tr><td colSpan={3}>No details from Vercel yet</td></tr>}
           {rows.map((r) => (
             <tr key={r.name}>
               <td>{name(r.name)}</td><td>{number(r.visitors)}</td>
