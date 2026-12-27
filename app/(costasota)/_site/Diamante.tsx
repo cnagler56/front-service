@@ -24,7 +24,7 @@ export default function Featured({ name, lead, details, button, link }: Content[
         <dl>
           {details.map((d, i) => <div key={i}><dt>{d.name}</dt><dd>{d.text}</dd></div>)}
         </dl>
-        <a className="button" href={link}>{button}</a>
+        <a className="button" href={link} target="_blank" rel="noopener">{button}</a>
       </div>
     </section>
   );

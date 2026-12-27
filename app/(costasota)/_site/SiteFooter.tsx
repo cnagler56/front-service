@@ -10,8 +10,8 @@ export default async function SiteFooter() {
       <p className="foot-lines">{hosts}</p>
       <p className="foot-lines">{address}</p>
       <p className="foot-links">
-        {instagram && <a href={instagram}>Instagram</a>}
-        {facebook && <a href={facebook}>Facebook</a>}
+        {instagram && <a href={instagram} target="_blank" rel="noopener">Instagram</a>}
+        {facebook && <a href={facebook} target="_blank" rel="noopener">Facebook</a>}
         {/* Remove when the site moves to its own domain. A plain link: Just4Ag is a separate root layout. */}
         <a href="/home">Back to Just4Ag</a>
       </p>
