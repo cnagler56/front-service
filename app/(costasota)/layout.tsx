@@ -13,7 +13,10 @@ import "./costasota.css";
 const nationalPark = National_Park({ variable: "--font-sign", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Costa Sota | A house for seventeen above Playas del Coco",
+  title: {
+    default: "Costa Sota | A house for seventeen above Playas del Coco",
+    template: "%s | Costa Sota",
+  },
   description:
     "Villa Costa Sota sleeps 17 in Coco Bay Estates, Guanacaste, Costa Rica, with an infinity pool, ocean views and a pickleball court.",
   robots: { index: false, follow: false },

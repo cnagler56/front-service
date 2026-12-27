@@ -17,7 +17,7 @@ const REVIEWS = [
 export default function Reviews() {
   return (
     <section className="reviews" id="reviews">
-      <h2>From people who stayed</h2>
+      <h1>From people who stayed</h1>
       <div className="reviews-list">
         {REVIEWS.map((r) => (
           <figure key={r.who}>

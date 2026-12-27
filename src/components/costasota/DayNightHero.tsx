@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import Logo from "./Logo";
+import { CONTACT, PAGES } from "./pages";
 import { photo } from "./photo";
 
 const PHOTO_SIZES = "(max-aspect-ratio: 1/1) 180vw, 100vw";
@@ -21,10 +23,7 @@ function Scene({ night = false }: { night?: boolean }) {
       <div className="scene-top">
         <Logo className="scene-logo" />
         <nav aria-label={night ? undefined : "Main"}>
-          <a href="#beds" tabIndex={tab}>Beds</a>
-          <a href="#photos" tabIndex={tab}>Photos</a>
-          <a href="#reviews" tabIndex={tab}>Reviews</a>
-          <a href="#ask" tabIndex={tab}>Contact</a>
+          {PAGES.map((p) => <Link key={p.href} href={p.href} tabIndex={tab}>{p.label}</Link>)}
         </nav>
       </div>
       <Name className="scene-name"><span>Costa</span> <span>Sota</span></Name>
@@ -37,7 +36,7 @@ function Scene({ night = false }: { night?: boolean }) {
           A house for seventeen in the hills above Playas del Coco, Costa Rica, with a pool off the deck and a
           pickleball court right below it.
         </p>
-        <a className="button" href="#ask" tabIndex={tab}>Ask about dates</a>
+        <Link className="button" href={CONTACT} tabIndex={tab}>Ask about dates</Link>
       </div>
     </div>
   );

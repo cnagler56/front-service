@@ -36,13 +36,13 @@ const NEARBY = [
   },
 ];
 
+/** Everything but Diamante, which has its own section above. */
 export default function Nearby() {
   return (
     <section className="nearby" id="nearby">
-      <h2>If you ever leave the pool</h2>
       {NEARBY.map((group) => (
         <div key={group.far} className="nearby-group">
-          <h3>{group.far}</h3>
+          <h2>{group.far}</h2>
           <dl>
             {group.things.map((t) => (
               <div key={t.name}>

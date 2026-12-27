@@ -1,5 +1,9 @@
 "use client";
 
+import Link from "next/link";
+import { useGuests } from "./guests";
+import { CONTACT } from "./pages";
+
 /** Mattress sizes in inches, so the plan is drawn to scale. */
 const KING = { w: 76, h: 80, pillows: 2 };
 const QUEEN = { w: 60, h: 80, pillows: 2 };
@@ -33,16 +37,17 @@ function summary(guests: number) {
   return `Someone gets a top bunk, ${pillows}`;
 }
 
-export default function BedPlan({ guests, onGuests }: { guests: number; onGuests: (n: number) => void }) {
+export default function BedPlan() {
+  const { guests, setGuests } = useGuests();
   return (
     <section className="beds" id="beds">
       <div className="beds-head">
-        <h2>Ten beds, seventeen pillows</h2>
+        <h1>Ten beds, seventeen pillows</h1>
         <div className="party">
           <label htmlFor="party">How many are coming?</label>
           <div className="party-row">
             <input id="party" type="range" min={1} max={MAX_GUESTS} value={guests}
-              onChange={(e) => onGuests(Number(e.target.value))} />
+              onChange={(e) => setGuests(Number(e.target.value))} />
             <output htmlFor="party">{guests}</output>
           </div>
           <p aria-live="polite">{summary(guests)}</p>
@@ -75,6 +80,7 @@ export default function BedPlan({ guests, onGuests }: { guests: number; onGuests
         Beds are drawn to scale. There are five full bathrooms, plus a half bath and an outdoor shower, and one of
         the bedrooms is handicap accessible.
       </p>
+      <Link className="button" href={CONTACT}>Ask about dates for {guests}</Link>
     </section>
   );
 }

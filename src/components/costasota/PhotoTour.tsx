@@ -20,11 +20,11 @@ export default function PhotoTour() {
 
   return (
     <section className="tour" id="photos">
-      <h2>Have a look around</h2>
+      <h1>Have a look around</h1>
       <HouseVideo />
       {TOUR.map((group) => (
         <div key={group.room} className="tour-group">
-          <h3>{group.room}</h3>
+          <h2>{group.room}</h2>
           <div className="tour-rows">
             {group.rows.map((row) => (
               <div key={row[0].file} className="tour-row">
