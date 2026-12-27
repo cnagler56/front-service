@@ -1,0 +1,248 @@
+/* Colors come from the property: bird-of-paradise paintings, window light, the court and the hillside. */
+:root {
+  --sun: #f9b527;
+  --ink: #14261f;
+  --night: #0b1613;
+  --lamp: #ffdf94;
+  --court: #1d5a96;
+  --court-deep: #123f6d;
+  --hill: #24573f;
+  --edge: clamp(1rem, 2.8vw, 3rem);
+}
+
+/* 0 = all night, 1 = all day. Registered so the opening sweep can animate it. */
+@property --v { syntax: "<number>"; inherits: true; initial-value: 0.54; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-sign), sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--hill);
+}
+img, svg { display: block; }
+a { color: inherit; text-underline-offset: 0.2em; }
+h1, h2, .scene-name { font-weight: 800; letter-spacing: -0.02em; line-height: 1; text-wrap: balance; }
+h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); }
+::selection { background: var(--court); color: #fff; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.button {
+  display: inline-block;
+  padding: 0.85em 1.5em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.button:hover { background: var(--court-deep); }
+
+/* Opening screen */
+.hero {
+  --seam: calc(56px + (100% - 112px) * var(--v));
+  position: relative;
+  display: grid;
+  height: 100svh;
+  min-height: 34rem;
+  max-height: 72rem;
+  overflow: hidden;
+  animation: dusk 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards;
+}
+.hero.seam-moved { animation: none; }
+@keyframes dusk { from { --v: 1; } }
+
+.scene {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+.scene-day { background: var(--sun); color: var(--ink); }
+.scene-night { background: var(--night); color: var(--lamp); clip-path: inset(0 0 0 var(--seam)); }
+.scene-night .button { background: var(--lamp); color: var(--night); }
+.scene-night .button:hover { background: #fff; }
+
+.scene-top { display: flex; justify-content: space-between; align-items: center; padding: 1rem var(--edge) 0; }
+.scene-logo { height: 4.5rem; width: auto; }
+.scene-top nav { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); }
+.scene-top nav a { padding: 0.5rem 0; font-weight: 600; text-decoration: none; }
+.scene-top nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+.scene-name {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--edge);
+  font-size: min(18vw, 25svh);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.scene-photo { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 88%; }
+.scene-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  padding: 1.25rem var(--edge) 1.4rem;
+}
+.scene-foot p { max-width: 46ch; font-size: clamp(1.0625rem, 1.5vw, 1.375rem); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+
+/* The real control is the range input; the line and grip are drawn where its thumb sits. */
+.seam {
+  position: absolute;
+  inset: 0 auto 0 var(--seam);
+  width: 4px;
+  margin-left: -2px;
+  background: #fff;
+  pointer-events: none;
+}
+.seam-grip {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 112px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 0.35);
+}
+.seam-grip span { display: grid; place-items: center; }
+.seam-grip span:first-child { background: var(--sun); color: var(--ink); }
+.seam-grip span:last-child { background: var(--night); color: var(--lamp); }
+.seam-input {
+  position: absolute;
+  z-index: 1;
+  top: 62%;
+  left: 0;
+  width: 100%;
+  height: 11rem;
+  margin: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  background: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.seam-input::-webkit-slider-thumb { appearance: none; width: 112px; height: 11rem; }
+.seam-input::-moz-range-thumb { width: 112px; height: 11rem; border: 0; }
+.seam-input:focus-visible + .seam .seam-grip { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Bed plan, painted like the court */
+.beds { padding: clamp(4rem, 9vw, 8rem) var(--edge) clamp(3rem, 6vw, 5rem); background: var(--court); color: #fff; }
+.beds-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 2rem 4rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.beds h2 { max-width: 11ch; }
+.party label { font-weight: 700; font-size: 1.25rem; }
+.party-row { display: flex; align-items: center; gap: 1.25rem; }
+.party output {
+  min-width: 2ch;
+  color: var(--sun);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.party input { flex: 1; min-width: 0; height: 2.75rem; margin: 0; appearance: none; background: none; cursor: pointer; }
+.party input::-webkit-slider-runnable-track { height: 4px; background: #fff; }
+.party input::-moz-range-track { height: 4px; background: #fff; }
+.party input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -14px; border-radius: 50%; background: var(--sun); }
+.party input::-moz-range-thumb { width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--sun); }
+
+.rooms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border: 4px solid #fff; background: #fff; }
+.room { padding: clamp(0.75rem, 2vw, 1.75rem); background: var(--court); }
+.room-bunk { grid-column: 1 / -1; }
+.room svg { width: 100%; height: auto; }
+.room figcaption { margin-top: 0.75rem; font-weight: 600; line-height: 1.3; }
+.bed { fill: var(--court-deep); }
+.bed-fold { stroke: var(--court); stroke-width: 1.5; }
+.pillow { fill: none; stroke: #fff; stroke-width: 1; transition: fill 0.25s, stroke 0.25s; }
+.pillow.taken { fill: var(--sun); stroke: var(--sun); }
+.beds-note { max-width: 62ch; margin-top: 1.75rem; }
+
+/* The place */
+.place { background: var(--sun); }
+.place img { width: 100%; height: auto; max-height: 92svh; object-fit: cover; object-position: 50% 60%; }
+.place-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.5rem 4rem;
+  align-items: end;
+  padding: clamp(2.5rem, 6vw, 5rem) var(--edge);
+}
+.place-text h2 { max-width: 19ch; font-size: clamp(2rem, 4vw, 3.5rem); }
+.place-text p { max-width: 52ch; }
+
+/* Ask */
+.ask { padding: clamp(4rem, 9vw, 8rem) var(--edge) 2.5rem; background: var(--hill); color: #fff; }
+.ask form { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; margin-top: 2rem; }
+.ask label { display: grid; gap: 0.35rem; font-weight: 700; }
+.ask input, .ask select {
+  height: 3.25rem;
+  min-width: 11rem;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+.ask select { min-width: 6rem; }
+.ask .button { height: 3.25rem; background: var(--sun); color: var(--ink); }
+.ask .button:hover { background: var(--lamp); }
+.ask-error { flex-basis: 100%; color: var(--lamp); font-weight: 600; }
+.ask-note { margin-top: 1.25rem; max-width: 60ch; }
+.ask footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(4rem, 9vw, 8rem);
+  font-size: 1rem;
+}
+.ask-logo { height: 8rem; width: auto; }
+.ask footer p:last-child { margin-left: auto; }
+
+@media (max-width: 760px) {
+  .scene-logo { height: 3.75rem; }
+  .scene-name { padding-top: 0.75rem; padding-bottom: 0.35rem; }
+  .scene-photo { object-position: 66% 100%; }
+  .scene-foot { flex-direction: column; align-items: stretch; }
+  /* Too narrow to split: the day copy sits over the seam, so no letters get cut. */
+  .scene-day .scene-foot { position: relative; z-index: 2; background: var(--sun); }
+  .scene-foot .button { text-align: center; }
+  .beds-head, .place-text { grid-template-columns: minmax(0, 1fr); }
+  .rooms { grid-template-columns: 1fr 1fr; }
+  .ask form { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ask input, .ask select { width: 100%; }
+  .ask footer { align-items: flex-start; flex-direction: column; }
+  .ask footer p:last-child { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero { animation: none; }
+  .pillow, .button { transition: none; }
+}
