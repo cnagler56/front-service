@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { National_Park } from "next/font/google";
+import Visits from "./_site/Visits";
 import "./costasota.css";
 
 /**
  * Root layout for Costa Sota, a vacation rental site being built here before it
  * moves to costasota.com. Its own root layout on purpose: no Just4Ag header,
- * styles, sign-in or API calls, so it can be lifted out as is. To move it, take
- * app/(costasota), src/components/costasota and public/costasota.
+ * styles, sign-in or API calls. Everything it needs is in this folder and
+ * public/costasota; README.md here says how to move it.
  *
  * Kept out of search results while it lives on this domain.
  */
@@ -27,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#f9b527" };
 export default function CostaSotaLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={nationalPark.variable}>{children}</body>
+      <body className={nationalPark.variable}>{children}<Visits /></body>
     </html>
   );
 }

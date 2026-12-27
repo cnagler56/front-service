@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import SiteHeader from "@/src/components/costasota/SiteHeader";
-import Diamante from "@/src/components/costasota/Diamante";
-import Nearby from "@/src/components/costasota/Nearby";
+import SiteHeader from "../../_site/SiteHeader";
+import Diamante from "../../_site/Diamante";
+import Nearby from "../../_site/Nearby";
 
 export const metadata: Metadata = {
   title: "Things to do",

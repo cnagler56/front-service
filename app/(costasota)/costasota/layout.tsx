@@ -1,5 +1,5 @@
-import SiteFooter from "@/src/components/costasota/SiteFooter";
-import { GuestsProvider } from "@/src/components/costasota/guests";
+import SiteFooter from "../_site/SiteFooter";
+import { GuestsProvider } from "../_site/guests";
 
 export default function CostaSotaPagesLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

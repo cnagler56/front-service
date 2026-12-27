@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import SiteHeader from "@/src/components/costasota/SiteHeader";
-import Reviews from "@/src/components/costasota/Reviews";
+import SiteHeader from "../../_site/SiteHeader";
+import Reviews from "../../_site/Reviews";
 
 export const metadata: Metadata = {
   title: "Reviews",

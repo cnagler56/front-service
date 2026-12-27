@@ -1,4 +1,4 @@
-import CostaSotaHome from "@/src/components/costasota/CostaSotaHome";
+import CostaSotaHome from "../_site/CostaSotaHome";
 
 export default function CostaSotaPage() {
   return <CostaSotaHome />;

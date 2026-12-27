@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import SiteHeader from "@/src/components/costasota/SiteHeader";
-import AskForm from "@/src/components/costasota/AskForm";
-import { getBooked } from "@/src/components/costasota/booked";
+import SiteHeader from "../../_site/SiteHeader";
+import AskForm from "../../_site/AskForm";
+import { getBooked } from "../../_site/booked";
 
 export const metadata: Metadata = {
   title: "Contact",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import SiteHeader from "@/src/components/costasota/SiteHeader";
-import BedPlan from "@/src/components/costasota/BedPlan";
+import SiteHeader from "../../_site/SiteHeader";
+import BedPlan from "../../_site/BedPlan";
 
 export const metadata: Metadata = {
   title: "Beds",

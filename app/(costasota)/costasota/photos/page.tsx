@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import SiteHeader from "@/src/components/costasota/SiteHeader";
-import PhotoTour from "@/src/components/costasota/PhotoTour";
+import SiteHeader from "../../_site/SiteHeader";
+import PhotoTour from "../../_site/PhotoTour";
 
 export const metadata: Metadata = {
   title: "Photos",

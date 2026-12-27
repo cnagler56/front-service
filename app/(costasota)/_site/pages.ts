@@ -2,6 +2,8 @@
 export const BASE = "/costasota";
 
 export const HOME = BASE || "/";
+/** For the owners. Not in the menu. */
+export const ADMIN = `${BASE}/admin`;
 export const CONTACT = `${BASE}/contact`;
 
 /** The menu, in order. */
