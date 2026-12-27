@@ -14,7 +14,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <SiteHeader tone="lamp" />
       <main className="admin">
         <div className="admin-head">
-          <h1>{signedIn ? "Who\u2019s been looking" : "For the owners"}</h1>
+          <h1>{signedIn ? "Who\u2019s been looking" : "Owner login"}</h1>
           {signedIn && <form action={signOut}><button type="submit">Sign out</button></form>}
         </div>
         {signedIn ? <VisitStats length={Number((await searchParams).days)} />

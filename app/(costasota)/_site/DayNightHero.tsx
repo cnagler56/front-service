@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef } from "react";
 import Logo from "./Logo";
-import { CONTACT, PAGES } from "./pages";
+import Menu from "./Menu";
+import { CONTACT } from "./pages";
 import { photo } from "./photo";
 
 const PHOTO_SIZES = "(max-aspect-ratio: 1/1) 180vw, 100vw";
@@ -22,9 +23,7 @@ function Scene({ night = false }: { night?: boolean }) {
     <div className={`scene ${night ? "scene-night" : "scene-day"}`} aria-hidden={night || undefined}>
       <div className="scene-top">
         <Logo className="scene-logo" />
-        <nav aria-label={night ? undefined : "Main"}>
-          {PAGES.map((p) => <Link key={p.href} href={p.href} tabIndex={tab}>{p.label}</Link>)}
-        </nav>
+        <Menu copy={night} />
       </div>
       <Name className="scene-name"><span>Costa</span> <span>Sota</span></Name>
       {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized files; keeps Vercel image billing at zero */}

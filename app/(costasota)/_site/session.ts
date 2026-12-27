@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { ADMIN } from "./pages";
+import { ADMIN, HOME, OWNER_HINT } from "./pages";
 
 const COOKIE = "costasota_admin";
 const DAYS = 30;
@@ -28,12 +28,15 @@ export async function startSession(attempt: string) {
   const key = password();
   if (!key || !same(attempt, key)) return false;
   const until = String(Date.now() + DAYS * 86_400_000);
-  (await cookies()).set(COOKIE, `${until}.${sign(key, until)}`, {
-    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: ADMIN, maxAge: DAYS * 86_400,
-  });
+  const shared = { sameSite: "strict", secure: process.env.NODE_ENV === "production", maxAge: DAYS * 86_400 } as const;
+  const jar = await cookies();
+  jar.set(COOKIE, `${until}.${sign(key, until)}`, { ...shared, httpOnly: true, path: ADMIN });
+  jar.set(OWNER_HINT, "1", { ...shared, path: HOME });
   return true;
 }
 
 export async function endSession() {
-  (await cookies()).delete({ name: COOKIE, path: ADMIN });
+  const jar = await cookies();
+  jar.delete({ name: COOKIE, path: ADMIN });
+  jar.delete({ name: OWNER_HINT, path: HOME });
 }

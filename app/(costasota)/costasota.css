@@ -498,7 +498,9 @@ body:has(.viewer[open]) { overflow: hidden; }
   /* Too narrow to split: the day copy sits over the seam, so no letters get cut. */
   .scene-day .scene-foot { position: relative; z-index: 2; background: var(--sun); }
   .scene-foot .button { text-align: center; }
-  .scene-top, .site-top { flex-direction: column; align-items: flex-start; }
+  .scene-top, .site-top { position: relative; flex-direction: column; align-items: flex-start; }
+  /* Six won't fit in one row, so this one sits across from the logo. */
+  .scene-top .menu-owners, .site-top .menu-owners { position: absolute; top: 1.4rem; right: var(--edge); }
   .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: clamp(0.8125rem, 4.1vw, 1rem); }
   .diamante-view svg { height: clamp(15rem, 100svh - 16.5rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
