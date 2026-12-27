@@ -1,10 +1,8 @@
 import "server-only";
 import { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
+import { KEEPER, OWNERS } from "./owners";
 import { changeJson, readJson } from "./storage";
 
-/** Who can log in. The first one starts with the password in the site's settings and hands out the others. */
-export const OWNERS = ["cnagel", "snagel", "svickerman"];
-export const KEEPER = OWNERS[0];
 export const SHORTEST = 12;
 
 /** A saved password, scrambled so it can't be read back. `stamp` changes with it, which logs out older sessions. */

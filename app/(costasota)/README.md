@@ -22,9 +22,11 @@ It's all in two places, and nothing in them uses Just4Ag code:
 
 | Name | What it does |
 | --- | --- |
-| `COSTASOTA_ADMIN_PASSWORD` | The first password for `cnagel`, at least 12 characters. `cnagel` gives the other owners theirs on the Logins tab in Admin, and everyone can change their own there. If `cnagel` forgets a changed password, put a new one here and redeploy: it takes over again. Changing it logs everyone out, but the others keep their passwords. Usernames are in `_site/logins.ts`. |
+| `COSTASOTA_ADMIN_PASSWORD` | The first password for `cnagel`, at least 12 characters. `cnagel` gives the other owners theirs on the Logins tab in Admin, and everyone can change their own there. If `cnagel` forgets a changed password, put a new one here and redeploy: it takes over again. Changing it logs everyone out, but the others keep their passwords. Usernames are in `_site/owners.ts`. |
 | `COSTASOTA_VERCEL_TOKEN` | Vercel access token, for the visit numbers on the admin page. |
 | `COSTASOTA_VERCEL_TEAM` | The team's ID, only if the Vercel project belongs to a team. |
 | `COSTASOTA_VERCEL_PROJECT` | The project's ID. Only needed when running it on your own computer. |
-| `BLOB_STORE_ID` | Vercel adds this itself when a private Blob store is connected. It holds everything owners change: booked days, text, photos and (scrambled) passwords. |
+| `COSTASOTA_BREVO_KEY` | API key from Brevo, for emailing owners when a guest asks about dates. Who gets them is chosen on the Requests tab in Admin. |
+| `COSTASOTA_MAIL_FROM` | The address those emails come from. Without it, `costasota@just4ag.com`. The domain has to be approved in Brevo, so set this when the site moves. |
+| `BLOB_STORE_ID` | Vercel adds this itself when a private Blob store is connected. It holds everything owners change: booked days, notes, guests' requests, text, photos and (scrambled) passwords. |
 | `COSTASOTA_CALENDARS` | Private calendar links from Airbnb, Vrbo or Google, separated by spaces. Marks booked nights on the Availability page. |

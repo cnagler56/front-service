@@ -13,7 +13,7 @@ export const revalidate = 3600; // booked dates
 export default async function AvailabilityPage() {
   return (
     <>
-      <SiteHeader tone="lamp" />
+      <SiteHeader tone="mist" />
       <main>
         <Availability booked={await getBooked()} />
       </main>

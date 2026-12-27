@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { isPassword, KEEPER, newPassword, OWNERS, savePassword, SHORTEST } from "./logins";
+import { isPassword, newPassword, savePassword, SHORTEST } from "./logins";
+import { KEEPER, OWNERS } from "./owners";
 import { HOME } from "./pages";
 import { endSession, logIn, startSession, whoIsIn } from "./session";
 import { canSave } from "./storage";

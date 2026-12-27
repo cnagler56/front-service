@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import AdminNav from "../../../_site/AdminNav";
 import { ChangePassword, OtherLogins } from "../../../_site/PasswordForms";
 import SiteHeader from "../../../_site/SiteHeader";
-import { KEEPER, OWNERS, SHORTEST, stampOf } from "../../../_site/logins";
+import { SHORTEST, stampOf } from "../../../_site/logins";
+import { KEEPER, OWNERS } from "../../../_site/owners";
 import { LOGIN } from "../../../_site/pages";
 import { whoIsIn } from "../../../_site/session";
 

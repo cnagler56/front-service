@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { Content } from "./content";
+import { MAX_GUESTS } from "./guests";
 import { useTrip } from "./trip";
 import { CONTACT } from "./pages";
 
@@ -10,8 +11,6 @@ const KING = { w: 76, h: 80, pillows: 2 };
 const QUEEN = { w: 60, h: 80, pillows: 2 };
 const TWIN = { w: 38, h: 75, pillows: 1 };
 type Size = typeof KING;
-
-export const MAX_GUESTS = 17;
 
 /** One bed from above. `from` is how many pillows come before it, in the order beds fill up. */
 function Bed({ size, x, y, from, guests }: { size: Size; x: number; y: number; from: number; guests: number }) {

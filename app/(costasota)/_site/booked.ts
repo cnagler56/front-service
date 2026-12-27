@@ -9,5 +9,8 @@ export const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n 
 
 export const nightsBetween = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / DAY;
 
+export const isDate = (s: unknown): s is string =>
+  typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && addDays(s, 0) === s;
+
 /** True if any night from `from` up to (not including) `to` is taken. */
 export const overlaps = (stays: Stay[], from: string, to: string) => stays.some((s) => s.start < to && s.end > from);

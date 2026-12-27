@@ -2,26 +2,29 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { addDays, nightsBetween, overlaps, type Booking, type Stay } from "./booked";
+import { isDate, nightsBetween, overlaps, type Booking, type Stay } from "./booked";
 import { changeMarked, readFeeds, readMarked } from "./bookings";
 import { check, PARTS, START, type Content, type Part } from "./content";
+import { changeNotes, readNotes } from "./notes";
+import { HOSTS, type Note } from "./owners";
 import { AVAILABILITY, CONTACT, HOME, PAGES } from "./pages";
-import { isOwner } from "./session";
+import { isOwner, whoIsIn } from "./session";
 import { changeContent } from "./siteContent";
 import { canSave } from "./storage";
 
-export type OwnerView = { ready: boolean; marked: Booking[]; feeds: Stay[] };
+export type OwnerView = { ready: boolean; marked: Booking[]; feeds: Stay[]; notes: Note[]; me: string };
 export type Saved = { marked: Booking[] } | { error: string };
 
 /** Shown to the owner as written. */
 class Refused extends Error {}
 const SIGNED_OUT = "You\u2019ve been logged out. Log in again to save.";
 
-/** The bookings with their notes. Null for anyone who isn't a signed-in owner. */
+/** The bookings, and the notes this person may see. Null for anyone who isn't a signed-in owner. */
 export async function ownerView(): Promise<OwnerView | null> {
-  if (!(await isOwner())) return null;
-  const [marked, feeds] = await Promise.all([readMarked(), readFeeds()]);
-  return { ready: canSave(), marked: marked ?? [], feeds: feeds ?? [] };
+  const me = await whoIsIn();
+  if (!me) return null;
+  const [marked, feeds, notes] = await Promise.all([readMarked(), readFeeds(), readNotes(me)]);
+  return { ready: canSave(), marked: marked ?? [], feeds: feeds ?? [], notes, me };
 }
 
 async function save(change: (now: Booking[]) => Booking[]): Promise<Saved> {
@@ -37,8 +40,6 @@ async function save(change: (now: Booking[]) => Booking[]): Promise<Saved> {
   }
 }
 
-const isDate = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && addDays(s, 0) === s;
-
 export async function markBooked(start: string, end: string, note: string): Promise<Saved> {
   if (!(await isOwner())) return { error: SIGNED_OUT };
   if (!isDate(start) || !isDate(end) || end <= start || nightsBetween(start, end) > 366) return { error: "Those dates don\u2019t work. Pick them again." };
@@ -52,6 +53,29 @@ export async function markBooked(start: string, end: string, note: string): Prom
 export async function removeBooking(id: string): Promise<Saved> {
   if (!(await isOwner())) return { error: SIGNED_OUT };
   return save((now) => now.filter((b) => b.id !== id));
+}
+
+async function saveNotes(change: (now: Note[], me: string) => Note[]): Promise<{ notes: Note[] } | { error: string }> {
+  const me = await whoIsIn();
+  if (!me) return { error: SIGNED_OUT };
+  if (!HOSTS.includes(me)) return { error: "Only the hosts can write notes." };
+  try {
+    return { notes: await changeNotes(me, (now) => change(now, me)) };
+  } catch (e) {
+    console.error("Costa Sota note could not be saved:", e instanceof Error ? e.message : e);
+    return { error: "That didn\u2019t save. Try again in a minute." };
+  }
+}
+
+export async function addNote(day: string, text: string, shared: boolean) {
+  const words = String(text).trim().slice(0, 500);
+  if (!isDate(day) || !words) return { error: "Write something first." };
+  return saveNotes((now, by) => [...now, { id: randomUUID(), day, text: words, by, shared: shared === true }]);
+}
+
+/** People can only remove their own. */
+export async function removeNote(id: string) {
+  return saveNotes((now, me) => now.filter((n) => n.id !== id || n.by !== me));
 }
 
 /** Saves one part of the site. `before` is what the owner started from, so nobody's newer changes get lost. */
