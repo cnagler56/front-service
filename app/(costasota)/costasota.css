@@ -297,11 +297,12 @@ body:has(.viewer[open]) { overflow: hidden; }
 .map-text p { max-width: 34ch; margin-top: 1.25rem; }
 
 /* Things to do: the featured park, then everything else by distance */
-.todo-title { padding: clamp(2rem, 5vw, 4.5rem) var(--edge) clamp(2rem, 4vw, 3.5rem); background: var(--lamp); }
+.todo-title { padding: 0.25rem var(--edge) 1.25rem; background: var(--lamp); font-size: clamp(2rem, 3.4vw, 3rem); }
 .diamante { background: var(--ink); color: #fff; }
 .diamante-view { position: relative; background: var(--sun); color: var(--ink); }
-.diamante-view h2 { position: absolute; top: clamp(1.5rem, 3.5vw, 3rem); right: var(--edge); max-width: 11ch; font-size: clamp(2.25rem, 7vw, 6.5rem); line-height: 0.92; text-align: right; }
-.diamante-view svg { width: 100%; height: clamp(24rem, 48vw, 46rem); }
+.diamante-view h2 { position: absolute; top: clamp(1.25rem, 4svh, 3rem); right: var(--edge); max-width: 11ch; font-size: clamp(2.25rem, min(7vw, 12svh), 6.5rem); line-height: 0.92; text-align: right; }
+/* Fills what the menu and title leave of the first screen, so the whole scene shows without scrolling */
+.diamante-view svg { width: 100%; height: clamp(17rem, 100svh - 11.5rem, 56vw); }
 .dv-sea { fill: var(--court); }
 .dv-far { fill: var(--hill); }
 .dv-near { fill: var(--ink); }
@@ -403,6 +404,7 @@ body:has(.viewer[open]) { overflow: hidden; }
   .scene-foot .button { text-align: center; }
   .scene-top, .site-top { flex-direction: column; align-items: flex-start; }
   .scene-top nav, .site-top nav { width: 100%; justify-content: space-between; gap: 0.5rem; font-size: 1rem; }
+  .diamante-view svg { height: clamp(17rem, 100svh - 13rem, 24rem); }
   .diamante dl { grid-template-columns: minmax(0, 1fr); }
   .diamante dl div, .diamante dl div:nth-child(n + 4) { grid-column: auto; }
   .beds-head, .place-text, .reviews-list { grid-template-columns: minmax(0, 1fr); }
