@@ -5,7 +5,7 @@ The rental site for Villa Costa Sota. It lives inside Just4Ag for now and moves 
 It's all in two places, and nothing in them uses Just4Ag code:
 
 - `app/(costasota)/`: pages in `costasota/`, everything they're made of in `_site/`, and the styles
-- `public/costasota/`: the photos
+- `public/costasota/`: the photos, and in `app/` the icons phones use when the site is added to a home screen
 
 ## Moving it to its own project
 

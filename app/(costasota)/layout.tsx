@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { National_Park } from "next/font/google";
+import { APP } from "./_site/pages";
 import Visits from "./_site/Visits";
 import "./costasota.css";
 
@@ -20,6 +21,9 @@ export const metadata: Metadata = {
   },
   description:
     "Villa Costa Sota sleeps 17 in Coco Bay Estates, Guanacaste, Costa Rica, with an infinity pool, ocean views and a pickleball court.",
+  manifest: APP,
+  applicationName: "Costa Sota",
+  appleWebApp: { capable: true, title: "Costa Sota", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };
 
