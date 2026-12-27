@@ -34,9 +34,8 @@ async function ask<T>(what: "count" | "aggregate", params: Record<string, string
 export async function getStats(length: number): Promise<Stats> {
   const today = new Date().toISOString().slice(0, 10);
   const first = addDays(today, 1 - length);
-  // Exact times, not just dates: Vercel only stretches a bare date to the whole day when grouping by day.
-  const since = `${first}T00:00:00.000Z`;
-  const until = `${today}T23:59:59.999Z`;
+  const since = first;
+  const until = today;
   const top = async (by: string, limit: string): Promise<Count[]> =>
     (await ask<Row[]>("aggregate", { since, until, by, limit })).map((r) => ({ name: String(r[by] ?? ""), visitors: r.visitors, views: r.pageviews }));
 
@@ -54,4 +53,43 @@ export async function getStats(length: number): Promise<Stats> {
     return { name, visitors: found.get(name)?.visitors ?? 0, views: found.get(name)?.pageviews ?? 0 };
   });
   return { visitors: total.visitors, views: total.pageviews, days, pages, from, countries, devices };
+}
+
+/** Asks Vercel the same things in different ways and returns its answers as they came. For ?check=1 on the admin page. */
+export async function checkStats(): Promise<string[]> {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const start = addDays(today, -6);
+  const times: Record<string, Record<string, string>> = {
+    "dates": { since: start, until: today },
+    "dates to tomorrow": { since: start, until: addDays(today, 1) },
+    "times to now": { since: `${start}T00:00:00.000Z`, until: now.toISOString() },
+    "times to end of day": { since: `${start}T00:00:00.000Z`, until: `${today}T23:59:59.999Z` },
+    "milliseconds": { since: String(Date.parse(start)), until: String(now.getTime()) },
+  };
+  const tries: [string, string, Record<string, string>][] = [["count, no dates", "count", {}]];
+  for (const [label, range] of Object.entries(times)) {
+    tries.push([`count, ${label}`, "count", range]);
+    for (const by of ["day", "requestPath", "country"]) tries.push([`by ${by}, ${label}`, "aggregate", { ...range, by }]);
+  }
+  for (const by of ["requestPath", "country"]) tries.push([`by ${by}, dates to tomorrow, whole project`, "aggregate", { ...times["dates to tomorrow"], by, filter: "" }]);
+
+  const lines = [`Checked ${now.toISOString()}`];
+  for (let i = 0; i < tries.length; i += 4) { // a few at a time
+    lines.push(...await Promise.all(tries.slice(i, i + 4).map(async ([label, what, params]) => {
+      const project = process.env.COSTASOTA_VERCEL_PROJECT ?? process.env.VERCEL_PROJECT_ID ?? "";
+      const team = process.env.COSTASOTA_VERCEL_TEAM;
+      const query = new URLSearchParams({ projectId: project, ...(team && { teamId: team }), ...(FILTER && { filter: FILTER }), ...params });
+      if (!query.get("filter")) query.delete("filter");
+      try {
+        const res = await fetch(`${API}${what}?${query}`, { headers: { Authorization: `Bearer ${process.env.COSTASOTA_VERCEL_TOKEN}` }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+        const body = await res.json();
+        const answer = body.data ?? body.error ?? body;
+        return `${label}: ${res.status} ${Array.isArray(answer) ? `${answer.length} rows ` : ""}${JSON.stringify(answer).slice(0, 400)}`;
+      } catch (e) {
+        return `${label}: failed, ${e instanceof Error ? e.name : "unknown"}`;
+      }
+    })));
+  }
+  return lines;
 }
