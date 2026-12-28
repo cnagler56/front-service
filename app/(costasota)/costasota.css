@@ -378,6 +378,9 @@ body:has(.viewer[open]) { overflow: hidden; }
 
 /* Reviews */
 .reviews { padding: 0 var(--edge) clamp(2rem, 4vw, 3.5rem); background: var(--bloom); }
+/* No footer here: the page is short, so its color fills the screen instead. */
+body:has(main > .reviews) { background: var(--bloom); }
+main:has(> .reviews) ~ .site-foot { display: none; }
 .reviews-list {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
