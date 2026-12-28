@@ -9,7 +9,7 @@ self.addEventListener("push", (event) => {
   try { said = event.data.json(); } catch {}
   event.waitUntil(self.registration.showNotification(said.title || "Villa Costa Sota", {
     body: said.body || "Open the site to see what's new.",
-    icon: "/costasota/app/icon-192.png",
+    icon: "/costasota/app/oval-192.png",
     tag: said.tag,
   }));
 });

@@ -17,7 +17,7 @@ export function GET() {
     display: "standalone",
     background_color: "#f9b527",
     theme_color: "#f9b527",
-    icons: [icon("icon-192", 192), icon("icon-512", 512), icon("icon-round-512", 512, "maskable")],
+    icons: [icon("oval-192", 192), icon("oval-512", 512), icon("oval-round-512", 512, "maskable")],
   };
   return Response.json(app, { headers: { "Content-Type": "application/manifest+json" } });
 }

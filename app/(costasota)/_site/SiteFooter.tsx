@@ -6,7 +6,7 @@ export default async function SiteFooter() {
   const { hosts, address, instagram, facebook } = (await getContent().catch(() => START)).contact;
   return (
     <footer className="site-foot">
-      <Logo className="foot-logo" words />
+      <Logo className="foot-logo" />
       <p className="foot-lines">{hosts}</p>
       <p className="foot-lines">{address}</p>
       <p className="foot-links">
