@@ -84,6 +84,13 @@ export default function Plan() {
           <section className="plan-pick" onClickCapture={() => setEditing(true)}>
             <h2>Pick your schools</h2>
             <p className="quiet">Choose a state to see its schools and the ones in every state that borders it.</p>
+            {picks.length > 0 && (
+              <ul className="chosen">
+                {picks.map((id) => (
+                  <li key={id}>{school.get(id)!.name}<button type="button" className="link" onClick={() => set([id], false)} aria-label={`Remove ${school.get(id)!.name}`}>Remove</button></li>
+                ))}
+              </ul>
+            )}
             <SchoolPicker />
           </section>
         )}
@@ -94,12 +101,6 @@ export default function Plan() {
           </div>
           {!picks.length ? <p>Check some schools and their times will show up here. Your picks stay on this device.</p> : (
             <>
-              <ul className="chosen">
-                {picks.map((id) => (
-                  <li key={id}>{school.get(id)!.name}<button type="button" className="link" onClick={() => set([id], false)} aria-label={`Remove ${school.get(id)!.name}`}>Remove</button></li>
-                ))}
-              </ul>
-              <ZonePicker />
               {!days.length && <p>Everything on your plan is over.</p>}
               {days.map(({ day, stops, rounds, notes }) => (
                   <section key={day} className="plan-day">
@@ -158,6 +159,7 @@ export default function Plan() {
                   </section>
               ))}
               <p className="quiet">Times are {zone}. Schools on different floors less than 20 minutes apart are marked, since you may not make both.</p>
+              <ZonePicker />
               <ShareLink picks={picks} />
               {past.length > 0 && (
                 <section className="past">
