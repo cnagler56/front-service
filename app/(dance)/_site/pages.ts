@@ -7,8 +7,11 @@ export const PLAN = `${BASE}/plan`;
 export const TEAM = `${BASE}/team`;
 export const COMPETITION = `${TEAM}/competition`;
 export const VIDEOS = `${TEAM}/videos`;
-/** Where a Just4Ag admin hands out team codes. Not in the menu. */
-export const CODES = `${BASE}/codes`;
+/** Where a team's admin says who else can post. */
+export const TEAM_ADMIN = `${TEAM}/admin`;
+export const FEEDBACK = `${BASE}/feedback`;
+/** For whoever runs this site. Linked from the footer, not the menu. */
+export const ADMIN = `${BASE}/admin`;
 export const PAST = `${BASE}/results`;
 export const GOING = `${BASE}/going`;
 
@@ -19,6 +22,7 @@ export const PAGES = [
   { href: PLAN, label: "My plan" },
   { href: PAST, label: "Past results" },
   { href: GOING, label: "Going" },
+  { href: FEEDBACK, label: "Feedback" },
 ];
 
 /** Official places to check, all outside this site. */

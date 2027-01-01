@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { adminRemoveVideo, dropCode, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Team, type Video } from "./api";
+import { TEAM_ADMIN } from "./pages";
+import { teamName } from "./results";
+import SchoolSelect from "./SchoolSelect";
+import { useJob } from "./teamCode";
+
+type Data = { feedback: Feedback[]; teams: Team[]; videos: Video[] };
+const load = async (): Promise<Data> => {
+  const [feedback, teams, videos] = await Promise.all([getFeedback(), getCodes(), getAllVideos()]);
+  return { feedback, teams, videos };
+};
+const isOut = (e: unknown) => e instanceof Refused && (e.status === 401 || e.status === 403);
+const sentOn = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+function SignIn({ onIn }: { onIn: (d: Data) => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const { busy, error, run } = useJob();
+  return (
+    <>
+      <p>Sign in with your Just4Ag admin email and password.</p>
+      <form className="fields" onSubmit={(e) => { e.preventDefault(); run(async () => { await signIn(email, password); onIn(await load()); }); }}>
+        <label className="field">Email<input required type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="field">Password<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <button type="submit" className="button" disabled={busy}>Sign in</button>
+      </form>
+      <p role="alert" className="error">{error}</p>
+    </>
+  );
+}
+
+const TABS = ["Feedback", "Teams", "Videos"] as const;
+
+/** For whoever runs the site: read feedback, give each team an admin, and take down any video. */
+export default function Admin() {
+  const [data, setData] = useState<Data | "out" | null>(null);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Feedback");
+  const [school, setSchool] = useState("");
+  const [copied, setCopied] = useState("");
+  const { busy, error, setError, run } = useJob();
+
+  useEffect(() => { load().then(setData, (e) => (isOut(e) ? setData("out") : setError(e.message))); }, [setError]);
+
+  if (data === "out") return <SignIn onIn={setData} />;
+  if (data === null) return <><p role="alert" className="error">{error}</p>{!error && <p className="quiet">Loading.</p>}</>;
+
+  /** A change that ends with a fresh list. If the session has ended, back to signing in. */
+  const change = (job: () => Promise<Partial<Data>>) => run(async () => {
+    try { setData({ ...data, ...(await job()) }); } catch (e) { if (isOut(e)) setData("out"); throw e; }
+  });
+  const make = (id: string) => change(async () => { const teams = await makeCode(id); setSchool(""); return { teams }; });
+  const copy = (t: Team) => run(async () => {
+    const message = `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
+    try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
+    setCopied(t.school);
+  });
+  const has = data.teams.some((t) => t.school === school);
+  const counts = { Feedback: data.feedback.length, Teams: data.teams.length, Videos: data.videos.length };
+
+  return (
+    <>
+      <div className="tabs" role="group" aria-label="Show">
+        {TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>{t} ({counts[t]})</button>)}
+      </div>
+      <p role="alert" className="error">{error}</p>
+
+      {tab === "Feedback" && (!data.feedback.length ? <p>No feedback yet.</p> : (
+        <ul className="notes">
+          {data.feedback.map((f) => (
+            <li key={f.id}>
+              <p className="note">{f.message}</p>
+              <p className="quiet">{sentOn.format(new Date(f.sentAt))}{f.email && <>, from <a href={`mailto:${f.email}`}>{f.email}</a></>}</p>
+              <button type="button" className="link" disabled={busy} onClick={() => window.confirm("Delete this feedback? It can't be brought back.") && change(async () => ({ feedback: await removeFeedback(f.id) }))}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      ))}
+
+      {tab === "Teams" && (
+        <>
+          <p className="quiet">Give each team&rsquo;s code to one coach or captain. That makes them the team admin: they can post videos for their team and choose who else can.</p>
+          <form className="fields" onSubmit={(e) => { e.preventDefault(); if (!has) make(school); }}>
+            <SchoolSelect label="School" value={school} onChange={setSchool} />
+            <button type="submit" className="button" disabled={busy || has}>{has ? "Already has an admin code" : "Make an admin code"}</button>
+          </form>
+          {!data.teams.length && <p>No teams yet.</p>}
+          <ul className="codes">
+            {data.teams.toSorted((a, b) => teamName(a.school).localeCompare(teamName(b.school))).map((t) => (
+              <li key={t.school}>
+                <span><b>{teamName(t.school)}</b>{t.people.length > 0 && <small>Also posting: {t.people.join(", ")}</small>}</span>
+                <b>{shown(t.code)}</b>
+                <span className="actions">
+                  <button type="button" className="link" onClick={() => copy(t)}>{copied === t.school ? "Copied" : "Copy message"}</button>
+                  <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Replace the admin code for ${teamName(t.school)}? The old one stops working. People the admin added keep theirs.`) && make(t.school)}>New code</button>
+                  <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove ${teamName(t.school)}? Its admin and everyone they added lose access. Videos stay up.`) && change(async () => ({ teams: await dropCode(t.school) }))}>Remove team</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {tab === "Videos" && (!data.videos.length ? <p>No videos yet.</p> : (
+        <ul className="codes">
+          {data.videos.map((v) => (
+            <li key={v.id}>
+              <span>{teamName(v.school)}</span><a href={watch(v)} target="_blank" rel="noopener">{v.title}</a>
+              <span><button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove "${v.title}"?`) && change(async () => ({ videos: await adminRemoveVideo(v.id) }))}>Remove</button></span>
+            </li>
+          ))}
+        </ul>
+      ))}
+
+      <p><button type="button" className="link" disabled={busy} onClick={() => run(async () => { await signOut(); setData("out"); })}>Sign out</button></p>
+    </>
+  );
+}

@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import TeamCodes from "../../_site/TeamCodes";
+import { redirect } from "next/navigation";
+import { ADMIN } from "../../_site/pages";
 
-export const metadata: Metadata = { title: "Team codes" };
-
+/** The admin page's first address, in case someone saved it. */
 export default function CodesPage() {
-  return <><h1>Team codes</h1><TeamCodes /></>;
+  redirect(ADMIN);
 }

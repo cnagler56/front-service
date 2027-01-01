@@ -1,8 +1,12 @@
-/** The one thing this site keeps on a server: team videos and the codes that let a team change them. */
+/** What this site keeps on a server: team videos, the codes that let a team change them, and feedback. */
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081"}/dance`;
 
 export type Video = { id: number; school: string; youtubeId: string; title: string };
-export type Code = { school: string; code: string };
+/** A team, its admin's code, and who that admin lets post. */
+export type Team = { school: string; code: string; people: string[] };
+export type Person = { id: number; name: string; code: string };
+export type Role = "ADMIN" | "POSTER";
+export type Feedback = { id: number; message: string; email: string | null; sentAt: string };
 
 /** A refusal whose message can be shown as it is. */
 export class Refused extends Error {
@@ -32,14 +36,27 @@ async function call<T>(method: string, path: string, { code, body, admin }: { co
 const clean = (code: string) => code.replace(/[^a-z0-9]/gi, "");
 
 export const getVideos = (school: string) => call<Video[]>("GET", `/videos/${school}`);
-export const checkCode = (school: string, code: string) => call<void>("POST", `/videos/${school}/check`, { code: clean(code) });
+export const checkCode = (school: string, code: string) => call<{ role: Role }>("POST", `/videos/${school}/check`, { code: clean(code) });
 export const addVideo = (school: string, code: string, link: string, title: string) => call<Video[]>("POST", `/videos/${school}`, { code: clean(code), body: { link, title } });
 export const removeVideo = (school: string, code: string, id: number) => call<Video[]>("DELETE", `/videos/${school}/${id}`, { code: clean(code) });
 
-export const getCodes = () => call<Code[]>("GET", "/admin/codes", { admin: true });
-export const makeCode = (school: string) => call<Code[]>("POST", `/admin/codes/${school}`, { admin: true });
-export const dropCode = (school: string) => call<Code[]>("DELETE", `/admin/codes/${school}`, { admin: true });
+export const getPeople = (school: string, code: string) => call<Person[]>("GET", `/people/${school}`, { code: clean(code) });
+export const addPerson = (school: string, code: string, name: string) => call<Person[]>("POST", `/people/${school}`, { code: clean(code), body: { name } });
+export const removePerson = (school: string, code: string, id: number) => call<Person[]>("DELETE", `/people/${school}/${id}`, { code: clean(code) });
+
+export const sendFeedback = (message: string, email: string) => call<void>("POST", "/feedback", { body: { message, email } });
+
+export const signIn = (email: string, password: string) => call<void>("POST", "/admin/sign-in", { admin: true, body: { email, password } });
+export const signOut = () => call<void>("POST", "/admin/sign-out", { admin: true });
+export const getFeedback = () => call<Feedback[]>("GET", "/admin/feedback", { admin: true });
+export const removeFeedback = (id: number) => call<Feedback[]>("DELETE", `/admin/feedback/${id}`, { admin: true });
+export const getCodes = () => call<Team[]>("GET", "/admin/codes", { admin: true });
+export const makeCode = (school: string) => call<Team[]>("POST", `/admin/codes/${school}`, { admin: true });
+export const dropCode = (school: string) => call<Team[]>("DELETE", `/admin/codes/${school}`, { admin: true });
 export const getAllVideos = () => call<Video[]>("GET", "/admin/videos", { admin: true });
 export const adminRemoveVideo = (id: number) => call<Video[]>("DELETE", `/admin/videos/${id}`, { admin: true });
+
+/** Codes are shown in two halves, which are easier to read out. */
+export const shown = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;
 
 export const watch = (v: Video) => `https://www.youtube.com/watch?v=${v.youtubeId}`;

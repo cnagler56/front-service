@@ -1,4 +1,5 @@
-import { OFFICIAL } from "./pages";
+import Link from "next/link";
+import { ADMIN, OFFICIAL } from "./pages";
 
 /** The way back is a plain link, not next/link: Just4Ag has its own root layout, so this is a full page load. */
 export default function SiteFooter() {
@@ -10,6 +11,7 @@ export default function SiteFooter() {
       </p>
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/">Back to Just4Ag</a>
+      <Link href={ADMIN}>Site admin</Link>
     </footer>
   );
 }
