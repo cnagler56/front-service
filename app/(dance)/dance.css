@@ -1,0 +1,41 @@
+/* A plain starting point. Change the look here; colors are all in :root. */
+:root {
+  --ink: #22252b;
+  --paper: #ffffff;
+  --header: #2f3640;
+  --header-ink: #ffffff;
+  --line: #d9dce1;
+  --edge: clamp(1rem, 4vw, 3rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+a { color: inherit; text-underline-offset: 0.2em; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.site-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  padding: 1rem var(--edge);
+  background: var(--header);
+  color: var(--header-ink);
+}
+.site-name { font-size: 1.375rem; font-weight: 700; text-decoration: none; }
+.site-top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.site-top nav a { padding: 0.25rem 0; text-decoration: none; }
+.site-top nav a:hover, .site-top nav a[aria-current] { text-decoration: underline; }
+
+main { flex: 1; display: grid; align-content: start; gap: 1rem; padding: 2rem var(--edge); }
+
+.site-foot { padding: 1rem var(--edge); border-top: 1px solid var(--line); }

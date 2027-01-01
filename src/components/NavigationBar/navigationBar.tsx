@@ -316,6 +316,10 @@ export const NavigationBar = () => {
             <Link href="/costasota">Costa Sota</Link>
           </li>
           <li>
+            {/* Site being built here before it moves to its own domain (app/(dance)). */}
+            <Link href="/dance">Dance</Link>
+          </li>
+          <li>
             <Link href="/contact">Contact Us</Link>
           </li>
           {isAdmin && (
