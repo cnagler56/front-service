@@ -1,10 +1,16 @@
-/* A plain starting point. Change the look here; colors are all in :root. */
+/* Colors: a cobalt stage curtain, and one tape color per floor. */
 :root {
-  --ink: #22252b;
+  --ink: #161b33;
+  --quiet: #565c75;
   --paper: #ffffff;
-  --header: #2f3640;
-  --header-ink: #ffffff;
-  --line: #d9dce1;
+  --wash: #eef1fb;
+  --line: #d4d9ea;
+  --stage: #2438b8;
+  --stage-deep: #18278a;
+  --warn: #9c2c00;
+  --red-floor: #c4212f;
+  --field: #161b33;
+  --athletic: #6b7288;
   --edge: clamp(1rem, 4vw, 3rem);
 }
 
@@ -14,28 +20,107 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  font: 1.0625rem/1.5 system-ui, sans-serif;
+  font: 1rem/1.5 var(--font-dance), system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
-a { color: inherit; text-underline-offset: 0.2em; }
-h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
-:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+a { color: var(--stage); text-underline-offset: 0.2em; }
+h1, h2, h3 { font-stretch: 80%; font-weight: 800; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+h2 { font-size: 1.625rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1rem; line-height: 1.3; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--stage); outline-offset: 2px; }
+.quiet { color: var(--quiet); max-width: 65ch; }
+.time { font-weight: 700; font-stretch: 85%; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.site-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 2rem;
-  padding: 1rem var(--edge);
-  background: var(--header);
-  color: var(--header-ink);
-}
-.site-name { font-size: 1.375rem; font-weight: 700; text-decoration: none; }
+.site-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 2rem; padding: 1rem var(--edge); background: var(--stage); color: #fff; }
+.site-top a { color: inherit; text-decoration: none; }
+.site-top :focus-visible { outline-color: #fff; }
+.site-name { font-size: 1.375rem; font-weight: 800; font-stretch: 80%; }
 .site-top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
-.site-top nav a { padding: 0.25rem 0; text-decoration: none; }
-.site-top nav a:hover, .site-top nav a[aria-current] { text-decoration: underline; }
+.site-top nav a { padding: 0.25rem 0; }
+.site-top nav a:hover, .site-top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
 
-main { flex: 1; display: grid; align-content: start; gap: 1rem; padding: 2rem var(--edge); }
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.25rem; width: 100%; max-width: 80rem; margin: 0 auto; padding: 2rem var(--edge) 3rem; }
+.site-foot { display: grid; gap: 0.5rem; padding: 1.25rem var(--edge); border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--quiet); }
+.site-foot p { max-width: 75ch; }
+.site-foot a { justify-self: start; }
 
-.site-foot { padding: 1rem var(--edge); border-top: 1px solid var(--line); }
+/* Controls */
+.button { display: inline-block; padding: 0.625rem 1.125rem; border: 0; border-radius: 4px; background: var(--stage); color: #fff; font: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.button:hover { background: var(--stage-deep); }
+.link { padding: 0.25rem 0; border: 0; background: none; color: var(--stage); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.fields { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; }
+.field { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; min-width: 0; }
+.field select, .field input { width: 100%; min-width: 11rem; height: 2.75rem; padding: 0 0.625rem; border: 1px solid #8a91ab; border-radius: 4px; background: #fff; color: var(--ink); font: 400 1rem var(--font-dance), system-ui, sans-serif; }
+input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--stage); }
+.check { display: flex; align-items: center; gap: 0.5rem; height: 2.75rem; }
+.days { display: flex; gap: 0.5rem; }
+.days button { flex: 1; max-width: 12rem; padding: 0.625rem; border: 1px solid var(--stage); border-radius: 4px; background: #fff; color: var(--stage); font: inherit; font-weight: 700; cursor: pointer; }
+.days button small { display: block; font-weight: 400; font-size: 0.875rem; }
+.days button[aria-pressed="true"] { background: var(--stage); color: #fff; }
+
+/* Home */
+.opening { display: grid; gap: 0.75rem; }
+.opening p { max-width: 60ch; font-size: 1.125rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.now { min-height: 3.5rem; padding: 1rem 1.25rem; border-radius: 4px; background: var(--wash); }
+.now-line { font-weight: 700; }
+.now-floors, .glance-floors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem 2rem; }
+.now h2 { margin-bottom: 0.25rem; font-size: 1rem; }
+.now b { display: block; font-size: 1.125rem; line-height: 1.3; }
+.now-next, .now-note { color: var(--quiet); }
+.now-note { margin-top: 0.75rem; font-size: 0.875rem; }
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem; margin-top: 1rem; }
+.glance { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.glance li { display: grid; grid-template-columns: 5rem 1fr; gap: 0.5rem; padding: 0.1875rem 0; }
+
+/* Timetable */
+.floor { display: grid; gap: 0; }
+.floor h3 { position: sticky; top: 0; z-index: 1; padding: 0.625rem 0.875rem; background: var(--athletic); color: #fff; }
+.floor[data-floor="Arena South"] h3 { background: var(--red-floor); }
+.floor[data-floor="Field House"] h3 { background: var(--field); }
+.row { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr) minmax(0, 1fr); gap: 0 0.75rem; align-items: center; min-height: 2.75rem; padding: 0.375rem 0.875rem; border-bottom: 1px solid var(--line); }
+.row-main { display: flex; align-items: center; gap: 0.625rem; }
+label.row-main { min-height: 2rem; cursor: pointer; }
+.row-what { color: var(--quiet); font-size: 0.9375rem; line-height: 1.4; }
+.row-open { background: var(--wash); }
+.row-note .row-main { font-style: italic; }
+.floor .row-note .row-main { grid-column: 2 / -1; }
+
+/* My plan */
+.plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2rem 3rem; align-items: start; }
+.plan > section, .picker, .plan-day { display: grid; gap: 1rem; }
+.picker fieldset { min-width: 0; padding: 0.75rem 0 0; border: 0; border-top: 2px solid var(--ink); }
+.picker legend { float: left; width: 100%; padding: 0; font-weight: 800; font-size: 1.125rem; font-stretch: 80%; }
+.picker fieldset > * { clear: both; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0 1rem; }
+.pick { display: flex; gap: 0.625rem; padding: 0.5rem 0; cursor: pointer; line-height: 1.35; }
+.pick small { display: block; color: var(--quiet); font-size: 0.8125rem; }
+.chosen { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.chosen li { display: flex; align-items: baseline; gap: 0.5rem; }
+.chosen .link { font-size: 0.875rem; }
+.plan-day { gap: 0.5rem; }
+.plan-day h3 { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
+.plan-day h4 { margin-top: 0.5rem; }
+.plan-day .row { align-items: start; padding-inline: 0.5rem; }
+.clash { grid-column: 2 / -1; margin-top: 0.25rem; color: var(--warn); font-weight: 700; }
+.share { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
+.share .field { flex: 1 1 14rem; }
+.share .button { height: 2.75rem; }
+.shared { display: grid; justify-items: start; gap: 0.75rem; padding: 1rem 1.25rem; border-radius: 4px; background: var(--wash); }
+
+.guide { display: grid; gap: 0.75rem; max-width: 65ch; }
+.guide h2 { margin-top: 1.25rem; }
+
+@media (max-width: 52rem) {
+  .plan { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .row { grid-template-columns: 4.75rem minmax(0, 1fr); padding-inline: 0.5rem; }
+  .row-what { grid-column: 2; }
+  .field { flex: 1 1 9rem; }
+  .field select, .field input { min-width: 0; }
+}

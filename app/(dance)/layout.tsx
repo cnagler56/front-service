@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
 import "./dance.css";
 
 /**
@@ -8,15 +9,17 @@ import "./dance.css";
  *
  * Kept out of search results while it lives on this domain.
  */
+const archivo = Archivo({ variable: "--font-dance", subsets: ["latin"], axes: ["wdth"] });
+
 export const metadata: Metadata = {
-  title: { default: "Dance", template: "%s | Dance" },
+  title: { default: "UDA College Dance Nationals 2027, a fan guide", template: "%s | Dance Nationals 2027" },
   robots: { index: false, follow: false },
 };
 
 export default function DanceRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={archivo.variable}>{children}</body>
     </html>
   );
 }

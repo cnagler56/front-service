@@ -5,7 +5,7 @@ import { HOME } from "./pages";
 export default function SiteHeader() {
   return (
     <header className="site-top">
-      <Link href={HOME} className="site-name">Dance</Link>
+      <Link href={HOME} className="site-name">Dance Nationals 2027</Link>
       <Menu />
     </header>
   );

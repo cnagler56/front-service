@@ -10,6 +10,17 @@ Everything is in `app/(dance)/`, and nothing in it uses Just4Ag code:
 
 Put pictures in `public/dance/`.
 
+## Schedule data
+
+Everything is typed in by hand or from the official order of competition (December 22, 2026). Nothing is fetched while the site runs, and there is no database: picks are saved in each visitor's browser.
+
+- `_site/schedule.json`: one line per performance: time (Orlando, 24-hour), division, round, school id. `null` means the team isn't known yet; replace it with a school id to fill the spot.
+- `_site/schools.json`: schools and their states (`PR` Puerto Rico, `INTL` outside the US)
+- `_site/states.ts`: which states border which, for the school picker
+- `_site/notices.ts`: announcements and awards
+
+Varsity's web article about the order has the Saturday Division IA Pom and Division I Hip Hop labels swapped. The official PDF has them right, and so does this data.
+
 ## Moving it to its own project
 
 1. Start a Next.js project and copy `app/(dance)/` (and `public/dance/`, if there is one) into it.
