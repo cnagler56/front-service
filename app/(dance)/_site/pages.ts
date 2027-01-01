@@ -4,10 +4,15 @@ export const BASE = "/dance";
 export const HOME = BASE || "/";
 export const SCHEDULE = `${BASE}/schedule`;
 export const PLAN = `${BASE}/plan`;
+export const TEAM = `${BASE}/team`;
+export const COMPETITION = `${TEAM}/competition`;
+export const VIDEOS = `${TEAM}/videos`;
+/** Where a Just4Ag admin hands out team codes. Not in the menu. */
+export const CODES = `${BASE}/codes`;
 export const PAST = `${BASE}/results`;
 export const GOING = `${BASE}/going`;
 
-/** The menu, in order. A new page needs a line here and a folder in dance/. */
+/** The menu, in order. My team joins it for anyone who says they're with one. A new page needs a line here and a folder in dance/. */
 export const PAGES = [
   { href: HOME, label: "Home" },
   { href: SCHEDULE, label: "Schedule" },

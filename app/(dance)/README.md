@@ -12,7 +12,7 @@ Put pictures in `public/dance/`.
 
 ## Schedule data
 
-Everything is typed in by hand or from the official order of competition (December 22, 2026). Nothing is fetched while the site runs, and there is no database: picks are saved in each visitor's browser.
+The schedule is typed in from the official order of competition (December 22, 2026). Nothing here is fetched while the site runs, and picks are saved in each visitor's browser.
 
 - `_site/schedule.json`: one line per performance: time (Orlando, 24-hour), division, round, school id. `null` means the team isn't known yet; replace it with a school id to fill the spot.
 - `_site/schools.json`: schools and their states (`PR` Puerto Rico, `INTL` outside the US)
@@ -20,6 +20,12 @@ Everything is typed in by hand or from the official order of competition (Decemb
 - `_site/notices.ts`: announcements and awards
 
 Varsity's web article about the order has the Saturday Division IA Pom and Division I Hip Hop labels swapped. The official PDF has them right, and so does this data.
+
+## Team videos
+
+The only part with a server. Teams post YouTube links at `/dance/team/videos` using a code, and a Just4Ag admin makes the codes at `/dance/codes` (not in the menu). `_site/api.ts` talks to the `com.home.dance` package in AgriServer at `NEXT_PUBLIC_API_URL`. Only YouTube video ids and titles are stored; pictures and playback come from YouTube.
+
+To try it without MySQL, run `com.home.dance.DanceTestApp` from AgriServer's test classes. It prints an admin cookie to paste into the browser.
 
 ## Past results
 
@@ -33,4 +39,5 @@ Varsity's web article about the order has the Saturday Division IA Pom and Divis
 4. In `_site/pages.ts`, set `BASE` to `""`.
 5. In `layout.tsx`, remove `robots` so search engines can list the site.
 6. In `_site/SiteFooter.tsx`, remove the "Back to Just4Ag" link.
-7. In Just4Ag, delete the folders and the Dance link in `src/components/NavigationBar/navigationBar.tsx`.
+7. Move the `com.home.dance` package to the new site's server, or keep using AgriServer and add the new address to its `CORS_ALLOWED_ORIGINS`. Team codes are made by a Just4Ag admin, so that page needs its own sign-in.
+8. In Just4Ag, delete the folders and the Dance link in `src/components/NavigationBar/navigationBar.tsx`.

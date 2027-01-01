@@ -40,6 +40,12 @@ export function usePicks() {
   return { picks, set };
 }
 
+/** Who the visitor is here with: a school id, "fan", or nothing chosen yet. */
+export function useTeam() {
+  const [saved, save] = useSaved("team");
+  return { team: school.get(saved), fan: saved === "fan", choose: save };
+}
+
 const TICK = 15_000;
 function everyTick(l: () => void) {
   const t = setInterval(l, TICK);
