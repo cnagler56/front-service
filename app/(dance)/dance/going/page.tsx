@@ -24,7 +24,7 @@ export default function GoingPage() {
       <p><a href={OFFICIAL.live} {...out}>Watch on Varsity TV</a></p>
 
       <h2>Results and changes</h2>
-      <p>This site doesn&rsquo;t carry scores, so spots in semifinals and finals stay open here even after teams are named.</p>
+      <p>This site doesn&rsquo;t carry 2027 scores, so spots in semifinals and finals stay open here even after teams are named.</p>
       <p><a href={OFFICIAL.results} {...out}>Results on Varsity TV</a></p>
       <p><a href={OFFICIAL.event} {...out}>Event page on Varsity TV</a></p>
     </div>

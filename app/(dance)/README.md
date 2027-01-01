@@ -21,6 +21,10 @@ Everything is typed in by hand or from the official order of competition (Decemb
 
 Varsity's web article about the order has the Saturday Division IA Pom and Division I Hip Hop labels swapped. The official PDF has them right, and so does this data.
 
+## Past results
+
+`_site/results.json` has the top five in each dance final since 2022: place, school id, score. It was typed in from the Varsity TV standings linked in `_site/pages.ts`. A school that isn't in `schools.json` is written out by name. To add a year, add its finals here and its link there.
+
 ## Moving it to its own project
 
 1. Start a Next.js project and copy `app/(dance)/` (and `public/dance/`, if there is one) into it.

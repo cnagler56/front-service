@@ -4,6 +4,7 @@ export const BASE = "/dance";
 export const HOME = BASE || "/";
 export const SCHEDULE = `${BASE}/schedule`;
 export const PLAN = `${BASE}/plan`;
+export const PAST = `${BASE}/results`;
 export const GOING = `${BASE}/going`;
 
 /** The menu, in order. A new page needs a line here and a folder in dance/. */
@@ -11,6 +12,7 @@ export const PAGES = [
   { href: HOME, label: "Home" },
   { href: SCHEDULE, label: "Schedule" },
   { href: PLAN, label: "My plan" },
+  { href: PAST, label: "Past results" },
   { href: GOING, label: "Going" },
 ];
 
@@ -22,3 +24,12 @@ export const OFFICIAL = {
   results: "https://tv.varsity.com/results",
   tickets: "https://disneyevent.com/27college",
 };
+
+/** Where each year in results.json came from. */
+export const PAST_SOURCES = [
+  { year: 2026, href: "https://tv.varsity.com/events/14479062-2026-uca-uda-college-cheerleading-and-dance-team-national-championship/results?tab=dance" },
+  { year: 2025, href: "https://tv.varsity.com/events/12789328-2025-uca-uda-college-cheerleading-dance-team-national-championship/results" },
+  { year: 2024, href: "https://tv.varsity.com/articles/11867681" },
+  { year: 2023, href: "https://tv.varsity.com/events/7976194/results" },
+  { year: 2022, href: "https://tv.varsity.com/events/7150714-2022-uca-uda-college-cheerleading-and-dance-team-national-championship/results" },
+];
