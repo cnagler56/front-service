@@ -11,8 +11,6 @@ export const MINUTE = 60_000;
 export const LENGTH = 6 * MINUTE;
 /** In the official order, spectators line up this long before every performance. */
 export const LINE_UP = 15 * MINUTE;
-/** Two picks on different floors closer than this get a warning. */
-export const TIGHT = 20 * MINUTE;
 
 export type Sport = "dance" | "cheer";
 export type School = { id: string; name: string; state: string };
@@ -96,10 +94,3 @@ export const GUIDES: Record<Sport, Guide> = {
     [...CHEER_NOTICES, ...NOTICES.filter((n) => n.divisions.some(both))],
   ),
 };
-
-/** Pairs on different floors that start too close together to be sure of seeing both. */
-export function tightPairs(list: Slot[]): [Slot, Slot][] {
-  return list.flatMap((a, i) =>
-    list.slice(i + 1).filter((b) => b.start - a.start < TIGHT && b.floor !== a.floor).map((b): [Slot, Slot] => [a, b]),
-  );
-}

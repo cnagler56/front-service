@@ -58,7 +58,7 @@ export default function Plan() {
               {away.length > 0 && <p className="quiet">Not in the {sport} schedule: {names(away)}.</p>}
               <OtherTeamBox other={other} />
               {(here.length > 0 || other.on) && <Days ids={here} other={other} />}
-              <p className="quiet">Times are {zone}. Schools on different floors less than 20 minutes apart are marked, since you may not make both.</p>
+              <p className="quiet">Times are {zone}.</p>
               <ZonePicker />
               <ShareLink picks={picks} />
               <Finishes ids={picks} />

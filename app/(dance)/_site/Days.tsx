@@ -1,6 +1,7 @@
 "use client";
 
-import { at, DAYS, FLOOR_NAMES, LENGTH, LINE_UP, MINUTE, school, tightPairs, type Slot } from "./schedule";
+import { SportTag } from "./OtherTeam";
+import { at, DAYS, FLOOR_NAMES, LENGTH, LINE_UP, MINUTE, school, type Slot } from "./schedule";
 import { type OtherTeam, useNow, useSport } from "./store";
 import { dayName, useTimes } from "./time";
 
@@ -31,15 +32,14 @@ export default function Days({ ids, solo = false, other }: { ids: string[]; solo
   const { NOTICES, couldReach, slotsOf } = useSport().guide;
   const slots = [...ids.flatMap(slotsOf), ...other.slots].sort((a, b) => a.start - b.start);
   const ahead = (start: number) => now === null || start + LENGTH > now;
-  const tight = tightPairs(slots.filter((s) => ahead(s.start)));
   const ours = couldReach(ids);
   const theirs = other.rounds.filter((x) => !ours.some((o) => o.block.start === x.block.start && o.block.floor === x.block.floor));
   const later = [...ours, ...theirs].filter((x) => ahead(x.block.last)).sort((a, b) => a.block.start - b.block.start);
   const divisions = new Set(slots.map((s) => s.division));
-  const notices = [...NOTICES, ...other.notices.filter((n) => !NOTICES.includes(n))];
-  const tag = other.sport === "cheer" ? "Cheer" : "Dance";
-  const team = (s: Slot) => school.get(s.school!)!.name + (other.slots.includes(s) ? ` ${other.sport}` : "");
-  const what = (s: Slot) => `${solo && other.slots.includes(s) ? `${tag}: ` : ""}${s.division} ${s.round}`;
+  const theirNotes = other.notices.filter((n) => !NOTICES.includes(n));
+  const notices = [...NOTICES, ...theirNotes];
+  const rowClass = (kind: string, isOther: boolean) => `row${kind}${isOther ? " row-other" : ""}`;
+  const mark = (isOther: boolean) => isOther && <SportTag sport={other.sport} />;
   const days = DAYS.map((day) => ({
     day,
     // split into venues before dropping what's over, so the next stop still says to move
@@ -61,18 +61,13 @@ export default function Days({ ids, solo = false, other }: { ids: string[]; solo
             <h4>{v.gap !== null && "Move to "}{FLOOR_NAMES[v.floor]}{v.gap !== null && <small>{v.gap ? `${length(v.gap)} after your last ${solo ? "routine" : "team"} starts` : `Same time as your last ${solo ? "routine" : "team"}`}</small>}</h4>
             <ol className="rows">
               {v.slots.map((s) => {
-                const clash = tight.filter((p) => p.includes(s)).map(([a, b]) => (a === s ? b : a));
                 return (
-                  <li key={s.id} className="row">
-                    <span className="time">{time(s.start)}</span>
-                    <span className="row-main"><b>{solo ? what(s) : team(s)}</b></span>
+                  <li key={s.id} className={rowClass("", other.slots.includes(s))}>
+                    <span className="time">{time(s.start)}{mark(other.slots.includes(s))}</span>
+                    <span className="row-main"><b>{solo ? `${s.division} ${s.round}` : school.get(s.school!)!.name}</b></span>
                     <span className="row-what">
                       {!solo && <>{s.division} {s.round}<br /></>}Spectator line-up {time(s.start - LINE_UP)}
                     </span>
-                    {clash.map((c) => {
-                      const gap = Math.abs(c.start - s.start) / MINUTE;
-                      return <span key={c.id} className="clash">{gap ? `Only ${gap} ${gap === 1 ? "minute" : "minutes"} from` : "Same time as"} {solo ? what(c) : team(c)} at {FLOOR_NAMES[c.floor]}</span>;
-                    })}
                   </li>
                 );
               })}
@@ -83,13 +78,13 @@ export default function Days({ ids, solo = false, other }: { ids: string[]; solo
               <>
                 <h4>{solo ? "If you advance" : "If they advance"}</h4>
                 <ol className="rows">
-                  {rounds.map(({ block: b, schools }, i) => (
-                    <li key={i} className="row row-open">
-                      <span className="time">{time(b.start)}</span>
-                      <span className="row-main">{solo && theirs.some((x) => x.block === b) && `${tag}: `}{b.division} {b.round}, until {time(b.last)}</span>
-                      <span className="row-what"><Venue floor={b.floor} />{!solo && names(schools) + (theirs.some((x) => x.block === b) ? ` ${other.sport}` : "")}</span>
+                  {rounds.map((x, i) => { const { block: b, schools } = x; return (
+                    <li key={i} className={rowClass(" row-open", theirs.includes(x))}>
+                      <span className="time">{time(b.start)}{mark(theirs.includes(x))}</span>
+                      <span className="row-main">{b.division} {b.round}, until {time(b.last)}</span>
+                      <span className="row-what"><Venue floor={b.floor} />{!solo && names(schools)}</span>
                     </li>
-                  ))}
+                  ); })}
                 </ol>
               </>
             )}
@@ -98,8 +93,8 @@ export default function Days({ ids, solo = false, other }: { ids: string[]; solo
                 <h4>Announcements and awards</h4>
                 <ol className="rows">
                   {notes.toSorted((a, b) => at(a.day, a.time) - at(b.day, b.time)).map((n) => (
-                    <li key={n.time + n.text} className="row row-note">
-                      <span className="time">{time(at(n.day, n.time))}</span>
+                    <li key={n.time + n.text} className={rowClass(" row-note", theirNotes.includes(n))}>
+                      <span className="time">{time(at(n.day, n.time))}{mark(theirNotes.includes(n))}</span>
                       <span className="row-main">{n.text}</span>
                       <span className="row-what"><Venue floor={n.floor} /></span>
                     </li>

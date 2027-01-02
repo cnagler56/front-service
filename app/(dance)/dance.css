@@ -11,6 +11,8 @@
   --red-floor: #c4212f;
   --field: #161b33;
   --athletic: #6b7288;
+  --other: #8a1c7c;
+  --other-wash: #fae8f6;
   --edge: clamp(1rem, 4vw, 3rem);
 }
 
@@ -62,6 +64,8 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-cont
 .field select, .field input, .field textarea { width: 100%; min-width: 11rem; height: 2.75rem; padding: 0 0.625rem; border: 1px solid #8a91ab; border-radius: 4px; background: #fff; color: var(--ink); font: 400 1rem var(--font-dance), system-ui, sans-serif; }
 input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--stage); }
 .check { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+.check-other { width: fit-content; padding: 0.375rem 0.75rem; border-radius: 4px; background: var(--other-wash); }
+.check-other input { accent-color: var(--other); }
 .days { display: flex; gap: 0.5rem; }
 .days button { flex: 1; max-width: 12rem; padding: 0.625rem; border: 1px solid var(--stage); border-radius: 4px; background: #fff; color: var(--stage); font: inherit; font-weight: 700; cursor: pointer; }
 .days button small { display: block; font-weight: 400; font-size: 0.875rem; }
@@ -94,6 +98,8 @@ input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0;
 label.row-main { min-height: 2rem; cursor: pointer; }
 .row-what { color: var(--quiet); font-size: 0.9375rem; line-height: 1.4; }
 .row-open { background: var(--wash); }
+.row-other { background: var(--other-wash); }
+.sport-tag { display: block; width: fit-content; padding: 0 0.5rem; border-radius: 3px; background: var(--other); color: #fff; font-size: 0.8125rem; font-stretch: 100%; line-height: 1.5; }
 .row-note .row-main { font-style: italic; }
 .floor .row-note .row-main { grid-column: 2 / -1; }
 
@@ -115,6 +121,7 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .plan-day { gap: 0.5rem; }
 .plan-day h3 { padding-bottom: 0.375rem; border-bottom: 2px solid var(--ink); }
 .plan-day h4 { margin-top: 0.5rem; }
+.plan-day .row-other .time { grid-row: 1 / span 2; }
 .plan-day .row { align-items: start; padding-inline: 0.5rem; }
 .visit { border: 2px solid var(--floor); border-radius: 4px; }
 .visit + .visit { margin-top: 0.75rem; }
@@ -122,7 +129,6 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .plan-day .visit h4 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin: 0; padding: 0.5rem; background: var(--floor); color: #fff; font-size: 1.125rem; font-weight: 800; font-stretch: 80%; }
 .visit h4 small { font-size: 0.875rem; font-weight: 400; font-stretch: 100%; }
 .venue { display: block; width: fit-content; margin-bottom: 0.125rem; padding: 0.0625rem 0.5rem; border-radius: 3px; background: var(--floor); color: #fff; font-size: 0.875rem; font-weight: 600; }
-.clash { grid-column: 2 / -1; margin-top: 0.25rem; color: var(--warn); font-weight: 700; }
 .share { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; }
 .share .field { flex: 1 1 14rem; }
 .share .button { height: 2.75rem; }
@@ -195,6 +201,7 @@ label.row-main { min-height: 2rem; cursor: pointer; }
   .sport button { padding-inline: 0.5rem; font-size: 0.9375rem; }
   .row { grid-template-columns: 4.75rem minmax(0, 1fr); padding-inline: 0.5rem; }
   .row-what { grid-column: 2; }
+  .row-other .time { grid-row: 1 / span 2; }
   .field { flex: 1 1 9rem; }
   .field.school { flex-basis: 100%; }
   .field select, .field input { min-width: 0; }

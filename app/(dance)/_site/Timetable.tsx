@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import OtherTeamBox from "./OtherTeam";
+import OtherTeamBox, { SportTag } from "./OtherTeam";
 import { at, DAYS, FLOOR_NAMES, FLOORS as ALL_FLOORS, school, type Slot } from "./schedule";
 import { type Notice } from "./notices";
 import { nearby, STATES } from "./states";
@@ -122,12 +122,12 @@ function Table() {
           <h3>{FLOOR_NAMES[f]}</h3>
           <ol className="rows">
             {rows.map(({ key, start, slot, until, spots, note }) => (
-              <li key={key} className={note ? "row row-note" : spots ? "row row-open" : "row"}>
-                <span className="time">{time(start)}</span>
+              <li key={key} className={note ? "row row-note" : spots ? "row row-open" : other.slots.includes(slot!) ? "row row-other" : "row"}>
+                <span className="time">{time(start)}{slot && other.slots.includes(slot) && <SportTag sport={other.sport} />}</span>
                 {note ? <span className="row-main">{note}</span> : slot!.school ? (
                   <label className="row-main">
                     <input type="checkbox" checked={other.slots.includes(slot!) || picks.includes(slot!.school)} onChange={(e) => other.slots.includes(slot!) ? other.setOn(false) : set([slot!.school!], e.target.checked)} />
-                    <b>{school.get(slot!.school)!.name}{other.slots.includes(slot!) && ` ${other.sport}`}</b>
+                    <b>{school.get(slot!.school)!.name}</b>
                   </label>
                 ) : <span className="row-main">{spots} {spots === 1 ? "spot" : "spots"}, until {time(until!)}. Teams to be announced.</span>}
                 {!note && <span className="row-what">{slot!.division} {slot!.round}{slot!.group && `, group ${slot!.group}`}</span>}
