@@ -10,7 +10,7 @@ export function GET() {
   const app: MetadataRoute.Manifest = {
     id: `${BASE}/`,
     name: NAME,
-    short_name: "Nationals 27",
+    short_name: "Dance",
     description: "An unofficial fan guide to the college dance and cheer nationals.",
     start_url: HOME,
     scope: HOME,
