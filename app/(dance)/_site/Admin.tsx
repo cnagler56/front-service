@@ -159,7 +159,7 @@ export default function Admin() {
           {data.posts.map((p) => (
             <li key={p.id}>
               <p><b>{p.title}</b></p>
-              <p className="quiet">{teamName(p.school)}, {p.day ? `event on ${p.day}${p.time ? ` at ${p.time}` : ""}` : "news"}{p.place && `, ${p.place}`}{p.address && `, ${p.address}`}</p>
+              <p className="quiet">{teamName(p.school)}, {p.day ? `event on ${p.day}${p.time ? ` at ${p.time}` : ""}` : "news"}{p.place && `, ${p.place}`}{p.address && `, ${p.address}`}{p.teamOnly && ", only their team sees it"}</p>
               {p.details && <p className="note">{p.details}</p>}
               <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove "${p.title}"? It can't be brought back.`) && change(async () => ({ posts: await adminRemovePost(p.id) }))}>Remove</button>
             </li>

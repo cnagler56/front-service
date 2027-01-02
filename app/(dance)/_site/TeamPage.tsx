@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { COMPETITION, OFFICIAL, TEAM, TEAM_ADMIN, VIDEOS, WEEKEND } from "./pages";
 import { teamKey, useNow, useSport, useTeam } from "./store";
-import { useTeamCode } from "./teamCode";
+import { useJoinLink, useTeamCode } from "./teamCode";
 import TeamSelect from "./TeamSelect";
 import { type School } from "./schedule";
 
 /** The frame around the team pages. Asks for a team first if there isn't one. */
 export default function TeamPage({ here, children }: { here: string; children: (team: School, key: string) => React.ReactNode }) {
   const ready = useNow() !== null;
+  const joinProblem = useJoinLink();
   const { team } = useTeam();
   const { sport, guide, setSport } = useSport();
   const other = sport === "cheer" ? "dance" : "cheer";
@@ -36,6 +37,7 @@ export default function TeamPage({ here, children }: { here: string; children: (
         <Link href={VIDEOS} aria-current={here === VIDEOS ? "page" : undefined}>Videos</Link>
         {(admin || here === TEAM_ADMIN) && <Link href={TEAM_ADMIN} aria-current={here === TEAM_ADMIN ? "page" : undefined}>Team admin</Link>}
       </nav>
+      {joinProblem && <p role="alert" className="error">The link you opened didn&rsquo;t work. {joinProblem}</p>}
       {children(team, key)}
       {here !== VIDEOS && here !== TEAM_ADMIN && <p className="quiet">Times come from the published order and can change. Go by your coach and the <a href={OFFICIAL.order} target="_blank" rel="noopener">official order</a>.</p>}
     </>

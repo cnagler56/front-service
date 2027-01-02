@@ -2,12 +2,47 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { addPerson, getPeople, removePerson, shown, type Person } from "./api";
+import { addPerson, getPeople, getViewCode, makeViewCode, removePerson, shown, type Person } from "./api";
 import { TEAM, TEAM_ADMIN, VIDEOS } from "./pages";
 import { type School } from "./schedule";
 import { fromTeamKey } from "./store";
-import { CodeForm, useJob, useTeamCode } from "./teamCode";
+import { CodeForm, joinHash, useJob, useTeamCode } from "./teamCode";
 import TeamPage from "./TeamPage";
+
+/** The code to share with the whole team and their families. */
+function TeamCode({ team, teamKey, code, forget }: { team: School; teamKey: string; code: string; forget: () => void }) {
+  const { sport } = fromTeamKey(teamKey);
+  const [view, setView] = useState<string | null | undefined>(); // undefined until we know
+  const [copied, setCopied] = useState(false);
+  const { busy, error, run } = useJob(forget);
+
+  // once, on opening: a new one comes back when it's made
+  useEffect(() => { run(async () => setView((await getViewCode(teamKey, code)).code)); }, [teamKey, code]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const make = () => run(async () => { setView((await makeViewCode(teamKey, code)).code); setCopied(false); });
+  const copy = () => run(async () => {
+    const link = `${window.location.origin}${TEAM}?sport=${sport}#${joinHash(teamKey, view!)}`;
+    const message = `News and events for ${team.name} ${sport}: ${link} If it asks for a code, enter ${shown(view!)}. Please keep this within the team and families.`;
+    try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
+    setCopied(true);
+  });
+
+  return (
+    <section className="family">
+      <h2>Team code</h2>
+      <p>Share this with your team and families so they can see posts marked &ldquo;Only our team&rdquo;. It can&rsquo;t be used to add or change anything.</p>
+      {view === undefined ? !error && <p className="quiet">Loading.</p>
+        : view === null ? <p><button type="button" className="button" disabled={busy} onClick={make}>Make a team code</button></p> : (
+          <p className="actions">
+            <b>{shown(view)}</b>
+            <button type="button" className="link" onClick={copy}>{copied ? "Copied" : "Copy message"}</button>
+            <button type="button" className="link" disabled={busy} onClick={() => { if (window.confirm("Replace the team code? The old one stops working, so everyone will need the new one.")) make(); }}>New code</button>
+          </p>
+        )}
+      <p role="alert" className="error">{error}</p>
+    </section>
+  );
+}
 
 function People({ team, teamKey, code, forget }: { team: School; teamKey: string; code: string; forget: () => void }) {
   const { sport } = fromTeamKey(teamKey);
@@ -58,12 +93,12 @@ function People({ team, teamKey, code, forget }: { team: School; teamKey: string
 
 function Gate({ team, teamKey }: { team: School; teamKey: string }) {
   const { code, admin, keep, forget } = useTeamCode(teamKey);
-  if (admin) return <People team={team} teamKey={teamKey} code={code} forget={forget} />;
+  if (admin) return <><TeamCode team={team} teamKey={teamKey} code={code} forget={forget} /><People team={team} teamKey={teamKey} code={code} forget={forget} /></>;
   return (
     <section className="family">
       <h2>Team admin</h2>
-      <p>{code ? "The code on this device is for posting videos. " : ""}Enter your team admin code to add news and events for {team.name} and choose who can post videos.</p>
-      <CodeForm school={teamKey} label="Team admin code" keep={(c, role) => { if (role !== "ADMIN") throw new Error("That code is for posting videos. This page needs the team admin code."); keep(c, role); }} />
+      <p>{code ? "The code on this device isn't the team admin code. " : ""}Enter your team admin code to add news and events for {team.name} and choose who can post videos.</p>
+      <CodeForm school={teamKey} label="Team admin code" keep={(c, role) => { if (role !== "ADMIN") throw new Error("That's one of your team's other codes. This page needs the team admin code."); keep(c, role); }} />
     </section>
   );
 }

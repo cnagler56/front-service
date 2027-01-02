@@ -1,16 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { checkCode, Refused, type Role } from "./api";
-import { useSaved } from "./store";
+import { school as schools } from "./schedule";
+import { fromTeamKey, savedFor, saveFor, useSaved } from "./store";
 
 /** The code this device uses for a team. Only ever one the server accepted. */
 export function useTeamCode(school: string) {
   const [code, saveCode] = useSaved(`code.${school}`);
   const [role, saveRole] = useSaved(`role.${school}`);
+  const [, savePosts] = useSaved(`posts.${school}`); // may hold team-only ones
   const keep = (c: string, r: Role) => { saveRole(r); saveCode(c); };
-  const forget = () => { saveCode(""); saveRole(""); };
-  return { code, admin: Boolean(code) && role === "ADMIN", keep, forget };
+  const forget = () => { saveCode(""); saveRole(""); savePosts(""); };
+  return { code, admin: Boolean(code) && role === "ADMIN", poster: Boolean(code) && role !== "VIEWER", keep, forget };
+}
+
+/** A link with this after the # puts the code on the device it's opened on. What follows a # is never sent to a server. */
+const JOIN = "join=";
+export const joinHash = (school: string, code: string) => `${JOIN}${school}.${code}`;
+
+/** Takes in a link made with joinHash: picks the team and keeps the code, unless this device has a stronger one. */
+export function useJoinLink() {
+  const [problem, setProblem] = useState("");
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (!hash.startsWith(JOIN)) return;
+    const [key, code = ""] = hash.slice(JOIN.length).split(".");
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    const { sport, id } = fromTeamKey(key);
+    if (!schools.has(id)) return;
+    saveFor("sport", sport);
+    saveFor("team", id);
+    if (savedFor(`code.${key}`) && savedFor(`role.${key}`) !== "VIEWER") return;
+    checkCode(key, code).then(({ role }) => { saveFor(`role.${key}`, role); saveFor(`code.${key}`, code); }, (e) => setProblem(e.message));
+  }, []);
+  return problem;
 }
 
 /** Runs one job at a time and holds on to what went wrong. Forgets the code if the server no longer takes it. */

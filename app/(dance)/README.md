@@ -49,6 +49,10 @@ The only part with a server. `_site/api.ts` talks to the `com.home.dance` packag
 - Team admin (`/dance/team/admin`): holds the team's admin code. Writes the news and events on the team's home page (`/dance/team`), posts videos, and chooses who else can post videos.
 - Poster (`/dance/team/videos`): holds a code from their team admin. Adds and removes that team's videos.
 
+- Viewer: holds the team code its admin shares with members and families (a link from the Team admin page fills it in). Sees posts marked "Only our team" and changes nothing.
+
+Every other visitor sees only the posts marked "Anyone". The server decides which posts to send.
+
 A school's cheer and dance teams have separate codes and videos. The server files cheer under `cheer-<school id>` and dance under `<school id>` (`teamKey` in `_site/store.ts`).
 
 Something new for team admins to hand out goes in `DanceAccess` on the server and on the Team admin page here. Only YouTube video ids and titles are stored; pictures and playback come from YouTube.

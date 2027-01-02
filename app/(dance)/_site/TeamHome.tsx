@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Address from "./Address";
-import { getPosts, type NewPost, type Post, removePost, savePost } from "./api";
+import { getPosts, Refused, type NewPost, type Post, removePost, savePost } from "./api";
 import { Venue } from "./Days";
 import { TEAM, TEAM_ADMIN, WEEKEND } from "./pages";
 import { LENGTH, type School } from "./schedule";
 import { useNow, useSaved, useSport } from "./store";
-import { useJob, useTeamCode } from "./teamCode";
+import { CodeForm, useJob, useTeamCode } from "./teamCode";
 import TeamPage from "./TeamPage";
 import { dayName, useTimes, weekday } from "./time";
 
@@ -35,12 +35,12 @@ function NextUp({ team }: { team: School }) {
 }
 
 /** A post as the form holds it. */
-const draft = (p?: Post): NewPost => ({ title: p?.title ?? "", details: p?.details ?? "", day: p?.day ?? "", time: p?.time ?? "", place: p?.place ?? "", address: p?.address ?? "", pinned: p?.pinned ?? false });
+const draft = (p?: Post): NewPost => ({ title: p?.title ?? "", details: p?.details ?? "", day: p?.day ?? "", time: p?.time ?? "", place: p?.place ?? "", address: p?.address ?? "", pinned: p?.pinned ?? false, teamOnly: p?.teamOnly ?? true });
 
 function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; save: (p: NewPost) => void; cancel: () => void }) {
   const [event, setEvent] = useState(Boolean(post?.day));
   const [p, setP] = useState(draft(post));
-  const on = (name: keyof NewPost) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setP({ ...p, [name]: e.target.value });
+  const on = (name: keyof NewPost) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { const { value } = e.target; setP((was) => ({ ...was, [name]: value })); };
   const submit = (e: React.FormEvent) => { e.preventDefault(); save(event ? p : { ...p, day: "", time: "", place: "", address: "" }); };
   return (
     <form className="post-form" onSubmit={submit}>
@@ -60,8 +60,15 @@ function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; sa
         </div>
       )}
       <label className="field">Details (optional)<textarea rows={5} maxLength={2000} value={p.details} onChange={on("details")} /></label>
-      <label className="check"><input type="checkbox" checked={p.pinned} onChange={(e) => setP({ ...p, pinned: e.target.checked })} /> Pin to the top</label>
-      <p className="quiet">Anyone can open this page, so leave out anything you want to keep private.</p>
+      <label className="check"><input type="checkbox" checked={p.pinned} onChange={(e) => { const { checked } = e.target; setP((was) => ({ ...was, pinned: checked })); }} /> Pin to the top</label>
+      <div className="field">
+        <span id="who">Who can see it</span>
+        <div className="choices" role="group" aria-labelledby="who">
+          <button type="button" aria-pressed={p.teamOnly} onClick={() => setP((was) => ({ ...was, teamOnly: true }))}>Only our team</button>
+          <button type="button" aria-pressed={!p.teamOnly} onClick={() => setP((was) => ({ ...was, teamOnly: false }))}>Anyone</button>
+        </div>
+      </div>
+      <p className="quiet">{p.teamOnly ? <>People need your team code to see this. Get it on the <Link href={TEAM_ADMIN}>Team admin page</Link>.</> : "Anyone who opens your team's page can see this, so leave out anything private."}</p>
       <p className="actions"><button type="submit" className="button" disabled={busy}>{post ? "Save changes" : "Post"}</button><button type="button" className="link" onClick={cancel}>Cancel</button></p>
     </form>
   );
@@ -74,14 +81,21 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
   const [tries, setTries] = useState(0);
   /** The post being changed, or "new". */
   const [editing, setEditing] = useState<number | "new" | null>(null);
-  const { code, admin, forget } = useTeamCode(teamKey);
+  const { code, admin, keep, forget } = useTeamCode(teamKey);
+  const [entering, setEntering] = useState(false);
+  /** The code on this device was replaced or removed. */
+  const [ended, setEnded] = useState(false);
   const { busy, error, setError, run } = useJob(forget);
 
   useEffect(() => {
     let here = true;
-    getPosts(teamKey).then((p) => { if (here) { setPosts(p); keepCopy(JSON.stringify(p)); } }, (e) => here && setError(e.message));
+    getPosts(teamKey, code).then((p) => { if (here) { setPosts(p); keepCopy(JSON.stringify(p)); } }, (e) => {
+      if (!here) return;
+      if (code && e instanceof Refused && e.status === 403) { setEnded(true); setPosts(null); forget(); } // and then this runs again without it
+      else setError(e.message);
+    });
     return () => { here = false; };
-  }, [teamKey, tries, setError, keepCopy]);
+  }, [teamKey, code, tries, setError, keepCopy]); // eslint-disable-line react-hooks/exhaustive-deps -- forget is new each time
 
   const take = (p: Post[]) => { setPosts(p); keepCopy(JSON.stringify(p)); };
   const close = () => { setEditing(null); setError(""); };
@@ -105,6 +119,7 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
             <>
               {p.day && <p className="post-when">{when(p)}</p>}
               <h2>{p.title}</h2>
+              {p.teamOnly && <p className="quiet">Only your team sees this</p>}
               {p.place && <p className="post-place">{p.place}</p>}
               {p.address && <Address address={p.address} event={p.title} />}
               {p.details && <p className="note">{p.details}</p>}
@@ -134,7 +149,10 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
       </div>
       {admin && past.length > 0 && <section className="family"><p>These events are over. Only you see them.</p>{list(past)}</section>}
       {admin && (editing === "new" ? <><PostForm busy={busy} save={save()} cancel={close} />{problem}</> : <p><button type="button" className="button" onClick={() => { close(); setEditing("new"); }}>Add news or an event</button></p>)}
-      {!admin && <p className="quiet">Are you the team admin? <Link href={TEAM_ADMIN}>Enter your code</Link> to add news and events.</p>}
+      {ended && !code && <p role="alert" className="error">The code on this device stopped working. Ask your team admin for the new one.</p>}
+      {!admin && (code ? <p className="quiet">You&rsquo;re seeing your team&rsquo;s private posts. <button type="button" className="link" onClick={() => { setPosts(null); forget(); }}>Forget the code on this device</button></p>
+        : entering ? <section className="family"><h2>Enter your team&rsquo;s code</h2><CodeForm school={teamKey} label="Code" keep={(c, role) => { setEnded(false); setEntering(false); keep(c, role); }} /></section>
+          : <p>On this team, or family? Some posts are only for you. <button type="button" className="link" onClick={() => setEntering(true)}>Enter your team&rsquo;s code</button></p>)}
     </>
   );
 }

@@ -9,7 +9,7 @@ import TeamPage from "./TeamPage";
 function Videos({ teamKey }: { teamKey: string }) {
   const [videos, setVideos] = useState<Video[] | null>(null);
   const [tries, setTries] = useState(0);
-  const { code, keep, forget } = useTeamCode(teamKey);
+  const { code, poster, keep, forget } = useTeamCode(teamKey);
   const { busy, error, setError, run } = useJob(forget);
   const [link, setLink] = useState("");
   const [title, setTitle] = useState("");
@@ -35,7 +35,7 @@ function Videos({ teamKey }: { teamKey: string }) {
                   <img src={`https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`} alt="" width={320} height={180} loading="lazy" />
                   <span>{v.title}</span>
                 </a>
-                {code && <button type="button" className="link" disabled={busy} onClick={() => remove(v)} aria-label={`Remove ${v.title}`}>Remove</button>}
+                {poster && <button type="button" className="link" disabled={busy} onClick={() => remove(v)} aria-label={`Remove ${v.title}`}>Remove</button>}
               </li>
             ))}
           </ul>
@@ -43,7 +43,7 @@ function Videos({ teamKey }: { teamKey: string }) {
       <p role="alert" className="error">{error}</p>
       <section className="family">
         <h2>Add a video</h2>
-        {code ? (
+        {poster ? (
           <>
             <form className="fields" onSubmit={add}>
               <label className="field field-wide">YouTube link<input required inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} /></label>
@@ -56,7 +56,7 @@ function Videos({ teamKey }: { teamKey: string }) {
         ) : (
           <>
             <p>Have a code from your coach or captain? Enter it once to add and remove videos on this device.</p>
-            <CodeForm school={teamKey} label="Your code" keep={(c, role) => { setError(""); keep(c, role); }} />
+            <CodeForm school={teamKey} label="Your code" keep={(c, role) => { if (role === "VIEWER") throw new Error("That code is for seeing team posts. Ask your team admin for one that can add videos."); setError(""); keep(c, role); }} />
           </>
         )}
       </section>

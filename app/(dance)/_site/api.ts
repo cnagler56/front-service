@@ -6,9 +6,10 @@ export type Video = { id: number; school: string; youtubeId: string; title: stri
 export type Team = { school: string; code: string; people: string[] };
 export type Person = { id: number; name: string; code: string };
 /** News, or an event if it has a day. Day and time are as the team typed them: "2027-01-15", "18:30". */
-export type Post = { id: number; school: string; title: string; details: string; day: string | null; time: string | null; place: string | null; address: string | null; pinned: boolean; postedAt: string };
-export type NewPost = { title: string; details: string; day: string; time: string; place: string; address: string; pinned: boolean };
-export type Role = "ADMIN" | "POSTER";
+export type Post = { id: number; school: string; title: string; details: string; day: string | null; time: string | null; place: string | null; address: string | null; pinned: boolean; teamOnly: boolean; postedAt: string };
+export type NewPost = { title: string; details: string; day: string; time: string; place: string; address: string; pinned: boolean; teamOnly: boolean };
+/** A viewer only sees team-only posts. A poster also changes the videos, and an admin runs the team's pages. */
+export type Role = "ADMIN" | "POSTER" | "VIEWER";
 export type Feedback = { id: number; message: string; email: string | null; sentAt: string };
 
 /** A refusal whose message can be shown as it is. */
@@ -43,7 +44,8 @@ export const checkCode = (school: string, code: string) => call<{ role: Role }>(
 export const addVideo = (school: string, code: string, link: string, title: string) => call<Video[]>("POST", `/videos/${school}`, { code: clean(code), body: { link, title } });
 export const removeVideo = (school: string, code: string, id: number) => call<Video[]>("DELETE", `/videos/${school}/${id}`, { code: clean(code) });
 
-export const getPosts = (school: string) => call<Post[]>("GET", `/posts/${school}`);
+/** Without a code, only the posts everyone may see. */
+export const getPosts = (school: string, code: string) => call<Post[]>("GET", `/posts/${school}`, { code: clean(code) });
 /** With an id it changes that post; without one it adds a new one. */
 export const savePost = (school: string, code: string, post: NewPost, id?: number) => call<Post[]>("POST", `/posts/${school}${id ? `/${id}` : ""}`, { code: clean(code), body: post });
 export const removePost = (school: string, code: string, id: number) => call<Post[]>("DELETE", `/posts/${school}/${id}`, { code: clean(code) });
@@ -55,6 +57,10 @@ export const removePerson = (school: string, code: string, id: number) => call<P
 /** What every page checks for when it opens. */
 export type Announcement = { message: string; postedAt: string };
 export type Latest = { rounds: Record<string, string>; announcement: Announcement | null };
+/** The code a team shares so its members and families see team-only posts. Null until there is one. */
+export const getViewCode = (school: string, code: string) => call<{ code: string | null }>("GET", `/view-code/${school}`, { code: clean(code) });
+export const makeViewCode = (school: string, code: string) => call<{ code: string }>("POST", `/view-code/${school}`, { code: clean(code) });
+
 export const getLatest = () => call<Latest>("GET", "/latest");
 /** Replaces the one that's up. An empty message takes it down. */
 export const announce = (message: string) => call<Latest>("POST", "/admin/announcement", { admin: true, body: { message } });

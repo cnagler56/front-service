@@ -28,6 +28,10 @@ export function useSaved(key: string): [string, (v: string) => void] {
   return [value, useCallback((v: string) => write(name, v), [name])];
 }
 
+/** The same choices, outside a component's drawing. */
+export const savedFor = (key: string) => read(`dance.${key}`);
+export const saveFor = (key: string, value: string) => write(`dance.${key}`, value);
+
 export const parseTeams = (text: string) => [...new Set(text.split(","))].filter((id) => school.has(id));
 
 /** A list someone emptied, as opposed to one they never started. */
