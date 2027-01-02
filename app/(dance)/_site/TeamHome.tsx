@@ -34,9 +34,12 @@ function NextUp({ team }: { team: School }) {
   );
 }
 
+/** A post as the form holds it. */
+const draft = (p?: Post): NewPost => ({ title: p?.title ?? "", details: p?.details ?? "", day: p?.day ?? "", time: p?.time ?? "", place: p?.place ?? "", address: p?.address ?? "", pinned: p?.pinned ?? false });
+
 function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; save: (p: NewPost) => void; cancel: () => void }) {
   const [event, setEvent] = useState(Boolean(post?.day));
-  const [p, setP] = useState<NewPost>({ title: post?.title ?? "", details: post?.details ?? "", day: post?.day ?? "", time: post?.time ?? "", place: post?.place ?? "", address: post?.address ?? "" });
+  const [p, setP] = useState(draft(post));
   const on = (name: keyof NewPost) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setP({ ...p, [name]: e.target.value });
   const submit = (e: React.FormEvent) => { e.preventDefault(); save(event ? p : { ...p, day: "", time: "", place: "", address: "" }); };
   return (
@@ -57,6 +60,7 @@ function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; sa
         </div>
       )}
       <label className="field">Details (optional)<textarea rows={5} maxLength={2000} value={p.details} onChange={on("details")} /></label>
+      <label className="check"><input type="checkbox" checked={p.pinned} onChange={(e) => setP({ ...p, pinned: e.target.checked })} /> Pin to the top</label>
       <p className="quiet">Anyone can open this page, so leave out anything you want to keep private.</p>
       <p className="actions"><button type="submit" className="button" disabled={busy}>{post ? "Save changes" : "Post"}</button><button type="button" className="link" onClick={cancel}>Cancel</button></p>
     </form>
@@ -85,6 +89,9 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
   const coming = events.filter((p) => p.day! >= today());
   const past = events.filter((p) => p.day! < today()).reverse();
   const news = (posts ?? []).filter((p) => !p.day);
+  const showing = [...coming, ...news].sort((a, b) => Number(b.pinned) - Number(a.pinned)); // pinned, then events by date, then news
+  const pin = (p: Post) => run(async () => setPosts(await savePost(teamKey, code, { ...draft(p), pinned: !p.pinned }, p.id)));
+  const problem = <p role="alert" className="error">{error}</p>;
 
   const list = (items: Post[]) => (
     <ul className="posts">
@@ -93,13 +100,14 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
           {admin && editing === p.id ? <PostForm post={p} busy={busy} save={save(p.id)} cancel={close} /> : (
             <>
               {p.day && <p className="post-when">{when(p)}</p>}
-              <h3>{p.title}</h3>
+              <h2>{p.title}</h2>
               {p.place && <p className="post-place">{p.place}</p>}
               {p.address && <Address address={p.address} event={p.title} />}
               {p.details && <p className="note">{p.details}</p>}
               {!p.day && <p className="quiet">{postedOn.format(new Date(p.postedAt))}</p>}
               {admin && (
                 <p className="actions post-tools">
+                  {(!p.day || p.day >= today()) && <button type="button" className="link" disabled={busy} onClick={() => pin(p)} aria-label={`${p.pinned ? "Unpin" : "Pin to top"}: ${p.title}`}>{p.pinned ? "Unpin" : "Pin to top"}</button>}
                   <button type="button" className="link" disabled={busy} onClick={() => { close(); setEditing(p.id); }} aria-label={`Edit ${p.title}`}>Edit</button>
                   <button type="button" className="link" disabled={busy} onClick={() => remove(p)} aria-label={`Remove ${p.title}`}>Remove</button>
                 </p>
@@ -112,18 +120,18 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
   );
 
   return (
-    <div className="team-home" data-empty={!coming.length && !news.length ? "" : undefined}>
-      <div className="team-posts">
-        {coming.length > 0 && <section><h2>Coming up</h2>{list(coming)}</section>}
-        {news.length > 0 && <section><h2>News</h2>{list(news)}</section>}
-        {admin && (editing === "new" ? <PostForm busy={busy} save={save()} cancel={close} /> : <p><button type="button" className="button" onClick={() => { close(); setEditing("new"); }}>Add news or an event</button></p>)}
-        <p role="alert" className="error">{error}</p>
-        {posts === null && (error ? <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p> : <p className="quiet">Loading news and events. This can take a few seconds.</p>)}
-        {admin && past.length > 0 && <section><h2>Past events</h2><p className="quiet">Only you see these.</p>{list(past)}</section>}
-        {!admin && <p className="quiet">Are you the team admin? <Link href={TEAM_ADMIN}>Enter your code</Link> to add news and events.</p>}
+    <>
+      <div className="team-home" data-empty={showing.length ? undefined : ""}>
+        {showing.length > 0 && list(showing)}
+        {posts === null && !error && <p className="quiet">Loading news and events. This can take a few seconds.</p>}
+        {posts === null && error && <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p>}
+        {editing !== "new" && error && problem}
+        <NextUp team={team} />
       </div>
-      <NextUp team={team} />
-    </div>
+      {admin && past.length > 0 && <section className="family"><p>These events are over. Only you see them.</p>{list(past)}</section>}
+      {admin && (editing === "new" ? <><PostForm busy={busy} save={save()} cancel={close} />{problem}</> : <p><button type="button" className="button" onClick={() => { close(); setEditing("new"); }}>Add news or an event</button></p>)}
+      {!admin && <p className="quiet">Are you the team admin? <Link href={TEAM_ADMIN}>Enter your code</Link> to add news and events.</p>}
+    </>
   );
 }
 
