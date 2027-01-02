@@ -9,8 +9,6 @@ export const at = (day: string, time: string) => Date.parse(`${day}T${time}:00-0
 export const MINUTE = 60_000;
 /** A performance is over well within this, even at the end of a block. */
 export const LENGTH = 6 * MINUTE;
-/** In the official order, spectators line up this long before every performance. */
-export const LINE_UP = 15 * MINUTE;
 
 export type Sport = "dance" | "cheer";
 export type School = { id: string; name: string; state: string };

@@ -1,7 +1,7 @@
 "use client";
 
 import { SportTag } from "./OtherTeam";
-import { at, DAYS, FLOOR_NAMES, LENGTH, LINE_UP, MINUTE, school, type Slot } from "./schedule";
+import { at, DAYS, FLOOR_NAMES, LENGTH, MINUTE, school, type Slot } from "./schedule";
 import { type OtherTeam, useNow, useSport } from "./store";
 import { dayName, useTimes } from "./time";
 
@@ -65,9 +65,7 @@ export default function Days({ ids, solo = false, other }: { ids: string[]; solo
                   <li key={s.id} className={rowClass("", other.slots.includes(s))}>
                     <span className="time">{time(s.start)}{mark(other.slots.includes(s))}</span>
                     <span className="row-main"><b>{solo ? `${s.division} ${s.round}` : school.get(s.school!)!.name}</b></span>
-                    <span className="row-what">
-                      {!solo && <>{s.division} {s.round}<br /></>}Spectator line-up {time(s.start - LINE_UP)}
-                    </span>
+                    {!solo && <span className="row-what">{s.division} {s.round}</span>}
                   </li>
                 );
               })}

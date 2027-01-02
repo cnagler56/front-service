@@ -16,7 +16,7 @@ export default function GoingPage() {
       <p><a href={OFFICIAL.tickets} {...out}>Buy tickets from Disney</a></p>
 
       <h2>Getting into a building</h2>
-      <p>The official order gives a spectator line-up time 15 minutes before each performance. Your plan shows it for every school you pick.</p>
+      <p>The official order gives a spectator line-up time 15 minutes before each performance.</p>
       <p>Dance is spread over three floors: AdventHealth Arena South (the Red floor), State Farm Field House and the Athletic Center. Cheer uses those and a fourth, AdventHealth Arena North (the Yellow floor).</p>
 
       <p>On Sunday, the Division IA and Division I dance finals are in Arena South during the day, and the Division IA cheer finals follow there from 6:00 PM. The other cheer finals that day are in the Field House.</p>
