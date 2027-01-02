@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { GUIDES, school, type Sport } from "./schedule";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { getRounds } from "./api";
+import { type Filled, GUIDES, makeGuides, school, type Sport } from "./schedule";
 
 /** Choices are kept in this browser only. If it blocks storage, they last until the page closes. */
 const memory = new Map<string, string>();
@@ -47,11 +48,40 @@ export function usePicks(which?: Sport) {
   return { picks, set };
 }
 
+/** Later rounds filled in on the server. The last copy is kept here, so the schedule still works without a connection. */
+const ROUNDS = "dance.rounds";
+let latest: { text: string; filled: Filled; guides: typeof GUIDES } = { text: "", filled: {}, guides: GUIDES };
+function withRounds(text: string) {
+  if (text === latest.text) return latest;
+  let filled: Filled = {};
+  try { filled = JSON.parse(text || "{}"); } catch { /* a damaged copy is replaced by the next one */ }
+  return (latest = { text, filled, guides: makeGuides(filled) });
+}
+const useRounds = () => withRounds(useSaved("rounds")[0]);
+export const useFilled = () => useRounds().filled;
+export const keepRounds = (filled: Filled) => write(ROUNDS, JSON.stringify(filled));
+
+/** Gets the filled-in rounds when the site opens, and again when someone comes back to it. */
+export function useLatestRounds() {
+  useEffect(() => {
+    let last = 0;
+    const load = () => {
+      if (document.hidden || Date.now() - last < 60_000) return;
+      last = Date.now();
+      getRounds().then(keepRounds, () => { last = 0; }); // keep what we have, and try again next time
+    };
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => document.removeEventListener("visibilitychange", load);
+  }, []);
+}
+
 /** Dance or cheer, switched at the top of every page. */
 export function useSport() {
   const [saved, save] = useSaved("sport");
   const sport: Sport = saved === "cheer" ? "cheer" : "dance";
-  return { sport, guide: GUIDES[sport], setSport: save as (s: Sport) => void };
+  const { guides } = useRounds();
+  return { sport, guide: guides[sport], setSport: save as (s: Sport) => void };
 }
 
 /** What a team's codes and videos are filed under. A school's cheer and dance teams are separate. */
@@ -71,7 +101,7 @@ export function useOtherTeam() {
   const { sport, guide } = useSport();
   const { team } = useTeam();
   const [saved, save] = useSaved(`other.${sport}`);
-  const other = GUIDES[sport === "cheer" ? "dance" : "cheer"];
+  const other = useRounds().guides[sport === "cheer" ? "dance" : "cheer"];
   // spirit programs are in both guides already
   const slots = team ? other.slotsOf(team.id).filter((s) => !guide.slotsOf(team.id).some((x) => x.id === s.id)) : [];
   const on = slots.length > 0 && saved !== "off";

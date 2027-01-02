@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminRemoveVideo, dropCode, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Team, type Video } from "./api";
-import { TEAM_ADMIN } from "./pages";
+import { adminRemoveVideo, dropCode, HELPER, saveRounds, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Team, type Video } from "./api";
+import { ROUNDS, TEAM_ADMIN } from "./pages";
 import { teamName as schoolName } from "./results";
+import Rounds from "./Rounds";
 import SchoolSelect from "./SchoolSelect";
 import { fromTeamKey, teamKey, useSport } from "./store";
 import { useJob } from "./teamCode";
@@ -35,12 +36,12 @@ function SignIn({ onIn }: { onIn: (d: Data) => void }) {
 
 const teamName = (key: string) => { const { sport, id } = fromTeamKey(key); return `${schoolName(id)} ${sport}`; };
 
-const TABS = ["Feedback", "Teams", "Videos"] as const;
+const TABS = ["Rounds", "Feedback", "Teams", "Videos"] as const;
 
 /** For whoever runs the site: read feedback, give each team an admin, and take down any video. */
 export default function Admin() {
   const [data, setData] = useState<Data | "out" | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Feedback");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Rounds");
   const [school, setSchool] = useState("");
   const { sport } = useSport();
   const key = teamKey(sport, school);
@@ -58,19 +59,39 @@ export default function Admin() {
   });
   const make = (id: string) => change(async () => { const teams = await makeCode(id); setSchool(""); return { teams }; });
   const copy = (t: Team) => run(async () => {
-    const message = `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}?sport=${fromTeamKey(t.school).sport}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
+    const message = t.school === HELPER
+      ? `You can fill in the semifinal and final rounds on the nationals site. Go to ${window.location.origin}${ROUNDS} and enter this helper code: ${shown(t.code)}`
+      : `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}?sport=${fromTeamKey(t.school).sport}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
     try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
     setCopied(t.school);
   });
   const has = data.teams.some((t) => t.school === key);
-  const counts = { Feedback: data.feedback.length, Teams: data.teams.length, Videos: data.videos.length };
+  const helper = data.teams.find((t) => t.school === HELPER);
+  const teams = data.teams.filter((t) => t !== helper);
+  const counts = { Feedback: data.feedback.length, Teams: teams.length, Videos: data.videos.length };
 
   return (
     <>
       <div className="tabs" role="group" aria-label="Show">
-        {TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>{t} ({counts[t]})</button>)}
+        {TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t !== "Rounds" && ` (${counts[t]})`}</button>)}
       </div>
       <p role="alert" className="error">{error}</p>
+
+      {/* hidden, not gone, so a half-entered round survives a look at another tab */}
+      <div hidden={tab !== "Rounds"}>
+        <Rounds save={async (spots) => { try { return await saveRounds(spots); } catch (e) { if (isOut(e)) throw new Error("You've been signed out. Sign in again in another tab, then save here."); throw e; } }} />
+        <section className="family">
+          <h2>Get help with this</h2>
+          <p>A helper can fill in rounds with a code, without seeing the rest of this page.</p>
+          {helper ? (
+            <p className="actions">
+              <b>{shown(helper.code)}</b>
+              <button type="button" className="link" onClick={() => copy(helper)}>{copied === HELPER ? "Copied" : "Copy message"}</button>
+              <button type="button" className="link" disabled={busy} onClick={() => window.confirm("Remove the helper code? It stops working. Rounds already saved stay.") && change(async () => ({ teams: await dropCode(HELPER) }))}>Remove code</button>
+            </p>
+          ) : <p><button type="button" className="button" disabled={busy} onClick={() => make(HELPER)}>Make a helper code</button></p>}
+        </section>
+      </div>
 
       {tab === "Feedback" && (!data.feedback.length ? <p>No feedback yet.</p> : (
         <ul className="notes">
@@ -91,9 +112,9 @@ export default function Admin() {
             <SchoolSelect key={sport} label={`School (${sport} team)`} value={school} onChange={setSchool} />
             <button type="submit" className="button" disabled={busy || has}>{has ? "Already has an admin code" : "Make an admin code"}</button>
           </form>
-          {!data.teams.length && <p>No teams yet.</p>}
+          {!teams.length && <p>No teams yet.</p>}
           <ul className="codes">
-            {data.teams.toSorted((a, b) => teamName(a.school).localeCompare(teamName(b.school))).map((t) => (
+            {teams.toSorted((a, b) => teamName(a.school).localeCompare(teamName(b.school))).map((t) => (
               <li key={t.school}>
                 <span><b>{teamName(t.school)}</b>{t.people.length > 0 && <small>Also posting: {t.people.join(", ")}</small>}</span>
                 <b>{shown(t.code)}</b>

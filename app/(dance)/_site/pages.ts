@@ -12,6 +12,8 @@ export const TEAM_ADMIN = `${TEAM}/admin`;
 export const FEEDBACK = `${BASE}/feedback`;
 /** For whoever runs this site. Linked from the footer, not the menu. */
 export const ADMIN = `${BASE}/admin`;
+/** For a helper with a code to fill in semifinals and finals. Not linked. */
+export const ROUNDS = `${BASE}/rounds`;
 export const PAST = `${BASE}/results`;
 export const GOING = `${BASE}/going`;
 

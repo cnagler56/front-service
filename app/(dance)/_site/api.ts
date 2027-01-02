@@ -44,6 +44,12 @@ export const getPeople = (school: string, code: string) => call<Person[]>("GET",
 export const addPerson = (school: string, code: string, name: string) => call<Person[]>("POST", `/people/${school}`, { code: clean(code), body: { name } });
 export const removePerson = (school: string, code: string, id: number) => call<Person[]>("DELETE", `/people/${school}/${id}`, { code: clean(code) });
 
+export const getRounds = () => call<Record<string, string>>("GET", "/rounds");
+export const saveRounds = (spots: Record<string, string>) => call<Record<string, string>>("POST", "/admin/rounds", { admin: true, body: spots });
+/** A helper's code for filling in rounds is filed with the team codes under this name. */
+export const HELPER = "rounds-helper";
+export const saveRoundsAsHelper = (code: string, spots: Record<string, string>) => call<Record<string, string>>("POST", "/rounds", { code: clean(code), body: spots });
+
 export const sendFeedback = (message: string, email: string) => call<void>("POST", "/feedback", { body: { message, email } });
 
 export const signIn = (email: string, password: string) => call<void>("POST", "/admin/sign-in", { admin: true, body: { email, password } });

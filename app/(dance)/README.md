@@ -16,7 +16,7 @@ Put pictures in `public/dance/`.
 
 ## Schedule data
 
-The schedule is typed in from the official order of competition (December 22, 2026). Nothing here is fetched while the site runs, and picks are saved in each visitor's browser.
+The schedule is typed in from the official order of competition (December 22, 2026). Only the semifinal and final orders are fetched while the site runs (see below). Picks are saved in each visitor's browser.
 
 - `_site/schedule.json`: one line per performance: time (Orlando, 24-hour), division, round, school id. `null` means the team isn't known yet; replace it with a school id to fill the spot.
 - `_site/cheer.json`: the same for cheer. Partner stunt, group stunt and mascot entries show the school only; athletes' names are left out on purpose. Empty "Open" spots are left out too.
@@ -28,11 +28,20 @@ Varsity's web article about the order has the Saturday Division IA Pom and Divis
 
 Page 24 of the PDF labels Sunday evening's World Cup coed teams "Game Day". They compete after the Game Day awards and their numbering starts over, so `cheer.json` has them as Premier Small Coed and Premier Large Coed. Page 21 prints "11:00pm" and "11:45pm" for awards that fall in the morning.
 
+## Filling in semifinals and finals
+
+Two ways, and they can be mixed:
+
+- On the site: the Rounds tab at `/dance/admin`, or `/dance/rounds` for a helper with a code. Saved on the server and picked up when someone opens the site or comes back to it. Each browser keeps the last copy, so the schedule works without a connection.
+- In the files: replace `null` with a school id in `schedule.json` or `cheer.json` and publish. A school in the files wins over one saved on the site.
+
+`makeGuides` in `_site/schedule.ts` puts the two together. Once a round's spots are all filled (or marked not used), schools that aren't in it stop showing that division's later rounds. The Rounds tab can't change times or add spots; do that in the files.
+
 ## Videos, feedback and who can do what
 
 The only part with a server. `_site/api.ts` talks to the `com.home.dance` package in AgriServer at `NEXT_PUBLIC_API_URL`.
 
-- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Reads feedback, gives each team an admin code, and can remove any video.
+- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Fills in rounds, reads feedback, gives each team an admin code, and can remove any video.
 - Team admin (`/dance/team/admin`): holds the team's admin code. Posts videos and chooses who else can.
 - Poster (`/dance/team/videos`): holds a code from their team admin. Adds and removes that team's videos.
 
