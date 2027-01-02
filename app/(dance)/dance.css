@@ -154,6 +154,19 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .orders h3 small { display: block; font-size: 0.875rem; font-weight: 400; font-stretch: 100%; }
 .orders .final { grid-template-columns: 4.75rem minmax(0, 1fr) auto; }
 
+/* Team home */
+.team-home { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 2.5rem; align-items: start; }
+.team-posts { display: grid; gap: 1.5rem; }
+.posts li { display: grid; gap: 0.375rem; padding: 0.875rem 0; border-bottom: 1px solid var(--line); }
+.posts h3 { overflow-wrap: anywhere; }
+.post-when { font-weight: 700; }
+.post-when span { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.post-form { display: grid; gap: 0.875rem; padding: 1rem; border: 2px solid var(--stage); border-radius: 4px; }
+.post-form h2 { font-size: 1.25rem; }
+.choices { display: flex; width: fit-content; border: 1px solid var(--stage); border-radius: 4px; overflow: hidden; }
+.choices button { min-height: 2.5rem; padding: 0.25rem 1rem; border: 0; background: none; color: var(--stage); font: inherit; font-weight: 700; cursor: pointer; }
+.choices button[aria-pressed="true"] { background: var(--stage); color: #fff; }
+
 /* Team videos and codes */
 .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
 .videos a { display: grid; gap: 0.5rem; font-weight: 700; }
@@ -207,7 +220,8 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 
 @media (max-width: 52rem) {
   .beside { grid-template-columns: minmax(0, 1fr); }
-  .plan-choosing, .round-cols { grid-template-columns: minmax(0, 1fr); }
+  .plan-choosing, .round-cols, .team-home { grid-template-columns: minmax(0, 1fr); }
+  .team-home .welcome { order: -1; }
 }
 @media (max-width: 40rem) {
   .site-top { gap: 0.5rem 0.75rem; }

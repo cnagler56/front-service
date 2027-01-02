@@ -3,7 +3,7 @@
 import Days from "./Days";
 import Finishes from "./Finishes";
 import OtherTeamBox from "./OtherTeam";
-import { TEAM } from "./pages";
+import { WEEKEND } from "./pages";
 import ShareLink from "./ShareLink";
 import { useOtherTeam } from "./store";
 import TeamPage from "./TeamPage";
@@ -13,7 +13,7 @@ export default function TeamWeekend() {
   const { zone } = useTimes();
   const other = useOtherTeam();
   return (
-    <TeamPage here={TEAM}>
+    <TeamPage here={WEEKEND}>
       {(team) => (
         <div className="team">
           <OtherTeamBox other={other} />

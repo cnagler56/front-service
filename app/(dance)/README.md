@@ -41,8 +41,8 @@ Two ways, and they can be mixed:
 
 The only part with a server. `_site/api.ts` talks to the `com.home.dance` package in AgriServer at `NEXT_PUBLIC_API_URL`.
 
-- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Fills in rounds, reads feedback, gives each team an admin code, and can remove any video.
-- Team admin (`/dance/team/admin`): holds the team's admin code. Posts videos and chooses who else can.
+- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Fills in rounds, reads feedback, gives each team an admin code, and can remove any post or video.
+- Team admin (`/dance/team/admin`): holds the team's admin code. Writes the news and events on the team's home page (`/dance/team`), posts videos, and chooses who else can post videos.
 - Poster (`/dance/team/videos`): holds a code from their team admin. Adds and removes that team's videos.
 
 A school's cheer and dance teams have separate codes and videos. The server files cheer under `cheer-<school id>` and dance under `<school id>` (`teamKey` in `_site/store.ts`).

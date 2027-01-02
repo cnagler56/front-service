@@ -5,6 +5,7 @@ export const HOME = BASE || "/";
 export const SCHEDULE = `${BASE}/schedule`;
 export const PLAN = `${BASE}/plan`;
 export const TEAM = `${BASE}/team`;
+export const WEEKEND = `${TEAM}/weekend`;
 export const COMPETITION = `${TEAM}/competition`;
 export const VIDEOS = `${TEAM}/videos`;
 /** Where a team's admin says who else can post. */

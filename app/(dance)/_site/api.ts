@@ -5,6 +5,9 @@ export type Video = { id: number; school: string; youtubeId: string; title: stri
 /** A team, its admin's code, and who that admin lets post. */
 export type Team = { school: string; code: string; people: string[] };
 export type Person = { id: number; name: string; code: string };
+/** News, or an event if it has a day. Day and time are as the team typed them: "2027-01-15", "18:30". */
+export type Post = { id: number; school: string; title: string; details: string; day: string | null; time: string | null; place: string | null; postedAt: string };
+export type NewPost = { title: string; details: string; day: string; time: string; place: string };
 export type Role = "ADMIN" | "POSTER";
 export type Feedback = { id: number; message: string; email: string | null; sentAt: string };
 
@@ -40,6 +43,11 @@ export const checkCode = (school: string, code: string) => call<{ role: Role }>(
 export const addVideo = (school: string, code: string, link: string, title: string) => call<Video[]>("POST", `/videos/${school}`, { code: clean(code), body: { link, title } });
 export const removeVideo = (school: string, code: string, id: number) => call<Video[]>("DELETE", `/videos/${school}/${id}`, { code: clean(code) });
 
+export const getPosts = (school: string) => call<Post[]>("GET", `/posts/${school}`);
+/** With an id it changes that post; without one it adds a new one. */
+export const savePost = (school: string, code: string, post: NewPost, id?: number) => call<Post[]>("POST", `/posts/${school}${id ? `/${id}` : ""}`, { code: clean(code), body: post });
+export const removePost = (school: string, code: string, id: number) => call<Post[]>("DELETE", `/posts/${school}/${id}`, { code: clean(code) });
+
 export const getPeople = (school: string, code: string) => call<Person[]>("GET", `/people/${school}`, { code: clean(code) });
 export const addPerson = (school: string, code: string, name: string) => call<Person[]>("POST", `/people/${school}`, { code: clean(code), body: { name } });
 export const removePerson = (school: string, code: string, id: number) => call<Person[]>("DELETE", `/people/${school}/${id}`, { code: clean(code) });
@@ -61,6 +69,8 @@ export const makeCode = (school: string) => call<Team[]>("POST", `/admin/codes/$
 export const dropCode = (school: string) => call<Team[]>("DELETE", `/admin/codes/${school}`, { admin: true });
 export const getAllVideos = () => call<Video[]>("GET", "/admin/videos", { admin: true });
 export const adminRemoveVideo = (id: number) => call<Video[]>("DELETE", `/admin/videos/${id}`, { admin: true });
+export const getAllPosts = () => call<Post[]>("GET", "/admin/posts", { admin: true });
+export const adminRemovePost = (id: number) => call<Post[]>("DELETE", `/admin/posts/${id}`, { admin: true });
 
 /** Codes are shown in two halves, which are easier to read out. */
 export const shown = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`;

@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { getPosts, type NewPost, type Post, removePost, savePost } from "./api";
+import { Venue } from "./Days";
+import { TEAM, TEAM_ADMIN, WEEKEND } from "./pages";
+import { LENGTH, type School } from "./schedule";
+import { useNow, useSport } from "./store";
+import { useJob, useTeamCode } from "./teamCode";
+import TeamPage from "./TeamPage";
+import { dayName, useTimes, weekday } from "./time";
+
+const clock = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
+const postedOn = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
+const when = (p: Post) => `${dayName(p.day!)}${p.time ? `, ${clock.format(Date.parse(`1970-01-01T${p.time}Z`))}` : ""}`;
+/** The visitor's own date, written like an event's. */
+const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
+
+/** The team's next time on a floor. */
+function NextUp({ team }: { team: School }) {
+  const now = useNow() ?? 0;
+  const { time } = useTimes();
+  const next = useSport().guide.slotsOf(team.id).find((s) => s.start + LENGTH > now);
+  return (
+    <section className="welcome">
+      <h2>{next ? "Next performance" : "Our weekend"}</h2>
+      {next ? <p><b>{weekday(next.day)}, {time(next.start)}</b><br />{next.division} {next.round}<Venue floor={next.floor} /></p> : <p>All of the team&rsquo;s times are over.</p>}
+      <p><Link href={WEEKEND}>See our weekend</Link></p>
+    </section>
+  );
+}
+
+function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; save: (p: NewPost) => void; cancel: () => void }) {
+  const [event, setEvent] = useState(Boolean(post?.day));
+  const [p, setP] = useState<NewPost>({ title: post?.title ?? "", details: post?.details ?? "", day: post?.day ?? "", time: post?.time ?? "", place: post?.place ?? "" });
+  const on = (name: keyof NewPost) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setP({ ...p, [name]: e.target.value });
+  const submit = (e: React.FormEvent) => { e.preventDefault(); save(event ? p : { ...p, day: "", time: "", place: "" }); };
+  return (
+    <form className="post-form" onSubmit={submit}>
+      <h2>{post ? "Edit post" : "Add news or an event"}</h2>
+      <div className="choices" role="group" aria-label="Kind of post">
+        <button type="button" aria-pressed={!event} onClick={() => setEvent(false)}>News</button>
+        <button type="button" aria-pressed={event} onClick={() => setEvent(true)}>Event</button>
+      </div>
+      <label className="field">Title<input required maxLength={100} value={p.title} onChange={on("title")} /></label>
+      {event && (
+        <div className="fields">
+          <label className="field">Date<input required type="date" value={p.day} onChange={on("day")} /></label>
+          <label className="field">Time, where it&rsquo;s happening (optional)<input type="time" value={p.time} onChange={on("time")} /></label>
+          <label className="field field-wide">Place (optional)<input maxLength={120} value={p.place} onChange={on("place")} /></label>
+        </div>
+      )}
+      <label className="field">Details (optional)<textarea rows={5} maxLength={2000} value={p.details} onChange={on("details")} /></label>
+      <p className="quiet">Anyone can open this page, so leave out anything you want to keep private.</p>
+      <p className="actions"><button type="submit" className="button" disabled={busy}>{post ? "Save changes" : "Post"}</button><button type="button" className="link" onClick={cancel}>Cancel</button></p>
+    </form>
+  );
+}
+
+function Home({ team, teamKey }: { team: School; teamKey: string }) {
+  const [posts, setPosts] = useState<Post[] | null>(null);
+  const [tries, setTries] = useState(0);
+  /** The post being changed, or "new". */
+  const [editing, setEditing] = useState<number | "new" | null>(null);
+  const { code, admin, forget } = useTeamCode(teamKey);
+  const { busy, error, setError, run } = useJob(forget);
+
+  useEffect(() => {
+    let here = true;
+    getPosts(teamKey).then((p) => here && setPosts(p), (e) => here && setError(e.message));
+    return () => { here = false; };
+  }, [teamKey, tries, setError]);
+
+  const close = () => { setEditing(null); setError(""); };
+  const save = (id?: number) => (p: NewPost) => run(async () => { setPosts(await savePost(teamKey, code, p, id)); setEditing(null); });
+  const remove = (p: Post) => { if (window.confirm(`Remove "${p.title}"? It can't be brought back.`)) run(async () => setPosts(await removePost(teamKey, code, p.id))); };
+
+  const events = (posts ?? []).filter((p) => p.day).sort((a, b) => `${a.day}${a.time ?? ""}`.localeCompare(`${b.day}${b.time ?? ""}`));
+  const coming = events.filter((p) => p.day! >= today());
+  const past = events.filter((p) => p.day! < today()).reverse();
+  const news = (posts ?? []).filter((p) => !p.day);
+
+  const list = (items: Post[]) => (
+    <ul className="posts">
+      {items.map((p) => (
+        <li key={p.id}>
+          {admin && editing === p.id ? <PostForm post={p} busy={busy} save={save(p.id)} cancel={close} /> : (
+            <>
+              <h3>{p.title}</h3>
+              {p.day && <p className="post-when">{when(p)}{p.place && <span>{p.place}</span>}</p>}
+              {p.details && <p className="note">{p.details}</p>}
+              {!p.day && <p className="quiet">{postedOn.format(new Date(p.postedAt))}</p>}
+              {admin && (
+                <p className="actions">
+                  <button type="button" className="link" disabled={busy} onClick={() => { close(); setEditing(p.id); }} aria-label={`Edit ${p.title}`}>Edit</button>
+                  <button type="button" className="link" disabled={busy} onClick={() => remove(p)} aria-label={`Remove ${p.title}`}>Remove</button>
+                </p>
+              )}
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <div className="team-home">
+      <div className="team-posts">
+        {admin && (editing === "new" ? <PostForm busy={busy} save={save()} cancel={close} /> : <p><button type="button" className="button" onClick={() => { close(); setEditing("new"); }}>Add news or an event</button></p>)}
+        <p role="alert" className="error">{error}</p>
+        {posts === null ? (error ? <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p> : <p className="quiet">Loading news and events. This can take a few seconds.</p>) : (
+          <>
+            <section><h2>Coming up</h2>{coming.length ? list(coming) : <p>No events yet.</p>}</section>
+            <section><h2>News</h2>{news.length ? list(news) : <p>No news yet.</p>}</section>
+            {admin && past.length > 0 && <section><h2>Past events</h2><p className="quiet">Only you see these.</p>{list(past)}</section>}
+          </>
+        )}
+        {!admin && <p className="quiet">Are you the team admin? <Link href={TEAM_ADMIN}>Enter your code</Link> to add news and events.</p>}
+      </div>
+      <NextUp team={team} />
+    </div>
+  );
+}
+
+export default function TeamHome() {
+  return <TeamPage here={TEAM}>{(team, key) => <Home key={key} team={team} teamKey={key} />}</TeamPage>;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminRemoveVideo, dropCode, HELPER, saveRounds, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Team, type Video } from "./api";
+import { adminRemovePost, adminRemoveVideo, dropCode, HELPER, saveRounds, getAllPosts, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Post, type Team, type Video } from "./api";
 import { ROUNDS, TEAM_ADMIN } from "./pages";
 import { teamName as schoolName } from "./results";
 import Rounds from "./Rounds";
@@ -9,10 +9,10 @@ import SchoolSelect from "./SchoolSelect";
 import { fromTeamKey, teamKey, useSport } from "./store";
 import { useJob } from "./teamCode";
 
-type Data = { feedback: Feedback[]; teams: Team[]; videos: Video[] };
+type Data = { feedback: Feedback[]; teams: Team[]; videos: Video[]; posts: Post[] };
 const load = async (): Promise<Data> => {
-  const [feedback, teams, videos] = await Promise.all([getFeedback(), getCodes(), getAllVideos()]);
-  return { feedback, teams, videos };
+  const [feedback, teams, videos, posts] = await Promise.all([getFeedback(), getCodes(), getAllVideos(), getAllPosts()]);
+  return { feedback, teams, videos, posts };
 };
 const isOut = (e: unknown) => e instanceof Refused && (e.status === 401 || e.status === 403);
 const sentOn = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
@@ -36,7 +36,7 @@ function SignIn({ onIn }: { onIn: (d: Data) => void }) {
 
 const teamName = (key: string) => { const { sport, id } = fromTeamKey(key); return `${schoolName(id)} ${sport}`; };
 
-const TABS = ["Rounds", "Feedback", "Teams", "Videos"] as const;
+const TABS = ["Rounds", "Feedback", "Teams", "Posts", "Videos"] as const;
 
 /** For whoever runs the site: read feedback, give each team an admin, and take down any video. */
 export default function Admin() {
@@ -61,14 +61,14 @@ export default function Admin() {
   const copy = (t: Team) => run(async () => {
     const message = t.school === HELPER
       ? `You can fill in the semifinal and final rounds on the nationals site. Go to ${window.location.origin}${ROUNDS} and enter this helper code: ${shown(t.code)}`
-      : `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}?sport=${fromTeamKey(t.school).sport}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
+      : `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}?sport=${fromTeamKey(t.school).sport}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post news, events and YouTube videos for your team, and choose who else can add videos.`;
     try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
     setCopied(t.school);
   });
   const has = data.teams.some((t) => t.school === key);
   const helper = data.teams.find((t) => t.school === HELPER);
   const teams = data.teams.filter((t) => t !== helper);
-  const counts = { Feedback: data.feedback.length, Teams: teams.length, Videos: data.videos.length };
+  const counts = { Feedback: data.feedback.length, Teams: teams.length, Videos: data.videos.length, Posts: data.posts.length };
 
   return (
     <>
@@ -107,7 +107,7 @@ export default function Admin() {
 
       {tab === "Teams" && (
         <>
-          <p className="quiet">Give each team&rsquo;s code to one coach or captain. That makes them the team admin: they can post videos for their team and choose who else can. Cheer and dance teams have separate codes, so use the switch at the top for the other one.</p>
+          <p className="quiet">Give each team&rsquo;s code to one coach or captain. That makes them the team admin: they can post news, events and videos for their team, and choose who else can add videos. Cheer and dance teams have separate codes, so use the switch at the top for the other one.</p>
           <form className="fields" onSubmit={(e) => { e.preventDefault(); if (!has) make(key); }}>
             <SchoolSelect key={sport} label={`School (${sport} team)`} value={school} onChange={setSchool} />
             <button type="submit" className="button" disabled={busy || has}>{has ? "Already has an admin code" : "Make an admin code"}</button>
@@ -121,13 +121,26 @@ export default function Admin() {
                 <span className="actions">
                   <button type="button" className="link" onClick={() => copy(t)}>{copied === t.school ? "Copied" : "Copy message"}</button>
                   <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Replace the admin code for ${teamName(t.school)}? The old one stops working. People the admin added keep theirs.`) && make(t.school)}>New code</button>
-                  <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove ${teamName(t.school)}? Its admin and everyone they added lose access. Videos stay up.`) && change(async () => ({ teams: await dropCode(t.school) }))}>Remove team</button>
+                  <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove ${teamName(t.school)}? Its admin and everyone they added lose access. Their posts and videos stay up.`) && change(async () => ({ teams: await dropCode(t.school) }))}>Remove team</button>
                 </span>
               </li>
             ))}
           </ul>
         </>
       )}
+
+      {tab === "Posts" && (!data.posts.length ? <p>No team news or events yet.</p> : (
+        <ul className="notes">
+          {data.posts.map((p) => (
+            <li key={p.id}>
+              <p><b>{p.title}</b></p>
+              <p className="quiet">{teamName(p.school)}, {p.day ? `event on ${p.day}${p.time ? ` at ${p.time}` : ""}` : "news"}{p.place && `, ${p.place}`}</p>
+              {p.details && <p className="note">{p.details}</p>}
+              <button type="button" className="link" disabled={busy} onClick={() => window.confirm(`Remove "${p.title}"? It can't be brought back.`) && change(async () => ({ posts: await adminRemovePost(p.id) }))}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      ))}
 
       {tab === "Videos" && (!data.videos.length ? <p>No videos yet.</p> : (
         <ul className="codes">

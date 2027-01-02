@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { addPerson, getPeople, removePerson, shown, type Person } from "./api";
-import { TEAM_ADMIN, VIDEOS } from "./pages";
+import { TEAM, TEAM_ADMIN, VIDEOS } from "./pages";
 import { type School } from "./schedule";
 import { fromTeamKey } from "./store";
 import { CodeForm, useJob, useTeamCode } from "./teamCode";
@@ -28,6 +29,8 @@ function People({ team, teamKey, code, forget }: { team: School; teamKey: string
 
   return (
     <section className="family">
+      <h2>News and events</h2>
+      <p>Add and change them on your <Link href={TEAM}>team home page</Link>. Only you can.</p>
       <h2>Who can post videos</h2>
       <p>You can, with your team admin code. Add anyone else here and each gets a code of their own, so you can remove one person without changing it for the rest.</p>
       <form className="fields" onSubmit={add}>
@@ -59,7 +62,7 @@ function Gate({ team, teamKey }: { team: School; teamKey: string }) {
   return (
     <section className="family">
       <h2>Team admin</h2>
-      <p>{code ? "The code on this device is for posting videos. " : ""}Enter your team admin code to choose who can post for {team.name}.</p>
+      <p>{code ? "The code on this device is for posting videos. " : ""}Enter your team admin code to add news and events for {team.name} and choose who can post videos.</p>
       <CodeForm school={teamKey} label="Team admin code" keep={(c, role) => { if (role !== "ADMIN") throw new Error("That code is for posting videos. This page needs the team admin code."); keep(c, role); }} />
     </section>
   );
