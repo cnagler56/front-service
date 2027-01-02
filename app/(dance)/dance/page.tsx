@@ -8,12 +8,14 @@ import { ZonePicker } from "../_site/time";
 export default function DancePage() {
   return (
     <>
-      <div className="opening">
-        <h1>UDA College Dance Nationals</h1>
-        <p>January 15 to 17, 2027, at ESPN Wide World of Sports in Orlando. Find your teams, see when and where they dance, and know what comes next if they advance.</p>
-        <p className="actions"><Link href={PLAN} className="button">Pick your schools</Link><Link href={SCHEDULE}>See the full schedule</Link></p>
+      <h1>UDA College Dance Nationals</h1>
+      <div className="beside">
+        <div className="opening">
+          <p>January 15 to 17, 2027, at ESPN Wide World of Sports in Orlando. Find your teams, see when and where they dance, and know what comes next if they advance.</p>
+          <p className="actions"><Link href={PLAN} className="button">Pick your schools</Link><Link href={SCHEDULE}>See the full schedule</Link></p>
+        </div>
+        <Welcome />
       </div>
-      <Welcome />
       <NowStrip />
       <div className="heading"><h2>The weekend by floor</h2><ZonePicker /></div>
       <Glance />

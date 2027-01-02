@@ -127,7 +127,9 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .past li b { display: block; }
 
 /* Team or fan */
-.welcome { display: grid; gap: 0.75rem; padding: 1.25rem; border: 2px solid var(--stage); border-radius: 4px; }
+.beside { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; gap: 1.25rem 2.5rem; margin-top: -0.5rem; }
+.welcome h2 { font-size: 1.25rem; }
+.welcome { display: grid; gap: 0.625rem; padding: 1rem; border: 2px solid var(--stage); border-radius: 4px; }
 .fields .button { height: 2.75rem; }
 .tabs { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; border-bottom: 2px solid var(--ink); }
 .tabs a, .tabs button { padding: 0.5rem 0 0.25rem; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--stage); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
@@ -177,6 +179,7 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .guide h2 { margin-top: 1.25rem; }
 
 @media (max-width: 52rem) {
+  .beside { grid-template-columns: minmax(0, 1fr); }
   .plan-choosing { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
