@@ -151,6 +151,13 @@ label.row-main { min-height: 2rem; cursor: pointer; }
 .button:disabled { background: var(--quiet); cursor: default; }
 .codes li { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.25rem 1rem; align-items: center; padding: 0.625rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .codes small { display: block; color: var(--quiet); }
+.school { position: relative; max-width: 30rem; }
+.school ul { position: absolute; z-index: 2; top: 100%; left: 0; right: 0; max-height: 15.5rem; margin: 0.25rem 0 0; padding: 0; overflow-y: auto; list-style: none; border: 1px solid #8a91ab; border-radius: 4px; background: var(--paper); font-size: 1rem; font-weight: 400; }
+.school ul[hidden], .school-none:empty { display: none; }
+.school li { padding: 0.5rem 0.625rem; cursor: pointer; }
+.school li small { display: block; color: var(--quiet); }
+.school li:hover, .school li[aria-selected="true"] { background: var(--wash); }
+.school-none { margin: 0; font-weight: 400; }
 .field textarea { height: auto; padding: 0.625rem; line-height: 1.5; resize: vertical; }
 .feedback { display: grid; justify-items: start; gap: 1rem; max-width: 40rem; }
 .feedback .field { width: 100%; }
@@ -176,5 +183,6 @@ label.row-main { min-height: 2rem; cursor: pointer; }
   .row { grid-template-columns: 4.75rem minmax(0, 1fr); padding-inline: 0.5rem; }
   .row-what { grid-column: 2; }
   .field { flex: 1 1 9rem; }
+  .field.school { flex-basis: 100%; }
   .field select, .field input { min-width: 0; }
 }
