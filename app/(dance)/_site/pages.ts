@@ -41,6 +41,11 @@ export const OFFICIAL = {
   live: "https://tv.varsity.com/events/2B8tZiZEzwj7FtM4/live",
   results: "https://tv.varsity.com/results",
   tickets: "https://disneyevent.com/27college",
+  guide: "https://www.varsity.com/wp-content/uploads/2026/12/27-College-Event-Information-5-2.pdf",
+  parking: "https://www.eventswithdisney.com/profile/form/index.cfm?PKformID=0x987545abcd",
+  venue: "https://www.espnwwos.com/a-z-guide",
+  rules: "https://disneyworld.disney.go.com/park-rules/",
+  food: "https://www.espnwwos.com/complex/services/complex-dining",
 };
 
 const EVENTS = "https://tv.varsity.com/events";
