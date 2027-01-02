@@ -2,18 +2,22 @@
 
 import Days from "./Days";
 import Finishes from "./Finishes";
+import OtherTeamBox from "./OtherTeam";
 import { TEAM } from "./pages";
 import ShareLink from "./ShareLink";
+import { useOtherTeam } from "./store";
 import TeamPage from "./TeamPage";
 import { useTimes, ZonePicker } from "./time";
 
 export default function TeamWeekend() {
   const { zone } = useTimes();
+  const other = useOtherTeam();
   return (
     <TeamPage here={TEAM}>
       {(team) => (
         <div className="team">
-          <Days ids={[team.id]} solo />
+          <OtherTeamBox other={other} />
+          <Days ids={[team.id]} solo other={other} />
           <p className="quiet">Times are {zone}.</p>
           <ZonePicker />
           <section className="family">

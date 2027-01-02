@@ -4,16 +4,18 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Days, { names } from "./Days";
 import Finishes from "./Finishes";
+import OtherTeamBox from "./OtherTeam";
 import { school } from "./schedule";
 import SchoolPicker from "./SchoolPicker";
 import ShareLink from "./ShareLink";
-import { parseTeams, usePicks, useSport } from "./store";
+import { parseTeams, useOtherTeam, usePicks, useSport } from "./store";
 import { useTimes, ZonePicker } from "./time";
 
 export default function Plan() {
   const { picks, set } = usePicks();
   const { zone } = useTimes();
   const { sport, guide } = useSport();
+  const other = useOtherTeam();
   const here = picks.filter(guide.has);
   const away = picks.filter((id) => !guide.has(id));
   const [editing, setEditing] = useState(false);
@@ -34,8 +36,8 @@ export default function Plan() {
         {choosing && (
           // the first pick must not close the picker, so any use of it counts as editing
           <section className="plan-pick" onClickCapture={() => setEditing(true)}>
-            <h2>Pick your schools</h2>
-            <p className="quiet">Choose a state to see its schools and the ones in every state that borders it.</p>
+            <h2>Pick your {sport} schools</h2>
+            <p className="quiet">Choose a state to see its schools and the ones in every state that borders it. Dance and cheer each keep their own list.</p>
             {picks.length > 0 && (
               <ul className="chosen">
                 {picks.map((id) => (
@@ -54,7 +56,8 @@ export default function Plan() {
           {!picks.length ? <p>Check some schools and their times will show up here. Your picks stay on this device.</p> : (
             <>
               {away.length > 0 && <p className="quiet">Not in the {sport} schedule: {names(away)}.</p>}
-              {here.length > 0 && <Days ids={here} />}
+              <OtherTeamBox other={other} />
+              {(here.length > 0 || other.on) && <Days ids={here} other={other} />}
               <p className="quiet">Times are {zone}. Schools on different floors less than 20 minutes apart are marked, since you may not make both.</p>
               <ZonePicker />
               <ShareLink picks={picks} />

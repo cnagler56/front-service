@@ -10,7 +10,7 @@ Everything is in `app/(dance)/`, and nothing in it uses Just4Ag code:
 
 ## Dance and Cheer
 
-The switch at the top turns the whole site between the two (`useSport` in `_site/store.ts`, saved in the browser; a link can choose with `?sport=cheer`). `GUIDES` in `_site/schedule.ts` and `PAST_RESULTS` in `_site/results.ts` hold each sport's data. Spirit Program divisions have cheerleaders and dancers together, so they show in both.
+The switch at the top turns the whole site between the two (`useSport` in `_site/store.ts`, saved in the browser; a link can choose with `?sport=cheer`). `GUIDES` in `_site/schedule.ts` and `PAST_RESULTS` in `_site/results.ts` hold each sport's data. Each sport has its own list of picked schools. A visitor's own school can show both its teams on one schedule (`useOtherTeam`). Spirit Program divisions have cheerleaders and dancers together, so they show in both.
 
 Put pictures in `public/dance/`.
 

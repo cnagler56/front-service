@@ -61,7 +61,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-cont
 .field { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; min-width: 0; }
 .field select, .field input, .field textarea { width: 100%; min-width: 11rem; height: 2.75rem; padding: 0 0.625rem; border: 1px solid #8a91ab; border-radius: 4px; background: #fff; color: var(--ink); font: 400 1rem var(--font-dance), system-ui, sans-serif; }
 input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--stage); }
-.check { display: flex; align-items: center; gap: 0.5rem; height: 2.75rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
 .days { display: flex; gap: 0.5rem; }
 .days button { flex: 1; max-width: 12rem; padding: 0.625rem; border: 1px solid var(--stage); border-radius: 4px; background: #fff; color: var(--stage); font: inherit; font-weight: 700; cursor: pointer; }
 .days button small { display: block; font-weight: 400; font-size: 0.875rem; }

@@ -29,13 +29,20 @@ export function useSaved(key: string): [string, (v: string) => void] {
 
 export const parseTeams = (text: string) => [...new Set(text.split(","))].filter((id) => school.has(id));
 
-/** The schools picked for My plan. */
-export function usePicks() {
-  const [text, save] = useSaved("teams");
-  const picks = useMemo(() => parseTeams(text), [text]);
+/** A list someone emptied, as opposed to one they never started. */
+const EMPTIED = "none";
+
+/** The schools picked for My plan. Dance and cheer have a list each, which starts with the visitor's own school. */
+export function usePicks(which?: Sport) {
+  const { sport: showing } = useSport();
+  const sport = which ?? showing;
+  const { team } = useTeam();
+  const [text, save] = useSaved(sport === "cheer" ? "teams.cheer" : "teams");
+  const own = team && GUIDES[sport].has(team.id) ? team.id : "";
+  const picks = useMemo(() => parseTeams(text || own), [text, own]);
   const set = (ids: string[], on: boolean) => {
     const rest = picks.filter((id) => !ids.includes(id));
-    save((on ? [...rest, ...ids] : rest).join(","));
+    save((on ? [...rest, ...ids] : rest).join(",") || EMPTIED);
   };
   return { picks, set };
 }
@@ -58,6 +65,27 @@ export function useTeam() {
   const [saved, save] = useSaved("team");
   return { team: school.get(saved), fan: saved === "fan", choose: save };
 }
+
+/** The visitor's own school's team in the sport that isn't showing. On until they uncheck it, separately for each sport. */
+export function useOtherTeam() {
+  const { sport, guide } = useSport();
+  const { team } = useTeam();
+  const [saved, save] = useSaved(`other.${sport}`);
+  const other = GUIDES[sport === "cheer" ? "dance" : "cheer"];
+  // spirit programs are in both guides already
+  const slots = team ? other.slotsOf(team.id).filter((s) => !guide.slotsOf(team.id).some((x) => x.id === s.id)) : [];
+  const on = slots.length > 0 && saved !== "off";
+  return {
+    sport: other.sport,
+    school: slots.length ? team : undefined,
+    on,
+    setOn: (yes: boolean) => save(yes ? "" : "off"),
+    slots: on ? slots : [],
+    rounds: on ? other.couldReach([team!.id]) : [],
+    notices: on ? other.NOTICES : [],
+  };
+}
+export type OtherTeam = ReturnType<typeof useOtherTeam>;
 
 const TICK = 15_000;
 function everyTick(l: () => void) {

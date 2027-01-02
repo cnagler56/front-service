@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { at, DAYS, FLOOR_NAMES, school, type Slot } from "./schedule";
+import OtherTeamBox from "./OtherTeam";
+import { at, DAYS, FLOOR_NAMES, FLOORS as ALL_FLOORS, school, type Slot } from "./schedule";
 import { type Notice } from "./notices";
 import { nearby, STATES } from "./states";
-import { useNow, usePicks, useSport } from "./store";
+import { useNow, useOtherTeam, usePicks, useSport } from "./store";
 import { dayName, useTimes, weekday, ZonePicker } from "./time";
 
 type Row = { key: string; start: number; slot?: Slot; until?: number; spots?: number; note?: string };
@@ -36,6 +37,7 @@ function Table() {
   const now = useNow();
   const { picks, set } = usePicks();
   const { DIVISIONS, FLOORS, NOTICES, SLOTS, has } = useSport().guide;
+  const other = useOtherTeam();
   const { time, zone } = useTimes();
   const [chosenDay, setDay] = useState("");
   const [floor, setFloor] = useState("");
@@ -43,10 +45,12 @@ function Table() {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
   // on for anyone who arrives with schools picked; ticking a first school here doesn't hide the rest
-  const [mine, setMine] = useState(picks.some(has));
+  const [mine, setMine] = useState(picks.some(has) || other.on);
 
+  const isMine = (s: Slot) => other.slots.includes(s) || Boolean(s.school && picks.includes(s.school));
   const today = now === null ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
-  const ourFirst = mine ? SLOTS.find((s) => s.school && picks.includes(s.school))?.day : undefined;
+  const list = mine ? [...SLOTS, ...other.slots].sort((a, b) => a.start - b.start) : SLOTS;
+  const ourFirst = mine ? list.find((s) => isMine(s))?.day : undefined;
   const day = chosenDay || (DAYS.includes(today) ? today : ourFirst ?? DAYS[0]);
   const text = search.trim().toLowerCase();
   const states = state ? nearby(state) : [];
@@ -57,10 +61,10 @@ function Table() {
     if (!bySchool) return true;
     if (!s.school) return false;
     const { name, state: from } = school.get(s.school)!;
-    return (!text || name.toLowerCase().includes(text)) && (!state || states.includes(from)) && (!mine || picks.includes(s.school));
+    return (!text || name.toLowerCase().includes(text)) && (!state || states.includes(from)) && (!mine || isMine(s));
   };
-  const matches = SLOTS.filter(match);
-  const shown = FLOORS.map((f) => ({
+  const matches = list.filter(match);
+  const shown = ALL_FLOORS.map((f) => ({
     floor: f,
     rows: rowsFor(
       matches.filter((s) => s.day === day && s.floor === f),
@@ -100,6 +104,7 @@ function Table() {
         </label>
         <ZonePicker />
         <label className="check"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />Only my schools</label>
+        {mine && <OtherTeamBox other={other} />}
         {filtered && <button type="button" className="link" onClick={clear}>Clear filters</button>}
       </div>
 
@@ -107,7 +112,7 @@ function Table() {
       <p className="quiet">Times are {zone}. Check the box beside a school to put it in your plan.</p>
       {!shown.length && (
         <p>
-          {mine && !picks.length ? "You haven't picked any schools yet." : "Nothing matches on this day."}
+          {mine && !picks.length && !other.on ? "You haven't picked any schools yet." : "Nothing matches on this day."}
           {elsewhere.length > 0 && <> There are matches on {new Intl.ListFormat("en").format(elsewhere.map(weekday))}.</>}
           {mine && <> <button type="button" className="link" onClick={() => setMine(false)}>Show all schools</button></>}
         </p>
@@ -121,8 +126,8 @@ function Table() {
                 <span className="time">{time(start)}</span>
                 {note ? <span className="row-main">{note}</span> : slot!.school ? (
                   <label className="row-main">
-                    <input type="checkbox" checked={picks.includes(slot!.school)} onChange={(e) => set([slot!.school!], e.target.checked)} />
-                    <b>{school.get(slot!.school)!.name}</b>
+                    <input type="checkbox" checked={other.slots.includes(slot!) || picks.includes(slot!.school)} onChange={(e) => other.slots.includes(slot!) ? other.setOn(false) : set([slot!.school!], e.target.checked)} />
+                    <b>{school.get(slot!.school)!.name}{other.slots.includes(slot!) && ` ${other.sport}`}</b>
                   </label>
                 ) : <span className="row-main">{spots} {spots === 1 ? "spot" : "spots"}, until {time(until!)}. Teams to be announced.</span>}
                 {!note && <span className="row-what">{slot!.division} {slot!.round}{slot!.group && `, group ${slot!.group}`}</span>}
