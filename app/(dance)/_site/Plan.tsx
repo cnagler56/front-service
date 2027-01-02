@@ -7,12 +7,15 @@ import Finishes from "./Finishes";
 import { school } from "./schedule";
 import SchoolPicker from "./SchoolPicker";
 import ShareLink from "./ShareLink";
-import { parseTeams, usePicks } from "./store";
+import { parseTeams, usePicks, useSport } from "./store";
 import { useTimes, ZonePicker } from "./time";
 
 export default function Plan() {
   const { picks, set } = usePicks();
   const { zone } = useTimes();
+  const { sport, guide } = useSport();
+  const here = picks.filter(guide.has);
+  const away = picks.filter((id) => !guide.has(id));
   const [editing, setEditing] = useState(false);
   const choosing = editing || !picks.length;
   const shared = parseTeams(useSearchParams().get("teams") ?? "").filter((id) => !picks.includes(id));
@@ -50,7 +53,8 @@ export default function Plan() {
           </div>
           {!picks.length ? <p>Check some schools and their times will show up here. Your picks stay on this device.</p> : (
             <>
-              <Days ids={picks} />
+              {away.length > 0 && <p className="quiet">Not in the {sport} schedule: {names(away)}.</p>}
+              {here.length > 0 && <Days ids={here} />}
               <p className="quiet">Times are {zone}. Schools on different floors less than 20 minutes apart are marked, since you may not make both.</p>
               <ZonePicker />
               <ShareLink picks={picks} />

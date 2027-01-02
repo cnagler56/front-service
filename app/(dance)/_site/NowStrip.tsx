@@ -1,7 +1,7 @@
 "use client";
 
-import { FIRST, FLOOR_NAMES, LAST, onNow, school, type Slot } from "./schedule";
-import { useNow } from "./store";
+import { FLOOR_NAMES, school, type Slot } from "./schedule";
+import { useNow, useSport } from "./store";
 import { useTimes, weekday } from "./time";
 
 const DAY = 86_400_000;
@@ -11,6 +11,7 @@ const who = (s: Slot) => (s.school ? school.get(s.school)!.name : "Team to be an
 export default function NowStrip() {
   const now = useNow();
   const { time } = useTimes();
+  const { FIRST, LAST, onNow } = useSport().guide;
   if (now === null) return <div className="now" />;
   if (now >= LAST) return <p className="now now-line">The 2027 championship has finished.</p>;
   if (now < FIRST) {

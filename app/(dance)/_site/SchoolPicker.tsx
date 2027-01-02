@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { divisionsOf, SCHOOLS, type School } from "./schedule";
+import { type School } from "./schedule";
 import { nearby, STATES } from "./states";
-import { usePicks, useSaved } from "./store";
-
-const from = (state: string) => SCHOOLS.filter((s) => s.state === state);
+import { usePicks, useSaved, useSport } from "./store";
 
 /** Pick a state to get checkboxes for its schools and every bordering state's, or search by name. */
 export default function SchoolPicker() {
   const [state, setState] = useSaved("state");
   const [search, setSearch] = useState("");
   const { picks, set } = usePicks();
+  const { sport, guide: { divisionsOf, SCHOOLS } } = useSport();
+  const from = (st: string) => SCHOOLS.filter((s) => s.state === st);
   const text = search.trim().toLowerCase();
 
   const box = (s: School) => (
@@ -42,7 +42,7 @@ export default function SchoolPicker() {
       </div>
       {text ? (
         found.length ? <fieldset><legend>Matching schools</legend><div className="picks">{found.map(box)}</div></fieldset>
-          : <p>No dance team in the schedule matches &ldquo;{search.trim()}&rdquo;.</p>
+          : <p>No {sport} team in the schedule matches &ldquo;{search.trim()}&rdquo;.</p>
       ) : (
         <>
           {groups.filter((g) => g.list.length).map(({ st, list }) => {
@@ -59,7 +59,7 @@ export default function SchoolPicker() {
               </fieldset>
             );
           })}
-          {none.length > 0 && <p className="quiet">No dance teams in the schedule from {new Intl.ListFormat("en", { type: "disjunction" }).format(none)}.</p>}
+          {none.length > 0 && <p className="quiet">No {sport} teams in the schedule from {new Intl.ListFormat("en", { type: "disjunction" }).format(none)}.</p>}
         </>
       )}
     </div>

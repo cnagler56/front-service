@@ -2,16 +2,18 @@ import { useEffect, useId, useRef, useState } from "react";
 import { findSchools } from "./findSchools";
 import { school, type School } from "./schedule";
 import { STATES } from "./states";
+import { useSport } from "./store";
 
 /** Type part of a school's name and choose it from the matches. */
 export default function SchoolSelect({ label, value, onChange }: { label: string; value: string; onChange: (id: string) => void }) {
   const id = useId();
+  const { sport } = useSport();
   const input = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState("");
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const text = school.get(value)?.name ?? typed;
-  const found = open && !value ? findSchools(typed) : [];
+  const found = open && !value ? findSchools(typed, sport) : [];
 
   useEffect(() => { input.current?.setCustomValidity(value || !typed ? "" : "Choose your school from the list."); }, [value, typed]);
   useEffect(() => { if (open) document.getElementById(`${id}-${at}`)?.scrollIntoView({ block: "nearest" }); }, [open, at, id]);
@@ -43,7 +45,7 @@ export default function SchoolSelect({ label, value, onChange }: { label: string
           <li key={s.id} id={`${id}-${i}`} role="option" aria-selected={i === at} onClick={() => pick(s)}>{s.name}<small>{STATES[s.state]}</small></li>
         ))}
       </ul>
-      <p role="status" className="school-none">{open && !value && typed.trim() && !found.length ? "No school by that name is competing. Check the spelling." : ""}</p>
+      <p role="status" className="school-none">{open && !value && typed.trim() && !found.length ? `No ${sport} team by that name is competing. Check the spelling.` : ""}</p>
     </div>
   );
 }

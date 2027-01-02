@@ -35,7 +35,7 @@ export default function Welcome() {
   return (
     <section className="welcome">
       <h2>Who are you here with?</h2>
-      <p>Dancers, coaches, staff and family get pages made for their team.</p>
+      <p>Team members, coaches, staff and family get pages made for their team.</p>
       <p className="actions">
         <button type="button" className="button" onClick={() => setPicking(true)}>I&rsquo;m with a team</button>
         <button type="button" className="button" onClick={() => choose("fan")}>I&rsquo;m a fan</button>

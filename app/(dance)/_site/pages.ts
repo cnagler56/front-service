@@ -34,11 +34,21 @@ export const OFFICIAL = {
   tickets: "https://disneyevent.com/27college",
 };
 
-/** Where each year in results.json came from. */
-export const PAST_SOURCES = [
-  { year: 2026, href: "https://tv.varsity.com/events/14479062-2026-uca-uda-college-cheerleading-and-dance-team-national-championship/results?tab=dance" },
-  { year: 2025, href: "https://tv.varsity.com/events/12789328-2025-uca-uda-college-cheerleading-dance-team-national-championship/results" },
-  { year: 2024, href: "https://tv.varsity.com/articles/11867681" },
-  { year: 2023, href: "https://tv.varsity.com/events/7976194/results" },
-  { year: 2022, href: "https://tv.varsity.com/events/7150714-2022-uca-uda-college-cheerleading-and-dance-team-national-championship/results" },
-];
+const EVENTS = "https://tv.varsity.com/events";
+/** Where each year's past results came from. */
+export const PAST_SOURCES = {
+  dance: [
+    { year: 2026, href: `${EVENTS}/14479062-2026-uca-uda-college-cheerleading-and-dance-team-national-championship/results?tab=dance` },
+    { year: 2025, href: `${EVENTS}/12789328-2025-uca-uda-college-cheerleading-dance-team-national-championship/results` },
+    { year: 2024, href: "https://tv.varsity.com/articles/11867681" },
+    { year: 2023, href: `${EVENTS}/7976194/results` },
+    { year: 2022, href: `${EVENTS}/7150714-2022-uca-uda-college-cheerleading-and-dance-team-national-championship/results` },
+  ],
+  cheer: [
+    { year: 2026, href: `${EVENTS}/14479062-2026-uca-uda-college-cheerleading-and-dance-team-national-championship/results?tab=cheer` },
+    { year: 2025, href: `${EVENTS}/12789328-2025-uca-uda-college-cheerleading-dance-team-national-championship/results` },
+    { year: 2024, href: `${EVENTS}/11267291-2024-uca-uda-college-cheerleading-dance-team-national-championship/results` },
+    { year: 2023, href: `${EVENTS}/7976194/results` },
+    { year: 2022, href: `${EVENTS}/7150714-2022-uca-uda-college-cheerleading-and-dance-team-national-championship/results` },
+  ],
+};

@@ -16,8 +16,10 @@ export default function GoingPage() {
       <p><a href={OFFICIAL.tickets} {...out}>Buy tickets from Disney</a></p>
 
       <h2>Getting into a building</h2>
-      <p>The official order gives a spectator line-up time 15 minutes before each routine. Your plan shows it for every school you pick.</p>
-      <p>Dance is spread over three floors: AdventHealth Arena South (the Red floor), State Farm Field House and the Athletic Center. The big Sunday finals, for Division IA and Division I jazz, pom and hip hop, are all in Arena South.</p>
+      <p>The official order gives a spectator line-up time 15 minutes before each performance. Your plan shows it for every school you pick.</p>
+      <p>Dance is spread over three floors: AdventHealth Arena South (the Red floor), State Farm Field House and the Athletic Center. Cheer uses those and a fourth, AdventHealth Arena North (the Yellow floor).</p>
+
+      <p>On Sunday, the Division IA and Division I dance finals are in Arena South during the day, and the Division IA cheer finals follow there from 6:00 PM. The other cheer finals that day are in the Field House.</p>
 
       <h2>Watching from home</h2>
       <p>Varsity TV streams the event live to subscribers in the US, Canada, Puerto Rico and Europe, and on the FloSports app. A replay stream with sound runs 24 hours behind.</p>

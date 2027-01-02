@@ -3,26 +3,25 @@
 import { useEffect, useState } from "react";
 import { addVideo, getVideos, removeVideo, watch, type Video } from "./api";
 import { VIDEOS } from "./pages";
-import { type School } from "./schedule";
 import { CodeForm, useJob, useTeamCode } from "./teamCode";
 import TeamPage from "./TeamPage";
 
-function Videos({ team }: { team: School }) {
+function Videos({ teamKey }: { teamKey: string }) {
   const [videos, setVideos] = useState<Video[] | null>(null);
   const [tries, setTries] = useState(0);
-  const { code, keep, forget } = useTeamCode(team.id);
+  const { code, keep, forget } = useTeamCode(teamKey);
   const { busy, error, setError, run } = useJob(forget);
   const [link, setLink] = useState("");
   const [title, setTitle] = useState("");
 
   useEffect(() => {
     let here = true;
-    getVideos(team.id).then((v) => here && setVideos(v), (e) => here && setError(e.message));
+    getVideos(teamKey).then((v) => here && setVideos(v), (e) => here && setError(e.message));
     return () => { here = false; };
-  }, [team.id, tries, setError]);
+  }, [teamKey, tries, setError]);
 
-  const add = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setVideos(await addVideo(team.id, code, link, title)); setLink(""); setTitle(""); }); };
-  const remove = (v: Video) => { if (window.confirm(`Remove "${v.title}"?`)) run(async () => setVideos(await removeVideo(team.id, code, v.id))); };
+  const add = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setVideos(await addVideo(teamKey, code, link, title)); setLink(""); setTitle(""); }); };
+  const remove = (v: Video) => { if (window.confirm(`Remove "${v.title}"?`)) run(async () => setVideos(await removeVideo(teamKey, code, v.id))); };
 
   return (
     <>
@@ -57,7 +56,7 @@ function Videos({ team }: { team: School }) {
         ) : (
           <>
             <p>Have a code from your coach or captain? Enter it once to add and remove videos on this device.</p>
-            <CodeForm school={team.id} label="Your code" keep={(c, role) => { setError(""); keep(c, role); }} />
+            <CodeForm school={teamKey} label="Your code" keep={(c, role) => { setError(""); keep(c, role); }} />
           </>
         )}
       </section>
@@ -66,5 +65,5 @@ function Videos({ team }: { team: School }) {
 }
 
 export default function TeamVideos() {
-  return <TeamPage here={VIDEOS}>{(team) => <Videos key={team.id} team={team} />}</TeamPage>;
+  return <TeamPage here={VIDEOS}>{(_, key) => <Videos key={key} teamKey={key} />}</TeamPage>;
 }

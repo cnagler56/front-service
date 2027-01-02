@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { adminRemoveVideo, dropCode, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Team, type Video } from "./api";
 import { TEAM_ADMIN } from "./pages";
-import { teamName } from "./results";
+import { teamName as schoolName } from "./results";
 import SchoolSelect from "./SchoolSelect";
+import { fromTeamKey, teamKey, useSport } from "./store";
 import { useJob } from "./teamCode";
 
 type Data = { feedback: Feedback[]; teams: Team[]; videos: Video[] };
@@ -32,6 +33,8 @@ function SignIn({ onIn }: { onIn: (d: Data) => void }) {
   );
 }
 
+const teamName = (key: string) => { const { sport, id } = fromTeamKey(key); return `${schoolName(id)} ${sport}`; };
+
 const TABS = ["Feedback", "Teams", "Videos"] as const;
 
 /** For whoever runs the site: read feedback, give each team an admin, and take down any video. */
@@ -39,6 +42,8 @@ export default function Admin() {
   const [data, setData] = useState<Data | "out" | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Feedback");
   const [school, setSchool] = useState("");
+  const { sport } = useSport();
+  const key = teamKey(sport, school);
   const [copied, setCopied] = useState("");
   const { busy, error, setError, run } = useJob();
 
@@ -53,11 +58,11 @@ export default function Admin() {
   });
   const make = (id: string) => change(async () => { const teams = await makeCode(id); setSchool(""); return { teams }; });
   const copy = (t: Team) => run(async () => {
-    const message = `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
+    const message = `You're the team admin for ${teamName(t.school)}. Go to ${window.location.origin}${TEAM_ADMIN}?sport=${fromTeamKey(t.school).sport}, choose your school, then enter your team admin code: ${shown(t.code)}. You can post YouTube videos for your team and choose who else can.`;
     try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
     setCopied(t.school);
   });
-  const has = data.teams.some((t) => t.school === school);
+  const has = data.teams.some((t) => t.school === key);
   const counts = { Feedback: data.feedback.length, Teams: data.teams.length, Videos: data.videos.length };
 
   return (
@@ -81,9 +86,9 @@ export default function Admin() {
 
       {tab === "Teams" && (
         <>
-          <p className="quiet">Give each team&rsquo;s code to one coach or captain. That makes them the team admin: they can post videos for their team and choose who else can.</p>
-          <form className="fields" onSubmit={(e) => { e.preventDefault(); if (!has) make(school); }}>
-            <SchoolSelect label="School" value={school} onChange={setSchool} />
+          <p className="quiet">Give each team&rsquo;s code to one coach or captain. That makes them the team admin: they can post videos for their team and choose who else can. Cheer and dance teams have separate codes, so use the switch at the top for the other one.</p>
+          <form className="fields" onSubmit={(e) => { e.preventDefault(); if (!has) make(key); }}>
+            <SchoolSelect key={sport} label={`School (${sport} team)`} value={school} onChange={setSchool} />
             <button type="submit" className="button" disabled={busy || has}>{has ? "Already has an admin code" : "Make an admin code"}</button>
           </form>
           {!data.teams.length && <p>No teams yet.</p>}

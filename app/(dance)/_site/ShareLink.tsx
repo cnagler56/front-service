@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { PLAN } from "./pages";
+import { useSport } from "./store";
 
 export default function ShareLink({ picks, label = "Link to share this plan" }: { picks: string[]; label?: string }) {
   const [copied, setCopied] = useState("");
-  const link = `${window.location.origin}${PLAN}?teams=${picks.join(",")}`;
+  const { sport } = useSport();
+  const link = `${window.location.origin}${PLAN}?sport=${sport}&teams=${picks.join(",")}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(link); } catch { setCopied(""); }
   };

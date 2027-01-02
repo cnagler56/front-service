@@ -39,6 +39,11 @@ ul, ol { padding: 0; list-style: none; }
 .site-top a { color: inherit; text-decoration: none; }
 .site-top :focus-visible { outline-color: #fff; }
 .site-name { font-size: 1.375rem; font-weight: 800; font-stretch: 80%; }
+.sport { display: flex; border: 1px solid #fff; border-radius: 4px; overflow: hidden; }
+.sport button { padding: 0.25rem 0.75rem; border: 0; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.sport button[aria-pressed="true"] { background: #fff; color: var(--stage); }
+.sport button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+h1 small { display: block; margin-top: 0.25rem; color: var(--quiet); font-size: 1.125rem; }
 .site-top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .site-top nav a { padding: 0.25rem 0; }
 .site-top nav a:hover, .site-top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
@@ -80,6 +85,7 @@ input[type="checkbox"] { flex: none; width: 1.25rem; height: 1.25rem; margin: 0;
 /* Timetable */
 [data-floor] { --floor: var(--athletic); }
 [data-floor="Arena South"] { --floor: var(--red-floor); }
+[data-floor="Arena North"] { --floor: #7d5a00; }
 [data-floor="Field House"] { --floor: var(--field); }
 .floor { display: grid; gap: 0; }
 .floor h3 { position: sticky; top: 0; z-index: 1; padding: 0.625rem 0.875rem; background: var(--floor); color: #fff; }
@@ -183,6 +189,10 @@ label.row-main { min-height: 2rem; cursor: pointer; }
   .plan-choosing { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
+  .site-top { gap: 0.5rem 0.75rem; }
+  .site-name { font-size: 1.25rem; }
+  .sport { margin-left: auto; }
+  .sport button { padding-inline: 0.5rem; font-size: 0.9375rem; }
   .row { grid-template-columns: 4.75rem minmax(0, 1fr); padding-inline: 0.5rem; }
   .row-what { grid-column: 2; }
   .field { flex: 1 1 9rem; }

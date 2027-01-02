@@ -4,25 +4,27 @@ import { useEffect, useState } from "react";
 import { addPerson, getPeople, removePerson, shown, type Person } from "./api";
 import { TEAM_ADMIN, VIDEOS } from "./pages";
 import { type School } from "./schedule";
+import { fromTeamKey } from "./store";
 import { CodeForm, useJob, useTeamCode } from "./teamCode";
 import TeamPage from "./TeamPage";
 
-function People({ team, code, forget }: { team: School; code: string; forget: () => void }) {
+function People({ team, teamKey, code, forget }: { team: School; teamKey: string; code: string; forget: () => void }) {
+  const { sport } = fromTeamKey(teamKey);
   const [people, setPeople] = useState<Person[] | null>(null);
   const [name, setName] = useState("");
   const [copied, setCopied] = useState(0);
   const { busy, error, run } = useJob(forget);
 
   // once, on opening: changes after that come back with their own new list
-  useEffect(() => { run(async () => setPeople(await getPeople(team.id, code))); }, [team.id, code]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { run(async () => setPeople(await getPeople(teamKey, code))); }, [teamKey, code]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const add = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setPeople(await addPerson(team.id, code, name)); setName(""); }); };
+  const add = (e: React.FormEvent) => { e.preventDefault(); run(async () => { setPeople(await addPerson(teamKey, code, name)); setName(""); }); };
   const copy = (p: Person) => run(async () => {
-    const message = `${p.name}, you can add YouTube videos for ${team.name} at ${window.location.origin}${VIDEOS}. Choose our school, then enter your code: ${shown(p.code)}`;
+    const message = `${p.name}, you can add YouTube videos for ${team.name} ${sport} at ${window.location.origin}${VIDEOS}?sport=${sport}. Choose our school, then enter your code: ${shown(p.code)}`;
     try { await navigator.clipboard.writeText(message); } catch { throw new Error("Copying was blocked. Select the code and copy it yourself."); }
     setCopied(p.id);
   });
-  const remove = (p: Person) => { if (window.confirm(`Remove ${p.name}? Their code stops working.`)) run(async () => setPeople(await removePerson(team.id, code, p.id))); };
+  const remove = (p: Person) => { if (window.confirm(`Remove ${p.name}? Their code stops working.`)) run(async () => setPeople(await removePerson(teamKey, code, p.id))); };
 
   return (
     <section className="family">
@@ -51,18 +53,18 @@ function People({ team, code, forget }: { team: School; code: string; forget: ()
   );
 }
 
-function Gate({ team }: { team: School }) {
-  const { code, admin, keep, forget } = useTeamCode(team.id);
-  if (admin) return <People team={team} code={code} forget={forget} />;
+function Gate({ team, teamKey }: { team: School; teamKey: string }) {
+  const { code, admin, keep, forget } = useTeamCode(teamKey);
+  if (admin) return <People team={team} teamKey={teamKey} code={code} forget={forget} />;
   return (
     <section className="family">
       <h2>Team admin</h2>
       <p>{code ? "The code on this device is for posting videos. " : ""}Enter your team admin code to choose who can post for {team.name}.</p>
-      <CodeForm school={team.id} label="Team admin code" keep={(c, role) => { if (role !== "ADMIN") throw new Error("That code is for posting videos. This page needs the team admin code."); keep(c, role); }} />
+      <CodeForm school={teamKey} label="Team admin code" keep={(c, role) => { if (role !== "ADMIN") throw new Error("That code is for posting videos. This page needs the team admin code."); keep(c, role); }} />
     </section>
   );
 }
 
 export default function TeamAdmin() {
-  return <TeamPage here={TEAM_ADMIN}>{(team) => <Gate key={team.id} team={team} />}</TeamPage>;
+  return <TeamPage here={TEAM_ADMIN}>{(team, key) => <Gate key={key} team={team} teamKey={key} />}</TeamPage>;
 }

@@ -12,7 +12,7 @@ import "./dance.css";
 const archivo = Archivo({ variable: "--font-dance", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: { default: "UDA College Dance Nationals 2027, a fan guide", template: "%s | Dance Nationals 2027" },
+  title: { default: "College Cheer and Dance Nationals 2027, a fan guide", template: "%s | College Nationals 2027" },
   robots: { index: false, follow: false },
 };
 

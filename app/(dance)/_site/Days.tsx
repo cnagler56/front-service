@@ -1,8 +1,7 @@
 "use client";
 
-import { NOTICES } from "./notices";
-import { at, couldReach, DAYS, FLOOR_NAMES, LENGTH, LINE_UP, MINUTE, school, slotsOf, tightPairs, type Slot } from "./schedule";
-import { useNow } from "./store";
+import { at, DAYS, FLOOR_NAMES, LENGTH, LINE_UP, MINUTE, school, tightPairs, type Slot } from "./schedule";
+import { useNow, useSport } from "./store";
 import { dayName, useTimes } from "./time";
 
 export const names = (ids: string[]) => new Intl.ListFormat("en").format(ids.map((id) => school.get(id)!.name));
@@ -29,6 +28,7 @@ export const Venue = ({ floor }: { floor: string }) => <span className="venue" d
 export default function Days({ ids, solo = false }: { ids: string[]; solo?: boolean }) {
   const { time } = useTimes();
   const now = useNow();
+  const { NOTICES, couldReach, slotsOf } = useSport().guide;
   const slots = ids.flatMap(slotsOf).sort((a, b) => a.start - b.start);
   const ahead = (start: number) => now === null || start + LENGTH > now;
   const tight = tightPairs(slots.filter((s) => ahead(s.start)));

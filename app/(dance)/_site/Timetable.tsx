@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { at, DAYS, DIVISIONS, FLOOR_NAMES, FLOORS, school, SLOTS, type Slot } from "./schedule";
-import { NOTICES } from "./notices";
+import { at, DAYS, FLOOR_NAMES, school, type Slot } from "./schedule";
+import { type Notice } from "./notices";
 import { nearby, STATES } from "./states";
-import { useNow, usePicks } from "./store";
+import { useNow, usePicks, useSport } from "./store";
 import { dayName, useTimes, weekday, ZonePicker } from "./time";
 
 type Row = { key: string; start: number; slot?: Slot; until?: number; spots?: number; note?: string };
 
 /** One floor's day in order. Spots without a team yet become a single line per round. */
-function rowsFor(slots: Slot[], notes: typeof NOTICES): Row[] {
+function rowsFor(slots: Slot[], notes: Notice[]): Row[] {
   const rows: Row[] = [];
   const open = new Map<string, Row>();
   for (const s of slots) {
@@ -26,14 +26,16 @@ function rowsFor(slots: Slot[], notes: typeof NOTICES): Row[] {
   return rows.sort((a, b) => a.start - b.start);
 }
 
-/** Starts over once saved schools can be read, which is only in the browser. */
+/** Starts over when the sport changes, and once saved schools can be read, which is only in the browser. */
 export default function Timetable() {
-  return <Table key={useNow() === null ? "waiting" : "ready"} />;
+  const ready = useNow() !== null;
+  return <Table key={useSport().sport + ready} />;
 }
 
 function Table() {
   const now = useNow();
   const { picks, set } = usePicks();
+  const { DIVISIONS, FLOORS, NOTICES, SLOTS, has } = useSport().guide;
   const { time, zone } = useTimes();
   const [chosenDay, setDay] = useState("");
   const [floor, setFloor] = useState("");
@@ -41,7 +43,7 @@ function Table() {
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
   // on for anyone who arrives with schools picked; ticking a first school here doesn't hide the rest
-  const [mine, setMine] = useState(picks.length > 0);
+  const [mine, setMine] = useState(picks.some(has));
 
   const today = now === null ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
   const ourFirst = mine ? SLOTS.find((s) => s.school && picks.includes(s.school))?.day : undefined;

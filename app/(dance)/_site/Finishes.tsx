@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { PAST } from "./pages";
-import { finishesOf, ordinal } from "./results";
+import { ordinal, PAST_RESULTS } from "./results";
 import { school } from "./schedule";
+import { useSport } from "./store";
 
 /** Top-five finishes for these schools, if they have any. */
 export default function Finishes({ ids }: { ids: string[] }) {
+  const { finishesOf } = PAST_RESULTS[useSport().sport];
   const past = ids.map((id) => ({ id, divisions: finishesOf(id) })).filter((x) => x.divisions.length);
   if (!past.length) return null;
   return (

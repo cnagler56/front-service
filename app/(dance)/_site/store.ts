@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { school } from "./schedule";
+import { GUIDES, school, type Sport } from "./schedule";
 
 /** Choices are kept in this browser only. If it blocks storage, they last until the page closes. */
 const memory = new Map<string, string>();
@@ -39,6 +39,19 @@ export function usePicks() {
   };
   return { picks, set };
 }
+
+/** Dance or cheer, switched at the top of every page. */
+export function useSport() {
+  const [saved, save] = useSaved("sport");
+  const sport: Sport = saved === "cheer" ? "cheer" : "dance";
+  return { sport, guide: GUIDES[sport], setSport: save as (s: Sport) => void };
+}
+
+/** What a team's codes and videos are filed under. A school's cheer and dance teams are separate. */
+const CHEER = "cheer-";
+export const teamKey = (sport: Sport, id: string) => (sport === "cheer" ? CHEER + id : id);
+export const fromTeamKey = (key: string): { sport: Sport; id: string } =>
+  key.startsWith(CHEER) ? { sport: "cheer", id: key.slice(CHEER.length) } : { sport: "dance", id: key };
 
 /** Who the visitor is here with: a school id, "fan", or nothing chosen yet. */
 export function useTeam() {
