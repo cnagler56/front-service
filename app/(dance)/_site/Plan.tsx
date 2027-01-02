@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Days, { names } from "./Days";
-import Finishes from "./Finishes";
 import OtherTeamBox from "./OtherTeam";
 import { school } from "./schedule";
 import SchoolPicker from "./SchoolPicker";
@@ -61,7 +60,6 @@ export default function Plan() {
               <p className="quiet">Times are {zone}.</p>
               <ZonePicker />
               <ShareLink picks={picks} />
-              <Finishes ids={picks} />
             </>
           )}
         </section>
