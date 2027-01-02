@@ -14,7 +14,9 @@ import { dayName, useTimes, weekday } from "./time";
 
 const clock = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
 const postedOn = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
-const when = (p: Post) => `${dayName(p.day!)}${p.time ? `, ${clock.format(Date.parse(`1970-01-01T${p.time}Z`))}` : ""}`;
+/** The year shows only when it isn't this one, so a date typed with the wrong year stands out. */
+const year = (day: string) => (day.slice(0, 4) === today().slice(0, 4) ? "" : `, ${day.slice(0, 4)}`);
+const when = (p: Post) => `${dayName(p.day!)}${year(p.day!)}${p.time ? `, ${clock.format(Date.parse(`1970-01-01T${p.time}Z`))}` : ""}`;
 /** The visitor's own date, written like an event's. */
 const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
 
@@ -45,9 +47,10 @@ function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; sa
         <button type="button" aria-pressed={event} onClick={() => setEvent(true)}>Event</button>
       </div>
       <label className="field">Title<input required maxLength={100} value={p.title} onChange={on("title")} /></label>
+      {event && p.day.length === 10 && p.day < today() && <p role="alert" className="error">That date has passed, so only you will see this event. Check the year.</p>}
       {event && (
         <div className="fields">
-          <label className="field">Date<input required type="date" value={p.day} onChange={on("day")} /></label>
+          <label className="field">Date<input required type="date" min={post?.day && post.day < today() ? undefined : today()} value={p.day} onChange={on("day")} /></label>
           <label className="field">Time, where it&rsquo;s happening (optional)<input type="time" value={p.time} onChange={on("time")} /></label>
           <label className="field field-wide">Place (optional)<input maxLength={120} value={p.place} onChange={on("place")} /></label>
           <label className="field field-wide">Address, with city and state (optional)<input maxLength={200} autoComplete="off" value={p.address} onChange={on("address")} /></label>
@@ -86,16 +89,17 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
   const list = (items: Post[]) => (
     <ul className="posts">
       {items.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} className={p.day ? "post" : "post post-news"}>
           {admin && editing === p.id ? <PostForm post={p} busy={busy} save={save(p.id)} cancel={close} /> : (
             <>
+              {p.day && <p className="post-when">{when(p)}</p>}
               <h3>{p.title}</h3>
-              {p.day && <p className="post-when">{when(p)}{p.place && <span>{p.place}</span>}</p>}
+              {p.place && <p className="post-place">{p.place}</p>}
               {p.address && <Address address={p.address} event={p.title} />}
               {p.details && <p className="note">{p.details}</p>}
               {!p.day && <p className="quiet">{postedOn.format(new Date(p.postedAt))}</p>}
               {admin && (
-                <p className="actions">
+                <p className="actions post-tools">
                   <button type="button" className="link" disabled={busy} onClick={() => { close(); setEditing(p.id); }} aria-label={`Edit ${p.title}`}>Edit</button>
                   <button type="button" className="link" disabled={busy} onClick={() => remove(p)} aria-label={`Remove ${p.title}`}>Remove</button>
                 </p>
@@ -108,17 +112,14 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
   );
 
   return (
-    <div className="team-home">
+    <div className="team-home" data-empty={!coming.length && !news.length ? "" : undefined}>
       <div className="team-posts">
+        {coming.length > 0 && <section><h2>Coming up</h2>{list(coming)}</section>}
+        {news.length > 0 && <section><h2>News</h2>{list(news)}</section>}
         {admin && (editing === "new" ? <PostForm busy={busy} save={save()} cancel={close} /> : <p><button type="button" className="button" onClick={() => { close(); setEditing("new"); }}>Add news or an event</button></p>)}
         <p role="alert" className="error">{error}</p>
-        {posts === null ? (error ? <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p> : <p className="quiet">Loading news and events. This can take a few seconds.</p>) : (
-          <>
-            <section><h2>Coming up</h2>{coming.length ? list(coming) : <p>No events yet.</p>}</section>
-            <section><h2>News</h2>{news.length ? list(news) : <p>No news yet.</p>}</section>
-            {admin && past.length > 0 && <section><h2>Past events</h2><p className="quiet">Only you see these.</p>{list(past)}</section>}
-          </>
-        )}
+        {posts === null && (error ? <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p> : <p className="quiet">Loading news and events. This can take a few seconds.</p>)}
+        {admin && past.length > 0 && <section><h2>Past events</h2><p className="quiet">Only you see these.</p>{list(past)}</section>}
         {!admin && <p className="quiet">Are you the team admin? <Link href={TEAM_ADMIN}>Enter your code</Link> to add news and events.</p>}
       </div>
       <NextUp team={team} />
