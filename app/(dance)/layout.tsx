@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { BASE, NAME, SITE } from "./_site/pages";
+import Visits from "./_site/Visits";
 import "./dance.css";
 
 /**
@@ -29,7 +30,10 @@ export const viewport: Viewport = { themeColor: "#2438b8" };
 export default function DanceRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={archivo.variable}>{children}</body>
+      <body className={archivo.variable}>
+        {children}
+        <Visits />
+      </body>
     </html>
   );
 }

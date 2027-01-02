@@ -18,6 +18,10 @@ Put pictures in `public/dance/`. The app icons and the picture shown when a link
 
 `dance/app.webmanifest` lets a phone add the site to its home screen. `dance/sw.js` keeps the pages in `KEPT` (`_site/pages.ts`) on the phone, so they open with no signal; a new menu page is kept too. It only runs in a published build: to try it, `npm run build`, then `npx next start`. The last rounds, announcement and team posts are kept in the browser by the code that fetches them.
 
+## Visits
+
+`_site/Visits.tsx` counts page views with Vercel Analytics (`@vercel/analytics`), which has to be turned on for the project in Vercel. Admin pages are left out, and so is anything after a `?` or `#`.
+
 ## Schedule data
 
 The schedule is typed in from the official order of competition (December 22, 2026). Only the semifinal and final orders are fetched while the site runs (see below). Picks are saved in each visitor's browser.
