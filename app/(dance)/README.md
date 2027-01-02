@@ -12,7 +12,11 @@ Everything is in `app/(dance)/`, and nothing in it uses Just4Ag code:
 
 The switch at the top turns the whole site between the two (`useSport` in `_site/store.ts`, saved in the browser; a link can choose with `?sport=cheer`). `GUIDES` in `_site/schedule.ts` and `PAST_RESULTS` in `_site/results.ts` hold each sport's data. Each sport has its own list of picked schools. A visitor's own school can show both its teams on one schedule (`useOtherTeam`). Spirit Program divisions have cheerleaders and dancers together, so they show in both.
 
-Put pictures in `public/dance/`.
+Put pictures in `public/dance/`. The app icons and the picture shown when a link is shared are in `public/dance/app/`.
+
+## On phones
+
+`dance/app.webmanifest` lets a phone add the site to its home screen. `dance/sw.js` keeps the pages in `KEPT` (`_site/pages.ts`) on the phone, so they open with no signal; a new menu page is kept too. It only runs in a published build: to try it, `npm run build`, then `npx next start`. The last rounds, announcement and team posts are kept in the browser by the code that fetches them.
 
 ## Schedule data
 
@@ -41,7 +45,7 @@ Two ways, and they can be mixed:
 
 The only part with a server. `_site/api.ts` talks to the `com.home.dance` package in AgriServer at `NEXT_PUBLIC_API_URL`.
 
-- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Fills in rounds, reads feedback, gives each team an admin code, and can remove any post or video.
+- Site admin (`/dance/admin`, linked in the footer): signs in with a Just4Ag admin account. Fills in rounds, puts an announcement across the top of every page, reads feedback, gives each team an admin code, and can remove any post or video.
 - Team admin (`/dance/team/admin`): holds the team's admin code. Writes the news and events on the team's home page (`/dance/team`), posts videos, and chooses who else can post videos.
 - Poster (`/dance/team/videos`): holds a code from their team admin. Adds and removes that team's videos.
 
@@ -60,7 +64,7 @@ To try it without MySQL, run `com.home.dance.DanceTestApp` from AgriServer's tes
 1. Start a Next.js project and copy `app/(dance)/` (and `public/dance/`, if there is one) into it.
 2. Move the contents of `app/(dance)/dance/` up into `app/(dance)/`, and merge the two `layout.tsx` files.
 3. Each page is now one folder higher, so take one `../` off its `_site` imports.
-4. In `_site/pages.ts`, set `BASE` to `""`.
+4. In `_site/pages.ts`, set `BASE` to `""` and `SITE` to the new address.
 5. In `layout.tsx`, remove `robots` so search engines can list the site.
 6. In `_site/SiteFooter.tsx`, remove the "Back to Just4Ag" link.
 7. Move the `com.home.dance` package to the new site's server, or keep using AgriServer and add the new address to its `CORS_ALLOWED_ORIGINS`. The admin page signs in with Just4Ag accounts, which won't exist there, so give the new site its own admin sign-in.

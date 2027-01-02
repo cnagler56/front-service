@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { getRounds } from "./api";
+import { type Announcement, getLatest, type Latest } from "./api";
 import { type Filled, GUIDES, makeGuides, school, type Sport } from "./schedule";
 
 /** Choices are kept in this browser only. If it blocks storage, they last until the page closes. */
@@ -61,14 +61,24 @@ const useRounds = () => withRounds(useSaved("rounds")[0]);
 export const useFilled = () => useRounds().filled;
 export const keepRounds = (filled: Filled) => write(ROUNDS, JSON.stringify(filled));
 
-/** Gets the filled-in rounds when the site opens, and again when someone comes back to it. */
-export function useLatestRounds() {
+const ANNOUNCEMENT = "dance.announcement";
+export function keepLatest({ rounds, announcement }: Latest) {
+  keepRounds(rounds);
+  write(ANNOUNCEMENT, announcement ? JSON.stringify(announcement) : "");
+}
+export function useAnnouncement(): Announcement | null {
+  const [text] = useSaved("announcement");
+  return useMemo(() => { try { return JSON.parse(text || "null"); } catch { return null; } }, [text]);
+}
+
+/** Gets the filled-in rounds and the announcement when the site opens, and again when someone comes back to it. */
+export function useLatest() {
   useEffect(() => {
     let last = 0;
     const load = () => {
       if (document.hidden || Date.now() - last < 60_000) return;
       last = Date.now();
-      getRounds().then(keepRounds, () => { last = 0; }); // keep what we have, and try again next time
+      getLatest().then(keepLatest, () => { last = 0; }); // keep what we have, and try again next time
     };
     load();
     document.addEventListener("visibilitychange", load);

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminRemovePost, adminRemoveVideo, dropCode, HELPER, saveRounds, getAllPosts, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Post, type Team, type Video } from "./api";
+import { adminRemovePost, adminRemoveVideo, announce, dropCode, HELPER, saveRounds, getAllPosts, getAllVideos, getCodes, getFeedback, makeCode, Refused, removeFeedback, shown, signIn, signOut, watch, type Feedback, type Post, type Team, type Video } from "./api";
 import { ROUNDS, TEAM_ADMIN } from "./pages";
 import { teamName as schoolName } from "./results";
 import Rounds from "./Rounds";
 import SchoolSelect from "./SchoolSelect";
-import { fromTeamKey, teamKey, useSport } from "./store";
+import { fromTeamKey, keepLatest, teamKey, useAnnouncement, useSport } from "./store";
 import { useJob } from "./teamCode";
 
 type Data = { feedback: Feedback[]; teams: Team[]; videos: Video[]; posts: Post[] };
@@ -36,7 +36,30 @@ function SignIn({ onIn }: { onIn: (d: Data) => void }) {
 
 const teamName = (key: string) => { const { sport, id } = fromTeamKey(key); return `${schoolName(id)} ${sport}`; };
 
-const TABS = ["Rounds", "Feedback", "Teams", "Posts", "Videos"] as const;
+const TABS = ["Rounds", "Announcement", "Feedback", "Teams", "Posts", "Videos"] as const;
+
+/** The message across the top of every page. */
+function Announce({ busy, post }: { busy: boolean; post: (message: string) => Promise<void> }) {
+  const now = useAnnouncement();
+  const [message, setMessage] = useState("");
+  return (
+    <>
+      <p className="quiet">This shows across the top of every page, for dance and cheer. People see it when they open the site or come back to it. A new one replaces the last, even for anyone who hid it.</p>
+      {now && (
+        <section className="family">
+          <h2>Showing now</h2>
+          <p className="note">{now.message}</p>
+          <p className="quiet">Posted {sentOn.format(new Date(now.postedAt))}</p>
+          <p><button type="button" className="link" disabled={busy} onClick={() => post("")}>Take it down</button></p>
+        </section>
+      )}
+      <form className="fields" onSubmit={async (e) => { e.preventDefault(); await post(message); setMessage(""); }}>
+        <label className="field field-wide">{now ? "Replace it with" : "Announcement"}<input required maxLength={200} autoComplete="off" value={message} onChange={(e) => setMessage(e.target.value)} /></label>
+        <button type="submit" className="button" disabled={busy}>Show it to everyone</button>
+      </form>
+    </>
+  );
+}
 
 /** For whoever runs the site: read feedback, give each team an admin, and take down any video. */
 export default function Admin() {
@@ -73,7 +96,7 @@ export default function Admin() {
   return (
     <>
       <div className="tabs" role="group" aria-label="Show">
-        {TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t !== "Rounds" && ` (${counts[t]})`}</button>)}
+        {TABS.map((t) => <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>{t}{t !== "Rounds" && t !== "Announcement" && ` (${counts[t]})`}</button>)}
       </div>
       <p role="alert" className="error">{error}</p>
 
@@ -92,6 +115,8 @@ export default function Admin() {
           ) : <p><button type="button" className="button" disabled={busy} onClick={() => make(HELPER)}>Make a helper code</button></p>}
         </section>
       </div>
+
+      {tab === "Announcement" && <Announce busy={busy} post={(message) => change(async () => { keepLatest(await announce(message)); return {}; })} />}
 
       {tab === "Feedback" && (!data.feedback.length ? <p>No feedback yet.</p> : (
         <ul className="notes">

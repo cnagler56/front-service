@@ -1,5 +1,8 @@
 /** Where the site lives. Set to "" when it moves to its own domain. */
 export const BASE = "/dance";
+/** The address links and previews are written with. Change it with BASE. */
+export const SITE = "https://www.just4ag.com";
+export const NAME = "College Nationals 2027";
 
 export const HOME = BASE || "/";
 export const SCHEDULE = `${BASE}/schedule`;
@@ -27,6 +30,9 @@ export const PAGES = [
   { href: GOING, label: "Going" },
   { href: FEEDBACK, label: "Feedback" },
 ];
+
+/** Kept on the phone, so they open with no signal. */
+export const KEPT = [...PAGES.map((p) => p.href), TEAM, WEEKEND, COMPETITION, VIDEOS];
 
 /** Official places to check, all outside this site. */
 export const OFFICIAL = {

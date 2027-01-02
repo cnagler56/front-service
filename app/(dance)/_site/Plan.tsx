@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Days, { names } from "./Days";
 import OtherTeamBox from "./OtherTeam";
+import { GOING } from "./pages";
 import { school } from "./schedule";
 import SchoolPicker from "./SchoolPicker";
 import ShareLink from "./ShareLink";
@@ -60,6 +62,7 @@ export default function Plan() {
               <p className="quiet">Times are {zone}.</p>
               <ZonePicker />
               <ShareLink picks={picks} />
+              <p><Link href={`${GOING}#phone`}>Put this on your home screen</Link> and it opens even with no signal.</p>
             </>
           )}
         </section>

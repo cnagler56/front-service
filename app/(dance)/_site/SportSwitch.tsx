@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { useLatestRounds, useSport } from "./store";
+import { useLatest, useSport } from "./store";
 
 /** Turns the whole site between dance and cheer. A shared link can say which with ?sport=. */
 export default function SportSwitch() {
   const { sport, setSport } = useSport();
-  useLatestRounds(); // here because this is on every page
+  useLatest(); // here because this is on every page
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get("sport");
     if (asked === "cheer" || asked === "dance") setSport(asked);

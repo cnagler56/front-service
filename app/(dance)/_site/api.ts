@@ -52,7 +52,12 @@ export const getPeople = (school: string, code: string) => call<Person[]>("GET",
 export const addPerson = (school: string, code: string, name: string) => call<Person[]>("POST", `/people/${school}`, { code: clean(code), body: { name } });
 export const removePerson = (school: string, code: string, id: number) => call<Person[]>("DELETE", `/people/${school}/${id}`, { code: clean(code) });
 
-export const getRounds = () => call<Record<string, string>>("GET", "/rounds");
+/** What every page checks for when it opens. */
+export type Announcement = { message: string; postedAt: string };
+export type Latest = { rounds: Record<string, string>; announcement: Announcement | null };
+export const getLatest = () => call<Latest>("GET", "/latest");
+/** Replaces the one that's up. An empty message takes it down. */
+export const announce = (message: string) => call<Latest>("POST", "/admin/announcement", { admin: true, body: { message } });
 export const saveRounds = (spots: Record<string, string>) => call<Record<string, string>>("POST", "/admin/rounds", { admin: true, body: spots });
 /** A helper's code for filling in rounds is filed with the team codes under this name. */
 export const HELPER = "rounds-helper";

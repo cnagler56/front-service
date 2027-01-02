@@ -50,6 +50,13 @@ h1 small { display: block; margin-top: 0.25rem; color: var(--quiet); font-size: 
 .site-top nav a { padding: 0.25rem 0; }
 .site-top nav a:hover, .site-top nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
 
+.bar { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.75rem var(--edge); background: var(--ink); color: #fff; font-weight: 700; overflow-wrap: anywhere; }
+.bar p { min-width: 0; }
+.bar small { margin-left: 0.25rem; font-weight: 400; white-space: nowrap; }
+.bar .link { flex: none; color: inherit; }
+.bar :focus-visible { outline-color: #fff; }
+.bar-offline { background: var(--wash); color: var(--ink); font-weight: 400; }
+
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.25rem; width: 100%; max-width: 80rem; margin: 0 auto; padding: 2rem var(--edge) 3rem; }
 .site-foot { display: grid; gap: 0.5rem; padding: 1.25rem var(--edge); border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--quiet); }
 .site-foot p { max-width: 75ch; }

@@ -25,8 +25,13 @@ export default function GoingPage() {
       <p>Varsity TV streams the event live to subscribers in the US, Canada, Puerto Rico and Europe, and on the FloSports app. A replay stream with sound runs 24 hours behind.</p>
       <p><a href={OFFICIAL.live} {...out}>Watch on Varsity TV</a></p>
 
+      <h2 id="phone">Keep this on your phone</h2>
+      <p>Put it on your home screen and it opens like an app. The schedule, your plan and your team&rsquo;s pages open even with no signal, as of the last time you were connected.</p>
+      <p><b>iPhone:</b> open this site in Safari, tap Share, then Add to Home Screen. It starts with an empty plan there, so pick your schools again in the new app.</p>
+      <p><b>Android:</b> open this site in Chrome, tap the menu, then Add to Home screen or Install app.</p>
+
       <h2>Results and changes</h2>
-      <p>This site doesn&rsquo;t carry 2027 scores, so spots in semifinals and finals stay open here even after teams are named.</p>
+      <p>This site doesn&rsquo;t carry 2027 scores. Semifinal and final spots are filled in by hand after teams are named, so the official results will have them first.</p>
       <p><a href={OFFICIAL.results} {...out}>Results on Varsity TV</a></p>
       <p><a href={OFFICIAL.event} {...out}>Event page on Varsity TV</a></p>
     </div>

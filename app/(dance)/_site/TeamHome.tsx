@@ -7,7 +7,7 @@ import { getPosts, type NewPost, type Post, removePost, savePost } from "./api";
 import { Venue } from "./Days";
 import { TEAM, TEAM_ADMIN, WEEKEND } from "./pages";
 import { LENGTH, type School } from "./schedule";
-import { useNow, useSport } from "./store";
+import { useNow, useSaved, useSport } from "./store";
 import { useJob, useTeamCode } from "./teamCode";
 import TeamPage from "./TeamPage";
 import { dayName, useTimes, weekday } from "./time";
@@ -69,6 +69,8 @@ function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; sa
 
 function Home({ team, teamKey }: { team: School; teamKey: string }) {
   const [posts, setPosts] = useState<Post[] | null>(null);
+  /** The last list this device got, shown until a newer one arrives. */
+  const [copy, keepCopy] = useSaved(`posts.${teamKey}`);
   const [tries, setTries] = useState(0);
   /** The post being changed, or "new". */
   const [editing, setEditing] = useState<number | "new" | null>(null);
@@ -77,20 +79,22 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
 
   useEffect(() => {
     let here = true;
-    getPosts(teamKey).then((p) => here && setPosts(p), (e) => here && setError(e.message));
+    getPosts(teamKey).then((p) => { if (here) { setPosts(p); keepCopy(JSON.stringify(p)); } }, (e) => here && setError(e.message));
     return () => { here = false; };
-  }, [teamKey, tries, setError]);
+  }, [teamKey, tries, setError, keepCopy]);
 
+  const take = (p: Post[]) => { setPosts(p); keepCopy(JSON.stringify(p)); };
   const close = () => { setEditing(null); setError(""); };
-  const save = (id?: number) => (p: NewPost) => run(async () => { setPosts(await savePost(teamKey, code, p, id)); setEditing(null); });
-  const remove = (p: Post) => { if (window.confirm(`Remove "${p.title}"? It can't be brought back.`)) run(async () => setPosts(await removePost(teamKey, code, p.id))); };
+  const save = (id?: number) => (p: NewPost) => run(async () => { take(await savePost(teamKey, code, p, id)); setEditing(null); });
+  const remove = (p: Post) => { if (window.confirm(`Remove "${p.title}"? It can't be brought back.`)) run(async () => take(await removePost(teamKey, code, p.id))); };
 
-  const events = (posts ?? []).filter((p) => p.day).sort((a, b) => `${a.day}${a.time ?? ""}`.localeCompare(`${b.day}${b.time ?? ""}`));
+  const known: Post[] = posts ?? JSON.parse(copy || "[]");
+  const events = known.filter((p) => p.day).sort((a, b) => `${a.day}${a.time ?? ""}`.localeCompare(`${b.day}${b.time ?? ""}`));
   const coming = events.filter((p) => p.day! >= today());
   const past = events.filter((p) => p.day! < today()).reverse();
-  const news = (posts ?? []).filter((p) => !p.day);
+  const news = known.filter((p) => !p.day);
   const showing = [...coming, ...news].sort((a, b) => Number(b.pinned) - Number(a.pinned)); // pinned, then events by date, then news
-  const pin = (p: Post) => run(async () => setPosts(await savePost(teamKey, code, { ...draft(p), pinned: !p.pinned }, p.id)));
+  const pin = (p: Post) => run(async () => take(await savePost(teamKey, code, { ...draft(p), pinned: !p.pinned }, p.id)));
   const problem = <p role="alert" className="error">{error}</p>;
 
   const list = (items: Post[]) => (
@@ -123,7 +127,7 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
     <>
       <div className="team-home" data-empty={showing.length ? undefined : ""}>
         {showing.length > 0 && list(showing)}
-        {posts === null && !error && <p className="quiet">Loading news and events. This can take a few seconds.</p>}
+        {posts === null && !copy && !error && <p className="quiet">Loading news and events. This can take a few seconds.</p>}
         {posts === null && error && <p><button type="button" className="button" onClick={() => { setError(""); setTries(tries + 1); }}>Try again</button></p>}
         {editing !== "new" && error && problem}
         <NextUp team={team} />
