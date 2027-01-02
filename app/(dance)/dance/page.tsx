@@ -12,7 +12,7 @@ export default function DancePage() {
       <div className="beside">
         <div className="opening">
           <p>January 15 to 17, 2027, at ESPN Wide World of Sports in Orlando. Find your teams, see when and where they dance, and know what comes next if they advance.</p>
-          <p className="actions"><Link href={PLAN} className="button">Pick your schools</Link><Link href={SCHEDULE}>See the full schedule</Link></p>
+          <p className="actions"><Link href={PLAN} className="button">Pick your schools</Link><Link href={SCHEDULE}>See the schedule</Link></p>
         </div>
         <Welcome />
       </div>

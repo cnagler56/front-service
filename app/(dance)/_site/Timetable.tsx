@@ -26,7 +26,12 @@ function rowsFor(slots: Slot[], notes: typeof NOTICES): Row[] {
   return rows.sort((a, b) => a.start - b.start);
 }
 
+/** Starts over once saved schools can be read, which is only in the browser. */
 export default function Timetable() {
+  return <Table key={useNow() === null ? "waiting" : "ready"} />;
+}
+
+function Table() {
   const now = useNow();
   const { picks, set } = usePicks();
   const { time, zone } = useTimes();
@@ -35,10 +40,12 @@ export default function Timetable() {
   const [division, setDivision] = useState("");
   const [state, setState] = useState("");
   const [search, setSearch] = useState("");
-  const [mine, setMine] = useState(false);
+  // on for anyone who arrives with schools picked; ticking a first school here doesn't hide the rest
+  const [mine, setMine] = useState(picks.length > 0);
 
   const today = now === null ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
-  const day = chosenDay || (DAYS.includes(today) ? today : DAYS[0]);
+  const ourFirst = mine ? SLOTS.find((s) => s.school && picks.includes(s.school))?.day : undefined;
+  const day = chosenDay || (DAYS.includes(today) ? today : ourFirst ?? DAYS[0]);
   const text = search.trim().toLowerCase();
   const states = state ? nearby(state) : [];
   const bySchool = Boolean(text || state || mine); // open spots and announcements belong to no school
@@ -81,13 +88,13 @@ export default function Timetable() {
           </select>
         </label>
         <label className="field">State and its neighbors
-          <select value={state} onChange={(e) => setState(e.target.value)}>
+          <select value={state} onChange={(e) => { setState(e.target.value); setMine(false); }}>
             <option value="">All states</option>
             {Object.entries(STATES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
         <label className="field">School name
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setMine(false); }} />
         </label>
         <ZonePicker />
         <label className="check"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />Only my schools</label>
@@ -100,6 +107,7 @@ export default function Timetable() {
         <p>
           {mine && !picks.length ? "You haven't picked any schools yet." : "Nothing matches on this day."}
           {elsewhere.length > 0 && <> There are matches on {new Intl.ListFormat("en").format(elsewhere.map(weekday))}.</>}
+          {mine && <> <button type="button" className="link" onClick={() => setMine(false)}>Show all schools</button></>}
         </p>
       )}
       {shown.map(({ floor: f, rows }) => (
