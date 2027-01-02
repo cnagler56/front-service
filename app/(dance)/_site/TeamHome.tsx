@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Address from "./Address";
 import { getPosts, type NewPost, type Post, removePost, savePost } from "./api";
 import { Venue } from "./Days";
 import { TEAM, TEAM_ADMIN, WEEKEND } from "./pages";
@@ -33,9 +34,9 @@ function NextUp({ team }: { team: School }) {
 
 function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; save: (p: NewPost) => void; cancel: () => void }) {
   const [event, setEvent] = useState(Boolean(post?.day));
-  const [p, setP] = useState<NewPost>({ title: post?.title ?? "", details: post?.details ?? "", day: post?.day ?? "", time: post?.time ?? "", place: post?.place ?? "" });
+  const [p, setP] = useState<NewPost>({ title: post?.title ?? "", details: post?.details ?? "", day: post?.day ?? "", time: post?.time ?? "", place: post?.place ?? "", address: post?.address ?? "" });
   const on = (name: keyof NewPost) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setP({ ...p, [name]: e.target.value });
-  const submit = (e: React.FormEvent) => { e.preventDefault(); save(event ? p : { ...p, day: "", time: "", place: "" }); };
+  const submit = (e: React.FormEvent) => { e.preventDefault(); save(event ? p : { ...p, day: "", time: "", place: "", address: "" }); };
   return (
     <form className="post-form" onSubmit={submit}>
       <h2>{post ? "Edit post" : "Add news or an event"}</h2>
@@ -49,6 +50,7 @@ function PostForm({ post, busy, save, cancel }: { post?: Post; busy: boolean; sa
           <label className="field">Date<input required type="date" value={p.day} onChange={on("day")} /></label>
           <label className="field">Time, where it&rsquo;s happening (optional)<input type="time" value={p.time} onChange={on("time")} /></label>
           <label className="field field-wide">Place (optional)<input maxLength={120} value={p.place} onChange={on("place")} /></label>
+          <label className="field field-wide">Address, with city and state (optional)<input maxLength={200} autoComplete="off" value={p.address} onChange={on("address")} /></label>
         </div>
       )}
       <label className="field">Details (optional)<textarea rows={5} maxLength={2000} value={p.details} onChange={on("details")} /></label>
@@ -89,6 +91,7 @@ function Home({ team, teamKey }: { team: School; teamKey: string }) {
             <>
               <h3>{p.title}</h3>
               {p.day && <p className="post-when">{when(p)}{p.place && <span>{p.place}</span>}</p>}
+              {p.address && <Address address={p.address} event={p.title} />}
               {p.details && <p className="note">{p.details}</p>}
               {!p.day && <p className="quiet">{postedOn.format(new Date(p.postedAt))}</p>}
               {admin && (

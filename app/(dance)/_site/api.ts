@@ -6,8 +6,8 @@ export type Video = { id: number; school: string; youtubeId: string; title: stri
 export type Team = { school: string; code: string; people: string[] };
 export type Person = { id: number; name: string; code: string };
 /** News, or an event if it has a day. Day and time are as the team typed them: "2027-01-15", "18:30". */
-export type Post = { id: number; school: string; title: string; details: string; day: string | null; time: string | null; place: string | null; postedAt: string };
-export type NewPost = { title: string; details: string; day: string; time: string; place: string };
+export type Post = { id: number; school: string; title: string; details: string; day: string | null; time: string | null; place: string | null; address: string | null; postedAt: string };
+export type NewPost = { title: string; details: string; day: string; time: string; place: string; address: string };
 export type Role = "ADMIN" | "POSTER";
 export type Feedback = { id: number; message: string; email: string | null; sentAt: string };
 
